@@ -1,0 +1,71 @@
+{
+  "rooms": [
+    {
+      "id": "loc_main",
+      "name": "Общий отсек",
+      "sector": "main",
+      "access": 1,
+      "h": 3.2,
+      "rect": {
+        "x": 0,
+        "z": 0,
+        "w": 16,
+        "d": 12
+      },
+      "floor": "plate",
+      "decor": "none",
+      "desc": "Всё, что осталось от станции: один отсек, две смены и журнал, который считает всех.",
+      "npcs": [
+        "cross",
+        "mira"
+      ],
+      "props": [
+        {
+          "type": "terminal",
+          "tag": "main_term",
+          "x": 0,
+          "z": -4.8,
+          "rot": 0,
+          "label": "prop.main_term.label",
+          "prompt": "prop.main_term.prompt",
+          "codex": "cx_life",
+          "terminal": true
+        },
+        {
+          "type": "crate",
+          "tag": "main_crate",
+          "x": -5.4,
+          "z": 3.4,
+          "rot": 0.2,
+          "label": "prop.main_crate.label",
+          "prompt": "prop.main_crate.prompt",
+          "item": "battery",
+          "event": "item:battery",
+          "cooldown": 25
+        },
+        {
+          "type": "locker",
+          "tag": "main_med",
+          "x": 5.4,
+          "z": 3.4,
+          "rot": -1.57,
+          "label": "prop.main_med.label",
+          "prompt": "prop.main_med.prompt",
+          "item": "medkit",
+          "event": "item:medkit",
+          "cooldown": 20
+        },
+        {
+          "type": "airlock",
+          "tag": "main_door",
+          "x": 0,
+          "z": 5.4,
+          "rot": 0,
+          "label": "prop.main_door.label",
+          "prompt": "prop.main_door.prompt",
+          "event": "door:locked"
+        }
+      ]
+    }
+  ]
+}

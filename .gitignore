@@ -1,0 +1,22 @@
+# зависимости и сборка
+node_modules/
+dist/
+.vite/
+*.local
+
+# служебное ОС
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# мастера аудио (в репозиторий только перекодированные .ogg/.m4a)
+assets/audio/masters/
+*.wav
+*.flac
+
+# логи и временные
+*.log
+tests/.artifacts/
+
+# карантин вычищенного (не часть репозитория)
+_quarantine/

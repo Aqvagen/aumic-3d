@@ -1,0 +1,440 @@
+{
+  "_note": "Материалы и палитра сцены. Цвета — CSS-строки; значения читает src/world.js. В коде чисел материала нет.",
+  "defaults": {
+    "roughness": 0.8,
+    "metalness": 0.2,
+    "envMapIntensity": 1.0
+  },
+  "loading": {
+    "watchdogMs": 45000
+  },
+  "neonGain": 0.28,
+  "palette": {
+    "space": "#090518",
+    "star": "#bfc9e8",
+    "planet": "#5a3a6e",
+    "halo": "#ff4fa8",
+    "ship": "#1b2430",
+    "cyan": "#37e6ff",
+    "amber": "#ffb457",
+    "amberWarm": "#ffb347",
+    "orange": "#ff8a3d",
+    "green": "#3dff9e",
+    "red": "#ff4757",
+    "blue": "#9fb8d6",
+    "ice": "#9fd8ff",
+    "white": "#ffffff",
+    "black": "#000000",
+    "violetDust": "#d8b8ff",
+    "warmFlood": "#ffd9ad",
+    "coolFlood": "#8fb0ff",
+    "alarm": "#ff2233",
+    "marking": "#c8a13a",
+    "screenPink": "#ff2d95",
+    "screenCyan": "#37e6ff",
+    "screenSlate": "#6f8794",
+    "screenAmber": "#c8a13a",
+    "wallGlow": "#ffc27a",
+    "lampSoft": "#ffe2bb",
+    "lampWarm": "#ffe0b8",
+    "fillSoft": "#ffd0a0",
+    "fillNeutral": "#ffcf9c",
+    "fillCorridor": "#ffd8a8",
+    "fillTech": "#cfe4ff",
+    "fillGrove": "#9fe0b0",
+    "neonDark": "#050308"
+  },
+  "materials": {
+    "charSuit": {
+      "color": "#f4f6fb",
+      "roughness": 0.6,
+      "metalness": 0.12
+    },
+    "charAccent": {
+      "color": "#ff8a3d",
+      "roughness": 0.55,
+      "metalness": 0.3
+    },
+    "charVisor": {
+      "color": "#ffc46b",
+      "metalness": 1,
+      "roughness": 0.12,
+      "envMapIntensity": 1.6
+    },
+    "charDark": {
+      "color": "#353c46",
+      "roughness": 0.6,
+      "metalness": 0.45
+    },
+    "hologramBase": {
+      "color": "#3b434c",
+      "roughness": 0.55,
+      "metalness": 0.6
+    },
+    "wall": {
+      "color": "#262d34",
+      "roughness": 0.76,
+      "metalness": 0.38,
+      "envMapIntensity": 0.7,
+      "side": "double"
+    },
+    "deck": {
+      "color": "#22282e",
+      "roughness": 0.58,
+      "metalness": 0.48,
+      "envMapIntensity": 0.8
+    },
+    "floor": {
+      "color": "#0f1418",
+      "roughness": 0.55,
+      "metalness": 0.45,
+      "envMapIntensity": 0.45
+    },
+    "ceiling": {
+      "color": "#1b2126",
+      "roughness": 0.95,
+      "metalness": 0.2
+    },
+    "rib": {
+      "color": "#3a444d",
+      "roughness": 0.62,
+      "metalness": 0.6
+    },
+    "pipe": {
+      "color": "#544739",
+      "roughness": 0.56,
+      "metalness": 0.68
+    },
+    "crateA": {
+      "color": "#5c554b",
+      "roughness": 0.85,
+      "metalness": 0.25
+    },
+    "crateB": {
+      "color": "#42504a",
+      "roughness": 0.85,
+      "metalness": 0.25
+    },
+    "crateC": {
+      "color": "#4c433a",
+      "roughness": 0.85,
+      "metalness": 0.25
+    },
+    "steel": {
+      "color": "#3f4a54",
+      "roughness": 0.46,
+      "metalness": 0.74,
+      "envMapIntensity": 0.9
+    },
+    "dark": {
+      "color": "#232930",
+      "roughness": 0.85,
+      "metalness": 0.3
+    },
+    "wood": {
+      "color": "#3e352a",
+      "roughness": 0.88,
+      "metalness": 0.05
+    },
+    "fabric": {
+      "color": "#403d36",
+      "roughness": 0.95,
+      "metalness": 0
+    },
+    "white": {
+      "color": "#8e928a",
+      "roughness": 0.82,
+      "metalness": 0.1
+    },
+    "mattress": {
+      "color": "#3d3a34",
+      "roughness": 0.9,
+      "metalness": 0
+    },
+    "curtain": {
+      "color": "#3a3a33",
+      "roughness": 0.95,
+      "metalness": 0,
+      "transparent": true,
+      "opacity": 0.75
+    },
+    "rust": {
+      "color": "#7a3f22",
+      "roughness": 0.92,
+      "metalness": 0.28
+    },
+    "ore": {
+      "color": "#3e372e",
+      "roughness": 1,
+      "metalness": 0.1
+    },
+    "moss": {
+      "color": "#36503b",
+      "roughness": 1,
+      "metalness": 0
+    },
+    "glass": {
+      "color": "#7fa6b8",
+      "roughness": 0.18,
+      "metalness": 0.15,
+      "transparent": true,
+      "opacity": 0.3
+    },
+    "capsuleGhost": {
+      "color": "#9fd8ff",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "transparent": true,
+      "opacity": 0.16,
+      "side": "double",
+      "depthWrite": false
+    },
+    "helmet": {
+      "color": "#c8a13a",
+      "roughness": 0.7,
+      "metalness": 0.3
+    },
+    "marking": {
+      "color": "#c8a13a",
+      "roughness": 0.9,
+      "metalness": 0.2
+    },
+    "bin": {
+      "color": "#3f4a43",
+      "roughness": 0.9,
+      "metalness": 0.25
+    },
+    "drain": {
+      "color": "#5b636b",
+      "roughness": 0.72,
+      "metalness": 0.55,
+      "envMapIntensity": 0.6
+    },
+    "pool": {
+      "color": "#24302e",
+      "roughness": 0.12,
+      "metalness": 0.6,
+      "envMapIntensity": 1.6
+    },
+    "trunk": {
+      "color": "#41372c",
+      "roughness": 1,
+      "metalness": 0.05
+    },
+    "stone": {
+      "color": "#2e2a25",
+      "roughness": 1,
+      "metalness": 0.05
+    },
+    "planet": {
+      "color": "#5a3a6e",
+      "roughness": 0.95,
+      "metalness": 0.1
+    },
+    "ship": {
+      "color": "#1b2430",
+      "roughness": 0.5,
+      "metalness": 0.6
+    }
+  },
+  "neon": {
+    "chest": {
+      "color": "cyan",
+      "intensity": 1.6
+    },
+    "safe": {
+      "color": "amberWarm",
+      "intensity": 2
+    },
+    "bunk": {
+      "color": "amber",
+      "intensity": 1.2
+    },
+    "podRing": {
+      "color": "green",
+      "intensity": 2.4,
+      "manual": true
+    },
+    "nodeCore": {
+      "color": "cyan",
+      "intensity": 2.4
+    },
+    "nodeRing": {
+      "color": "cyan",
+      "intensity": 1.8
+    },
+    "coreColumn": {
+      "color": "blue",
+      "intensity": 2.6
+    },
+    "groveLeaf": {
+      "color": "green",
+      "intensity": 1.6
+    },
+    "valveWheel": {
+      "color": "amberWarm",
+      "intensity": 2
+    },
+    "shuttleEngine": {
+      "color": "cyan",
+      "intensity": 2.2
+    },
+    "antennaTip": {
+      "color": "red",
+      "intensity": 2.6,
+      "flicker": true
+    },
+    "liftBar": {
+      "color": "amberWarm",
+      "intensity": 1.8
+    },
+    "archiveSlat": {
+      "color": "blue",
+      "intensity": 1.6
+    },
+    "airlockBar": {
+      "color": "amberWarm",
+      "intensity": 1.6
+    },
+    "spore": {
+      "color": "green",
+      "intensity": 2.2
+    },
+    "consoleLed": {
+      "color": "green",
+      "intensity": 1.8
+    },
+    "roomBulb": {
+      "color": "lampWarm",
+      "intensity": 2.4
+    },
+    "arrivalLamp": {
+      "color": "lampSoft",
+      "intensity": 2.2
+    },
+    "zhilLamp": {
+      "color": "lampSoft",
+      "intensity": 2.0
+    },
+    "cocoonLamp": {
+      "color": "lampSoft",
+      "intensity": 2.0
+    },
+    "moduleLampWarm": {
+      "color": "fillSoft",
+      "intensity": 2.0
+    },
+    "moduleLampCool": {
+      "color": "fillTech",
+      "intensity": 2.0
+    },
+    "moduleLampGrove": {
+      "color": "fillGrove",
+      "intensity": 1.4
+    },
+    "wallConsoleCool": {
+      "color": "ice",
+      "intensity": 1.6
+    },
+    "wallConsoleWarm": {
+      "color": "wallGlow",
+      "intensity": 1.6
+    },
+    "arrivalScreen": {
+      "color": "ice",
+      "intensity": 1.5
+    },
+    "zhilScreen": {
+      "color": "ice",
+      "intensity": 1.4
+    },
+    "cocoonScreen": {
+      "color": "ice",
+      "intensity": 1.4
+    },
+    "moduleScreen": {
+      "color": "ice",
+      "intensity": 1.4
+    }
+  },
+  "emissive": {
+    "hologramRing": 2.2,
+    "sectorGlow": 1.8,
+    "rackLed": 2.2,
+    "serverLed": 1.6,
+    "gateLamp": 2.0,
+    "gateSlat": 1.4
+  },
+  "screen": {
+    "bg": "#0a0416",
+    "emissiveIntensity": 1.4,
+    "rows": 5,
+    "lineStep": 20,
+    "lineTop": 48,
+    "lineJitter": 60,
+    "pad": 12,
+    "titleSize": 20,
+    "titleY": 28,
+    "border": 4,
+    "borderWidth": 2,
+    "alphaSuffix": "88"
+  },
+  "basic": {
+    "playerRing": {
+      "color": "cyan",
+      "opacity": 0.4
+    },
+    "blobShadow": {
+      "color": "black",
+      "opacity": 0.32
+    },
+    "space": {
+      "color": "space"
+    },
+    "starPoints": {
+      "color": "star",
+      "size": 2.1,
+      "opacity": 0.72
+    },
+    "halo": {
+      "color": "halo",
+      "opacity": 0.1
+    },
+    "coreWire": {
+      "color": "blue",
+      "opacity": 0.6
+    },
+    "shipGlow": {
+      "color": "cyan"
+    },
+    "dustPoints": {
+      "color": "violetDust",
+      "size": 0.08,
+      "opacity": 0.45
+    },
+    "marker": {
+      "color": "cyan",
+      "opacity": 0.9
+    },
+    "ripple": {
+      "color": "cyan",
+      "opacity": 0
+    },
+    "confetti": {
+      "color": "amber",
+      "size": 0.12,
+      "opacity": 0
+    }
+  },
+  "states": {
+    "propOn": "green",
+    "propOff": "amberWarm",
+    "doorAccessHigh": "amberWarm",
+    "doorAccessLow": "green"
+  },
+  "grading": {
+    "warm": "warmFlood",
+    "cool": "coolFlood",
+    "alarm": "alarm"
+  }
+}

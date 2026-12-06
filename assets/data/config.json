@@ -1,0 +1,62 @@
+﻿{
+  "version": "4.0-lore",
+  "saveKey": "echo7_save_v3",
+  "settingsKey": "echo7_settings_v3",
+
+  "player": {
+    "name": "ECHO-7",
+    "hero": "noa",
+    "access": 1,
+    "hp": 100,
+    "energy": 100,
+    "credits": 25,
+    "attrs": { "body": 2, "reflex": 2, "tech": 2, "mind": 2 },
+    "spawn": { "x": 0, "z": 3.6, "location": "loc_main", "facing": 3.14 },
+    "xpPerLevel": 100,
+    "hpPerLevel": 10
+  },
+
+  "movement": {
+    "run": 4.2,
+    "sprintMul": 1.45,
+    "accel": 8,
+    "turnRate": 10,
+    "arriveDist": 0.3,
+    "waypointDist": 0.5,
+    "energyDrain": 0.16,
+    "sprintDrain": 0.45,
+    "energyRegen": 0.3,
+    "stepDistance": 1.35,
+    "interactRadius": 2.8,
+    "isoHeight": 15,
+    "wallInset": 0.45
+  },
+
+  "graphics": {
+    "potato": { "pr": 0.75, "shadow": 0, "every": 999, "bloom": 0, "dust": 60, "stars": 500, "ships": 2, "fxaa": false, "extraLights": false },
+    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true, "extraLights": true },
+    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true, "extraLights": true }
+  },
+
+  "defaults": {
+    "profile": "opt",
+    "fps": 60,
+    "bloom": 0.6,
+    "neon": 1.15,
+    "grain": true,
+    "light": 1,
+    "fog": 0.018,
+    "dust": true,
+    "traffic": true,
+    "hue": "#ffb457",
+    "anim": 1,
+    "run": 4.2,
+    "drift": true,
+    "fov": 52,
+    "map": true,
+    "vol": 0.8,
+    "iso": true
+  },
+
+  "codex": { "flagFound": "found:", "flagRead": "read:", "flagVisited": "loc:" }
+}

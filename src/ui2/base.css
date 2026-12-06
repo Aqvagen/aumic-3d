@@ -1,0 +1,121 @@
+/* =========================================================
+   ui2 · база единого слоя интерфейса.
+   Сюда перенесено то, что раньше лежало в styles.css вне экранов:
+   сбросы, сцена, загрузка, примитивы (.panel/.btn/.switch) и оболочка
+   оверлеев паузы/настроек. Палитра — из tokens.css, плюс алиасы старых
+   имён, на которые опираются перенесённые экраны.
+   ========================================================= */
+
+/* алиасы прежних токенов (styles.css → tokens.css) */
+:root{
+  --warm:#ffd8a8;
+  --muted:rgba(198,220,240,.52);
+  --faint:rgba(160,195,225,.34);
+  --mono:var(--font-mono);
+  --ui:var(--font-ui);
+  --disp:var(--font-ui);
+  --violet:#8b5cf6;
+  --magenta:#ff2d95;
+  --mira:#ff2d95;
+  --line2:rgba(111,227,255,.2);
+  --scrim:rgba(4,7,12,.84);
+  --r:10px;
+  --shadow:0 18px 46px rgba(0,0,0,.62);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:radial-gradient(ellipse at 50% -10%,rgba(111,227,255,.07),transparent 55%),var(--bg-0);
+  color:var(--ink);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;touch-action:none}
+code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+.dim{color:var(--muted)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,180,87,.32) rgba(111,227,255,.05)}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:rgba(111,227,255,.05)}
+::-webkit-scrollbar-thumb{background:rgba(255,180,87,.3)}
+::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+
+/* ── сцена: виньетка, зерно, фотосетка ── */
+.fx-vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(8,3,20,.62) 100%)}
+.fx-grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#gridOverlay{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;background:
+  linear-gradient(90deg,transparent calc(33.3% - 1px),rgba(255,255,255,.22) 33.3%,transparent calc(33.3% + 1px)),
+  linear-gradient(90deg,transparent calc(66.6% - 1px),rgba(255,255,255,.22) 66.6%,transparent calc(66.6% + 1px)),
+  linear-gradient(0deg,transparent calc(33.3% - 1px),rgba(255,255,255,.22) 33.3%,transparent calc(33.3% + 1px)),
+  linear-gradient(0deg,transparent calc(66.6% - 1px),rgba(255,255,255,.22) 66.6%,transparent calc(66.6% + 1px))}
+body.photo.grid-on #gridOverlay{display:block}
+
+/* ── примитивы ── */
+.panel{background:linear-gradient(160deg,rgba(26,14,48,.96),rgba(12,7,26,.94));border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,120,200,.1);position:relative}
+.panel::before{content:'';position:absolute;top:0;left:10px;right:10px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--magenta),transparent);opacity:.6;pointer-events:none}
+button{font-family:var(--ui);cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+/* :where() держит специфичность на уровне .btn, но не даёт стилям окон
+   дотянуться до принятых меню и кодекса (они живут в .ui2) */
+:where(#ui2-screens) .btn{background:rgba(30,16,56,.92);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;letter-spacing:.7px;transition:.18s}
+:where(#ui2-screens) .btn:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(111,227,255,.35);transform:translateY(-1px)}
+:where(#ui2-screens) .btn:active{transform:scale(.98)}
+:where(#ui2-screens) .btn:disabled{opacity:.42;pointer-events:none}
+:where(#ui2-screens) .btn-primary{background:linear-gradient(120deg,#c2186e,#7c3aed);border-color:transparent;color:#fff}
+:where(#ui2-screens) .btn-primary:hover{box-shadow:0 0 22px rgba(255,45,149,.55)}
+:where(#ui2-screens) .btn-ghost{background:transparent}
+:where(#ui2-screens) .btn.danger{border-color:rgba(255,106,74,.5);color:var(--red)}
+:where(#ui2-screens) .btn.wide{width:100%;margin-top:2px}
+
+.switch{position:relative;display:inline-block;width:38px;height:20px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.switch i{position:absolute;inset:0;border-radius:20px;background:#221240;border:1px solid var(--line);transition:.2s;pointer-events:none}
+.switch i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked+i{background:linear-gradient(90deg,#7c1d4f,#0e5f74);border-color:rgba(111,227,255,.5)}
+.switch input:checked+i::after{left:20px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+select{background:#0b0716 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23ffb457'/%3E%3C/svg%3E") no-repeat right 9px center;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 26px 5px 9px;font-family:var(--ui);font-size:12px;appearance:none;-webkit-appearance:none;cursor:pointer;max-width:158px}
+audio{color-scheme:dark}
+input[type=range]{accent-color:var(--cyan)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── узлы монтирования меню и кодекса ── */
+#ui2-menu,#ui2-codex{position:fixed;inset:0;z-index:900}
+#ui2-menu[hidden],#ui2-codex[hidden]{display:none}
+
+/* ── состояния тела: открытые слои прячут игровые подсказки ── */
+body.modal-open #actions,body.modal-open #prompt,body.modal-open #joy,body.modal-open #touchCluster{display:none!important}
+body.menu-open #minimapWrap,body.menu-open #actions,body.menu-open #prompt,
+body.menu-open #joy,body.menu-open #touchCluster{display:none!important}
+
+/* ── оболочка оверлеев паузы и настроек ── */
+.p2d-overlay{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;
+  background:rgba(6,3,14,.82);backdrop-filter:blur(6px)}
+.p2d-overlay.open{display:flex}
+.p2d-panel{width:min(560px,92vw);max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#140b26,#0b0716);
+  border:1px solid rgba(255,179,71,.35);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.p2d-panel--wide{width:min(720px,94vw)}
+.p2d-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,179,71,.2)}
+.p2d-head h2{flex:1;margin:0;font:600 14px/1 var(--ui);letter-spacing:.24em;color:var(--warm)}
+.p2d-lamp{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.p2d-close{background:transparent;border:1px solid rgba(255,179,71,.35);border-radius:6px;color:var(--amber);
+  font:500 11px/1 var(--ui);letter-spacing:.16em;padding:8px 12px;cursor:pointer}
+.p2d-close:hover{background:rgba(255,179,71,.14)}
+.p2d-info{padding:10px 18px;border-bottom:1px solid var(--line-2);font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.p2d-foot{padding:12px 18px;border-top:1px solid rgba(255,179,71,.16);
+  font:500 10px/1 var(--ui);letter-spacing:.2em;color:var(--faint)}
+
+/* ── экран загрузки ── */
+#boot{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1c0f38 0%,#0b0716 65%);transition:opacity .7s}
+#boot.done{opacity:0;pointer-events:none}
+.boot-card{text-align:center;width:min(420px,88vw)}
+.boot-logo{font-family:var(--disp);font-size:clamp(30px,7vw,44px);letter-spacing:6px;background:linear-gradient(90deg,var(--warm),var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,45,149,.6))}
+.boot-sub{font-size:12px;color:var(--muted);letter-spacing:2px;margin:10px 0 26px}
+#bootBarWrap{height:6px;border-radius:6px;background:#1a0f33;border:1px solid var(--line);overflow:hidden}
+#bootBar{height:100%;width:8%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .3s}
+#bootBar.err{background:var(--red)}
+#bootBar.indet{animation:indet 1.2s infinite linear;width:35%!important}
+@keyframes indet{0%{margin-left:-35%}100%{margin-left:100%}}
+#bootMsg{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:1px;line-height:1.6}
+#bootMsg.err{color:var(--red)}

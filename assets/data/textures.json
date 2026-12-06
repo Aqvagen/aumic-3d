@@ -1,0 +1,183 @@
+{
+  "_note": "Параметры процедурных текстур: пол, стены, потолок, разметка, спрайты. Рисуются в src/world.js, числа берутся отсюда.",
+  "softDot": {
+    "size": 64,
+    "center": 32,
+    "radius": 30,
+    "stops": [
+      [
+        0,
+        "rgba(255,255,255,1)"
+      ],
+      [
+        0.4,
+        "rgba(255,255,255,.5)"
+      ],
+      [
+        1,
+        "rgba(255,255,255,0)"
+      ]
+    ]
+  },
+  "coneGrad": {
+    "w": 64,
+    "h": 256,
+    "stops": [
+      [
+        0,
+        "rgba(255,255,255,.5)"
+      ],
+      [
+        1,
+        "rgba(255,255,255,0)"
+      ]
+    ]
+  },
+  "floor": {
+    "size": 512,
+    "base": {
+      "grate": "#14191d",
+      "moss": "#161d18",
+      "rock": "#1d1a16",
+      "plate": "#1c2228",
+      "tile": "#1e242a",
+      "clean": "#20262c"
+    },
+    "baseDefault": "#1e242a",
+    "seamStep": {
+      "grate": 64,
+      "default": 128
+    },
+    "seam": {
+      "color": "rgba(0,0,0,.65)",
+      "width": 4
+    },
+    "bevel": {
+      "color": "rgba(150,170,190,.06)",
+      "width": 1,
+      "offset": 2
+    },
+    "grate": {
+      "fill": "rgba(0,0,0,.52)",
+      "cell": 32,
+      "bar": [
+        5,
+        5,
+        22,
+        22
+      ],
+      "rail": "rgba(120,140,160,.08)",
+      "railY": 27,
+      "railH": 2
+    },
+    "moss": {
+      "fill": "rgba(90,140,105,.12)",
+      "count": 160,
+      "rMin": 4,
+      "rMax": 24
+    },
+    "rock": {
+      "fill": "rgba(150,130,100,.10)",
+      "count": 90,
+      "rMin": 6,
+      "rMax": 30
+    },
+    "oil": {
+      "fill": "rgba(0,0,0,.20)",
+      "count": 14,
+      "rMin": 6,
+      "rMax": 36
+    },
+    "scratch": {
+      "color": "rgba(190,200,215,.05)",
+      "count": 40,
+      "lenMin": 10,
+      "lenMax": 50,
+      "spread": 8
+    },
+    "speck": {
+      "color": "rgba(190,200,215,.05)",
+      "count": 300,
+      "size": 1.5
+    },
+    "wet": {
+      "count": 12,
+      "rMin": 14,
+      "rMax": 34,
+      "alpha": 0.3,
+      "color": "rgba(0,0,0,.4)",
+      "edge": "rgba(0,0,0,0)"
+    },
+    "repeatPerMeter": 8
+  },
+  "wall": {
+    "size": 512,
+    "base": "#333b43",
+    "panels": {
+      "w": 256,
+      "h": 128,
+      "inset": 4,
+      "colors": [
+        "#39424b",
+        "#313941"
+      ]
+    },
+    "seam": {
+      "color": "rgba(0,0,0,.55)",
+      "width": 3
+    },
+    "rivets": {
+      "color": "rgba(200,210,225,.14)",
+      "size": 3,
+      "stepX": 64,
+      "startY": 12
+    },
+    "scuffs": {
+      "color": "rgba(0,0,0,.2)",
+      "count": 60,
+      "wMin": 10,
+      "wMax": 50,
+      "h": 2
+    },
+    "dirt": {
+      "streakColor": "rgba(10,7,4,.34)",
+      "streakCount": 80,
+      "streakWMin": 2,
+      "streakWMax": 10,
+      "streakHMin": 24,
+      "streakHMax": 180,
+      "splashColor": "rgba(18,11,5,.3)",
+      "splashCount": 100,
+      "splashRMin": 3,
+      "splashRMax": 24,
+      "bottomBias": 0.55,
+      "rustColor": "rgba(122,63,34,.18)",
+      "rustCount": 16,
+      "rustRMin": 6,
+      "rustRMax": 32
+    }
+  },
+  "ceiling": {
+    "size": 256,
+    "base": "#20262c",
+    "grid": {
+      "step": 32,
+      "color": "rgba(130,150,170,.14)",
+      "width": 2
+    },
+    "stains": {
+      "color": "rgba(18,12,6,.22)",
+      "count": 40,
+      "w": 6,
+      "h": 2
+    }
+  },
+  "stripe": {
+    "w": 32,
+    "h": 64,
+    "base": "#c8a13a",
+    "slash": "#1b1d20",
+    "step": 64,
+    "span": 40
+  }
+}

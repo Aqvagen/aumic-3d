@@ -1,0 +1,56 @@
+/* =========================================================
+   ui2 · пауза. Оболочка .p2d-* живёт в base.css, здесь — навигация
+   панели и кнопки .mt-btn (перенесены из src/ui-title.css).
+   ========================================================= */
+
+.p2d-nav{display:flex;flex-direction:column;gap:6px;padding:14px 14px 4px}
+.p2d-nav .mt-btn{animation:none;width:100%}
+
+.mt-btn{
+  position:relative;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:14px;
+  padding:12px 20px 12px 14px;border:0;border-left:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(12,24,40,.52) 0%,rgba(12,24,40,.1) 62%,rgba(12,24,40,0) 100%);
+  color:var(--ink);font-family:var(--font-ui);text-align:left;cursor:pointer;overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
+  transition:transform .45s var(--ease),border-color .35s ease,background .35s ease;
+}
+.mt-btn::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 22%,rgba(140,220,255,.16) 46%,transparent 70%);
+  transform:translateX(-130%);transition:transform .85s var(--ease);
+}
+.mt-btn::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amber);
+  transform:scaleY(0);transform-origin:top;transition:transform .4s var(--ease);
+}
+.mt-btn>*{position:relative;z-index:1}
+.mt-btn:hover,.mt-btn:focus-visible{
+  outline:none;transform:translateX(9px);border-left-color:var(--amber);
+  background:linear-gradient(90deg,rgba(34,56,82,.68) 0%,rgba(22,42,66,.22) 62%,rgba(12,24,40,0) 100%);
+}
+.mt-btn:hover::before,.mt-btn:focus-visible::before{transform:translateX(130%)}
+.mt-btn:hover::after,.mt-btn:focus-visible::after{transform:scaleY(1)}
+.mt-btn__idx{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:rgba(150,200,240,.42);transition:color .3s}
+.mt-btn:hover .mt-btn__idx{color:var(--amber-soft)}
+.mt-btn__txt{display:grid;gap:3px;min-width:0}
+.mt-btn__label{
+  font-size:clamp(14px,1.1vw,16px);font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(236,244,252,.92);transition:letter-spacing .45s var(--ease),color .3s;
+}
+.mt-btn:hover .mt-btn__label{letter-spacing:.235em}
+.mt-btn__hint{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:rgba(150,190,230,.4);transition:color .3s}
+.mt-btn:hover .mt-btn__hint{color:rgba(170,210,245,.62)}
+.mt-btn__edge{width:18px;height:1px;background:rgba(140,200,255,.2);transition:width .45s ease,background .3s ease}
+.mt-btn:hover .mt-btn__edge{width:34px;background:var(--amber)}
+.mt-btn--primary .mt-btn__label{color:var(--amber)}
+.mt-btn--primary{
+  border-left-color:rgba(255,180,87,.5);
+  background:linear-gradient(90deg,rgba(38,32,26,.64) 0%,rgba(24,26,34,.2) 62%,transparent 100%);
+}
+.mt-btn--primary::after{transform:scaleY(1)}
+.mt-btn--ghost .mt-btn__label{color:rgba(200,216,234,.55);font-weight:400}
+.mt-btn[disabled]{opacity:.34;cursor:not-allowed}
+.mt-btn[disabled]:hover{transform:none;border-left-color:var(--line)}
+.mt-btn[disabled]:hover::before{transform:translateX(-130%)}
+.mt-btn[disabled]:hover::after{transform:scaleY(0)}
+.mt-btn[disabled]:hover .mt-btn__label{letter-spacing:.18em}

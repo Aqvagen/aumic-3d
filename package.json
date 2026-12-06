@@ -1,0 +1,11 @@
+{
+  "name": "aumic",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AU MICROSCOPII — изометрическая CRPG на станции Tau-Sigma R-7",
+  "type": "module",
+  "scripts": {
+    "start": "python serve.py",
+    "shot": "python tools/shot.py"
+  }
+}

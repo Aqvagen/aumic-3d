@@ -1,0 +1,13 @@
+{
+  "defaultVolume": 0.55,
+  "tracks": [
+    { "file": "ambient", "key": "audio.ambient" },
+    { "file": "Cosmic1", "key": "audio.cosmic1" },
+    { "file": "Cosmic3_1", "key": "audio.cosmic3" },
+    { "file": "Cosmic5", "key": "audio.cosmic5" },
+    { "file": "Cosmic5_Remix", "key": "audio.cosmic5_remix" },
+    { "file": "Cosmic_spok", "key": "audio.cosmic_spok" },
+    { "file": "Celestial_Collision", "key": "audio.celestial" },
+    { "file": "combat", "key": "audio.combat" }
+  ]
+}

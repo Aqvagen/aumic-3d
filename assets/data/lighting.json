@@ -1,0 +1,125 @@
+{
+  "_note": "Свет станции: цвета, интенсивности, дистанции, распады. Всё, что светит, читается отсюда. Стиль — тёмный интерьер, янтарные акценты.",
+  "cameraFloor": 5.8,
+  "ambient": {
+    "color": "#3a3026",
+    "intensity": 0.22
+  },
+  "hemi": {
+    "sky": "#3d5261",
+    "ground": "#0f1214",
+    "intensity": 0.32,
+    "nightMultiplier": 0.45,
+    "alarmMultiplier": 0.5
+  },
+  "key": {
+    "color": "#ffb066",
+    "intensity": 150,
+    "nightIntensity": 70,
+    "alarmIntensity": 70,
+    "distance": 40,
+    "angle": 1.05,
+    "penumbra": 0.55,
+    "decay": 1.5,
+    "position": [
+      0,
+      9,
+      0
+    ],
+    "castShadow": true,
+    "alarmFloor": 0.35,
+    "alarmSwing": 0.65,
+    "shadowMap": 1024,
+    "shadowNear": 1.5,
+    "shadowFar": 26,
+    "shadowBias": -0.0004,
+    "shadowNormalBias": 0.02
+  },
+  "rim": {
+    "color": "#4d7d99",
+    "intensity": 0.5,
+    "nightMultiplier": 0.5,
+    "position": [
+      -30,
+      24,
+      -20
+    ]
+  },
+  "roomFill": {
+    "count": 4,
+    "intensity": 3.5,
+    "distance": 22,
+    "decay": 1.7,
+    "distanceScale": 1.4,
+    "y": 0.7
+  },
+  "hologram": {
+    "intensity": 10,
+    "distance": 6,
+    "decay": 1.8,
+    "y": 1.5
+  },
+  "grove": {
+    "color": "#3dff9e",
+    "intensity": 6,
+    "distance": 5,
+    "decay": 1.8,
+    "y": 0.8
+  },
+  "rooms": {
+    "loc_main": {
+      "layout": "inset",
+      "grid": [
+        3,
+        3
+      ],
+      "inset": [
+        5,
+        4.5
+      ],
+      "trim": [
+        5,
+        4.5
+      ],
+      "color": "#ffc46b",
+      "intensity": 16,
+      "distance": 10,
+      "decay": 1.8,
+      "y": 0.5,
+      "bulbColor": "#ffe2bb",
+      "bulbIntensity": 2.2
+    }
+  },
+  "ceilingLamp": {
+    "color": "#ff9a4d",
+    "intensity": 18,
+    "distanceScale": 1.3,
+    "decay": 1.5,
+    "y": 0.5,
+    "visibleDrop": 0.4,
+    "bulbColor": "#ffd8a8",
+    "bulbIntensity": 2.4
+  },
+  "globalFill": {
+    "_note": "Объёмный костыль для низкого потолка: компактные точечные лампы на высоте 3.5 м в большом зале дают на полу карту пятен.",
+    "count": 3,
+    "intensity": 9,
+    "distance": 20,
+    "decay": 1.6,
+    "y": 3.0,
+    "inset": 0.3
+  },
+  "materials": {
+    "_note": "Ключи neon-материалов из assets/data/materials.json: комнаты показывает билдер по своему декору, а не по id помещения.",
+    "screen": "moduleScreen",
+    "variant": "moduleLampWarm"
+  },
+  "ceilingLampFlat": {
+    "_note": "Комната ниже камеры облёта: подвесной плафон убирается, светильник кладётся на пол плашмя.",
+    "size": [
+      1.5,
+      0.11
+    ],
+    "y": 0.06
+  }
+}

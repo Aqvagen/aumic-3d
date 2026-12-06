@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0716">
+<link rel="icon" href="data:,">
+<title>AU-MIC — Tau-Sigma R-7</title>
+
+<!-- единый слой интерфейса: токены, база, экраны -->
+<link rel="stylesheet" href="./src/ui2/tokens.css">
+<link rel="stylesheet" href="./src/ui2/base.css">
+<link rel="stylesheet" href="./src/ui2/menu.css">
+<link rel="stylesheet" href="./src/ui2/codex.css">
+<link rel="stylesheet" href="./src/ui2/hud.css">
+<link rel="stylesheet" href="./src/ui2/dialogue.css">
+<link rel="stylesheet" href="./src/ui2/pause.css">
+<link rel="stylesheet" href="./src/ui2/settings.css">
+<link rel="stylesheet" href="./src/ui2/panels.css">
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body class="set-hidden">
+
+<div id="stage"></div>
+
+<!-- узлы монтирования интерфейса -->
+<div id="ui2-chrome"></div>
+<div id="ui2-screens"></div>
+<div id="ui2-menu"></div>
+<div id="ui2-codex" hidden></div>
+<div id="boot"></div>
+
+<!-- один модуль интерфейса и запуск движка -->
+<script type="module" src="./src/ui2/index.js"></script>
+<script type="module" src="./src/engine.js"></script>
+</body>
+</html>
