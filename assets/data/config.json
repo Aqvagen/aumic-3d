@@ -1,19 +1,35 @@
-﻿{
+{
   "version": "4.0-lore",
   "saveKey": "echo7_save_v3",
   "settingsKey": "echo7_settings_v3",
 
   "player": {
-    "name": "ECHO-7",
+    "name": "НОА МЕРРИК",
     "hero": "noa",
     "access": 1,
-    "hp": 100,
+    "hpComment": "здоровье героя — формула из combat.json (hero.hpBase + hero.hpPerBody × тело), здесь его нет; levelup добавляет player.hpPerLevel",
     "energy": 100,
     "credits": 25,
     "attrs": { "body": 2, "reflex": 2, "tech": 2, "mind": 2 },
     "spawn": { "x": 0, "z": 3.6, "location": "loc_main", "facing": 3.14 },
     "xpPerLevel": 100,
-    "hpPerLevel": 10
+    "hpPerLevel": 10,
+    "startInvComment": "тестовый набор, перед релизом урезать",
+    "startInv": {
+      "cf_sting": 1, "shock_needler": 1, "pressure_line": 1, "glasshot": 1,
+      "arc_emitter": 1, "ir_lash": 1, "pulse_rifle": 1, "scattergun": 1,
+      "cf_vest": 1, "bio_suit": 1, "riot_vest": 1,
+      "medkit": 10
+    }
+  },
+
+  "party": {
+    "members": ["noa", "test_mate"],
+    "switchKeys": ["F1", "F2", "F3", "F4"],
+    "followDistance": 2.0,
+    "followSpeed": 4.6,
+    "followGap": 0.35,
+    "followSpread": 0.55
   },
 
   "movement": {
@@ -29,13 +45,91 @@
     "stepDistance": 1.35,
     "interactRadius": 2.8,
     "isoHeight": 15,
-    "wallInset": 0.45
+    "wallInset": 0.45,
+    "heroRadius": 0.35,
+    "wallGap": 0.15,
+    "doorArrivalGap": 0.9,
+    "doorArrivalGapMin": 0.4,
+    "doorCentreRadius": 0.5
+  },
+
+  "nav": {
+    "cellSize": 0.5
+  },
+
+  "camera": {
+    "minZoom": 0.5,
+    "maxZoom": 2.0,
+    "minDistance": 4.0,
+    "maxDistance": 26.0,
+    "minPolarDeg": 15.0,
+    "maxPolarDeg": 90.0,
+    "rotateSpeed": 0.5,
+    "zoomSpeed": 0.9,
+    "panSpeed": 1.0,
+    "keyPanSpeed": 6.0,
+    "wheelStep": 0.15,
+    "followLerp": 2.5,
+    "followHeight": 1.2,
+    "dampingFactor": 0.0,
+    "keyRotateDeg": 30.0,
+    "keyRotateSpeed": 10.0,
+    "touchRotateDegPerPx": 0.25,
+    "touchPanSlopPx": 4.0,
+    "aimOffset": { "x": 11.0, "y": 9.0, "z": 11.0 },
+    "aimZoom": 2.15
+  },
+
+  "marker": {
+    "radius": 0.35,
+    "color": "#37e6ff",
+    "pulse": true,
+    "thickness": 0.07,
+    "segments": 48,
+    "opacity": 0.85,
+    "lift": 0.03,
+    "pulseSpeed": 3.0,
+    "pulseScale": 0.12
+  },
+
+  "coop": {
+    "sendMs": 100,
+    "reconnectMs": 2000,
+    "staleMs": 3000,
+    "lerp": 10,
+    "moveEps": 0.35
+  },
+
+  "dev": {
+    "_comment": "debounceMs — пауза перед разбором пачки правок (?dev). perfWindowMs — окно отладочного замера window.__PERF__ (src/engine.js).",
+    "debounceMs": 250,
+    "perfWindowMs": 1000
   },
 
   "graphics": {
-    "potato": { "pr": 0.75, "shadow": 0, "every": 999, "bloom": 0, "dust": 60, "stars": 500, "ships": 2, "fxaa": false, "extraLights": false },
-    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true, "extraLights": true },
-    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true, "extraLights": true }
+    "_comment": "extraLights убран из всех трёх профилей как неработающий ключ: дополнительных источников света по профилю в коде нет — свет комнаты целиком ставит src/world/lighting3.js. shadow — размер карты теней (0 / 1024 / 2048): верхний предел, реальный размер источника = min(профиль, lighting.json); 0 — тени выключены полностью.",
+    "exposure": {
+      "_comment": "Рабочая экспозиция (renderer.toneMappingExposure), когда у комнаты своего exposure нет: главное значение — комнаты, assets/data/lighting.json → rooms.<id>.exposure. Им же закрывается фоторежим — на выходе возвращается значение комнаты, а не константа.",
+      "default": 1.2
+    },
+    "postfx": {
+      "_comment": "Постобработка кадра: ShaderPass между bloom и OutputPass (src/engine.js) — виньетка, зерно, цветовой баланс. Считается в линейном HDR до ACES. CSS-слои .fx-vignette/.fx-grain сняты: эффект один. bloom.threshold/radius — тем же проходом; сила bloom — ползунок config.defaults.bloom, дешевизна на слабом профиле — graphics.<профиль>.bloom (доля разрешения, 0 — bloom выключен).",
+      "vignette": 0.26,
+      "grain": 0.05,
+      "lift": { "r": -0.002, "g": 0.001, "b": 0.006 },
+      "gain": { "r": 1.02, "g": 1.0, "b": 0.98 },
+      "saturation": 1.05,
+      "fogColor": "#0a1018",
+      "bloom": { "radius": 0.5, "threshold": 0.82 }
+    },
+    "potato": { "pr": 0.75, "shadow": 0, "every": 999, "bloom": 0, "dust": 60, "stars": 500, "ships": 2, "fxaa": false },
+    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true },
+    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true },
+    "merge": {
+      "_comment": "Слияние статической геометрии комнаты (src/world/fabrics/merge.js): неподвижные меши склеиваются в один на материал, вызовов отрисовки становится меньше. enabled: false — слияние выключено целиком. minMeshes — сколько мешей в группе уже повод сливать (1 сливать нечего); числа нет — слияния нет.",
+      "enabled": true,
+      "minMeshes": 2
+    }
   },
 
   "defaults": {
@@ -51,12 +145,108 @@
     "hue": "#ffb457",
     "anim": 1,
     "run": 4.2,
-    "drift": true,
     "fov": 52,
     "map": true,
     "vol": 0.8,
     "iso": true
   },
 
-  "codex": { "flagFound": "found:", "flagRead": "read:", "flagVisited": "loc:" }
+  "codex": { "flagFound": "found:", "flagRead": "read:", "flagVisited": "loc:" },
+
+  "economy": {
+    "focusCost": 8,
+    "alarmMs": 3000,
+    "medkit": { "hp": 20 }
+  },
+
+  "act1": {
+    "quest": "q_order",
+    "sideQuest": "q_med",
+    "entry": "act1.intro"
+  },
+
+  "combat": {
+    "_comment": "экран боя поверх ядра src/combat/core.js: порог входа, шаг ходов врагов, подсветка пола. Числа боя (AP, урон, укрытия) — в combat.json, здесь только поведение экрана. aimHeightM — высота линии прицела, линии врага и точки вылета трассера над палубой боя, м (src/engine.js: battleShotFx, showBattleAimLine, battleEnemyLine); высота попадания в цель — fx.chestM. enemyMoveLerp — скорость подтягивания модели врага к клетке юнита, 1/с; enemyMoveSnapM — расстояние, с которого враг считается доехавшим, м (src/engine.js: updateBattleNodes). enemyTurnMinM — порог движения до цели, м: выше него враг разворачивается лицом по ходу, ниже — к ближайшему живому герою; enemyTurnLerp — скорость плавного разворота, 1/с (src/engine.js: updateBattleNodes). Стоящий герой разворачивается к своей цели (наведение, атака, способность по юниту), иначе — к ближайшему живому врагу. fullCoverH — высота полного укрытия, м: твёрдый объект ниже неё даёт полуукрытие (src/world/index.js: coverOfCollider); поле cover объекта в данных комнаты главнее высоты. Высоту корня охранника в приседе и укрытии задаёт сам клип: вертикальная дельта hips.position от стойки уходит в трек (src/world/player.js: retargetClip), узел стоит на полу.",
+    "fullCoverH": 1.5,
+    "startRadius": 8.0,
+    "joinRadius": 30.0,
+    "enemyStepMs": 420,
+    "aimHeightM": 1.45,
+    "enemyMoveLerp": 12,
+    "enemyMoveSnapM": 0.02,
+    "enemyTurnMinM": 0.05,
+    "enemyTurnLerp": 12,
+    "forecastMs": 50,
+    "flashMs": 450,
+    "autoEndTurn": true,
+    "peace": {
+      "_comment": "боевая панель вне боя (PLAN §3.1 п.10, src/engine.js: usePeaceSlot / peaceAttack / peaceApplyAbility / updatePeace): слоты героя видны всегда. apMax — полный запас ОД вне боя; apRegenPerSec — возврат ОД в секунду после паузы apRegenDelayMs от последней траты; npcHp и objectHp — запас HP NPC и объектов (у врага он берётся из combat.json → enemies.<тип>.hp); defaultHp — запас, если hp врага в данных не задан.",
+      "apMax": 6,
+      "apRegenPerSec": 1,
+      "apRegenDelayMs": 1200,
+      "npcHp": 20,
+      "objectHp": 25,
+      "defaultHp": 20
+    },
+    "enemyClips": {
+      "_comment": "клипы врага-персонажа (охранник, модель security.fbx со скелетом; src/world/player.js: act). hitMs — сколько держится клип попадания до возврата в idle; fadeMs — переход между боевым клипом и idle. У врагов-заглушек (дрон, турель) клипов нет — настройка их не касается.",
+      "hitMs": 600,
+      "fadeMs": 120
+    },
+    "classOf": { "noa": "marksman", "test_mate": "engineer" },
+    "grid": { "color": "#8cc8ff", "opacity": 0.16, "lift": 0.012 },
+    "bars": {
+      "heightM": 2.05,
+      "widthM": 0.9,
+      "thicknessM": 0.11,
+      "insetM": 0.03,
+      "fillThickness": 0.58,
+      "heroFill": "#37e6ff",
+      "enemyFill": "#ff3b30",
+      "backdrop": "#05080c",
+      "backdropOpacity": 0.62,
+      "fillOpacity": 0.95,
+      "downedFill": "#5b6470",
+      "downedOpacity": 0.55,
+      "blinkMs": 500,
+      "renderOrder": 6
+    },
+    "cells": {
+      "move": { "color": "#37e6ff", "opacity": 0.20, "lift": 0.014 },
+      "cover": { "color": "#2f7bff", "opacity": 0.26, "lift": 0.020 },
+      "target": { "color": "#ff6a4a", "opacity": 0.34, "lift": 0.028 },
+      "blocked": { "color": "#ff2d14", "opacity": 0.44, "lift": 0.034 },
+      "charge": { "color": "#ffb457", "opacity": 0.30, "lift": 0.032 }
+    },
+    "fx": {
+      "_comment": "эффект выстрела: трассер из ствола, вспышка, искры. Сроки — мс, размеры — м, скорость искр — м/с",
+      "tracerMs": 150,
+      "flashMs": 80,
+      "sparkMs": 250,
+      "tracerColor": "#ffe9b0",
+      "flashColor": "#fff4d0",
+      "sparkCount": 6,
+      "tracerWidth": 1,
+      "flashSizeM": 0.32,
+      "sparkSizeM": 0.06,
+      "sparkSpeed": 2.4,
+      "chestM": 1.2,
+      "maxActive": 8
+    },
+    "pathLine": {
+      "_comment": "пунктир пути под курсором: по центрам клеток, на высоте пола + lift, вне выбора цели",
+      "color": "#37e6ff",
+      "dashSize": 0.25,
+      "gapSize": 0.15,
+      "width": 1,
+      "lift": 0.04
+    },
+    "aimLine": {
+      "_comment": "линия выстрела по врагу: зелёная при прямой видимости, красная за стеной; линия врага при его атаке живёт enemyMs",
+      "color": "#4dff9a",
+      "blockedColor": "#ff4d4d",
+      "width": 2,
+      "enemyMs": 600
+    }
+  }
 }

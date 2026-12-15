@@ -1,20 +1,21 @@
 /* =========================================================
-   ui2 · окна: журнал заданий, рюкзак, терминал GrailOS, бой,
+   ui2 · окна: журнал заданий, рюкзак, терминал GrailOS,
    «Об игре» и фоторежим. Разметка и поведение перенесены из старого
    слоя (src/ui.js), вид — из ui-panels.css / ui-windows.css.
    Строки — через t('ключ'); числа — из data.js.
    ========================================================= */
 import {
-  State, Bus, Save, Combat, Items, Quests, Progress, log, sfx,
+  State, Save, Items, Quests, Progress, Combat, log, sfx,
 } from '../core.js';
-import { ITEMS, SECTORS, DIAG_STEPS, COMBAT_ACTIONS } from '../data.js';
+import { ITEMS, SECTORS, DIAG_STEPS } from '../data.js';
 import { t } from '../i18n.js';
 
 const BAG_SIZE = 18;
 const DIAG_MIN_MS = 360;
 const DIAG_JITTER_MS = 280;
-const COMBAT_LINE_MS = 155;
 const MAP_TICK = .1;
+/* отступ подсказки от курсора и от края экрана, px */
+const TIP_GAP = 14;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -45,8 +46,16 @@ function modal(id, opts = {}) {
 }
 
 export function mountPanels(host, ctx = {}) {
-  const INV_SLOTS = [['head', t('slot.head')], ['implant', t('slot.implant')], ['handL', t('slot.arm_left')],
+  /* Обе руки — отдельные слоты экипировки: показываются крупно в doll__main,
+     поэтому в сетке doll__grid их нет. */
+  const INV_SLOTS = [['head', t('slot.head')], ['implant', t('slot.implant')],
     ['belt', t('slot.belt')], ['pocket1', t('slot.pocket1')], ['pocket2', t('slot.pocket2')]];
+  /* подпись слота — ключ assets/data/lang/ru.json: в коде ни одной видимой строки */
+  const SLOT_LABEL = {
+    head: 'slot.head', implant: 'slot.implant', handL: 'slot.arm_left', handR: 'slot.arm_right',
+    body: 'slot.body', belt: 'slot.belt', pocket1: 'slot.pocket1', pocket2: 'slot.pocket2',
+  };
+  const BAND_LABEL = { melee: 'combat.band_melee', short: 'combat.band_short', long: 'combat.band_long' };
   const INV_TYPES = {
     med: t('filter.medicine'), key: t('filter.key'), tool: t('filter.tool'), mask: t('filter.mask'),
     clue: t('filter.evidence'), weapon: t('filter.weapon'), suit: t('filter.armor'),
@@ -146,6 +155,104 @@ export function mountPanels(host, ctx = {}) {
     return it.kind === f;
   };
 
+  /* ═══════════ ХАРАКТЕРИСТИКИ ПРЕДМЕТА ═══════════
+     Числа — assets/data/combat.json через Combat (src/core.js), подписи —
+     ключи assets/data/lang/ru.json. Одни и те же строки идут в карточку
+     предмета и во всплывающую подсказку: два вида одного списка быть не должно. */
+  /* точность — всегда со знаком: +2 / -1 / +0 (знак нуля тоже виден) */
+  const signed = (n) => { const v = Number(n) || 0; return v >= 0 ? '+' + v : String(v); };
+
+  /** Пары «подпись → значение» для карточки и подсказки; пусто — нет combat-ключа. */
+  function itemStats(it) {
+    const s = Combat.spec(it.id);
+    if (!s) return [];
+    if (s.kind === 'weapon') {
+      return [
+        [t('inv.damage'), s.dice + (s.bonus ? ' + ' + s.bonus : '')],
+        [t('combat.range'), t('combat.meters', { n: s.range })],
+        [t('combat.acc'), signed(s.acc)],
+        [t('combat.hands'), String(s.hands || 1)],
+        [t('combat.band'), t(BAND_LABEL[s.band]) || s.band || ''],
+      ];
+    }
+    return [
+      [t('inv.defense'), String(s.def || 0)],
+      [t('combat.dr'), String(s.dr || 0)],
+    ];
+  }
+
+  /** Куда надевается: рука выбирается при надевании, двуручное — сразу обе. */
+  function itemSlotLabel(it) {
+    const hands = Combat.hands(it.id);
+    if (hands >= 2) return t('inv.slot_hands');
+    if (hands >= 1 || it.slot === 'handL' || it.slot === 'handR') return t('inv.slot_hand');
+    return t(SLOT_LABEL[it.slot]) || it.slot || '';
+  }
+
+  /** Блок характеристик: те же чипы в карточке (detail__stats) и в подсказке. */
+  function statsHTML(it, cls) {
+    const rows = itemStats(it);
+    if (!rows.length) return '';
+    return '<div class="' + cls + '">' + rows.map(([k, v]) => '<span class="detail__stat">'
+      + esc(k) + ' <b>' + esc(v) + '</b></span>').join('') + '</div>';
+  }
+
+  /* Кнопки действия в карточке. Одноручное можно взять в любую руку — поэтому
+     две кнопки: выбор руки и есть «куда надеть». Двуручное занимает обе. */
+  function actionButtons(it) {
+    const btn = (label, slot) => '<button class="btn btn--primary" type="button"'
+      + ' data-equip="' + esc(it.id) + '"' + (slot ? ' data-slot="' + slot + '"' : '') + '>'
+      + esc(label) + '</button>';
+    if (it.quest) return '';
+    if (!it.slot) {
+      return it.use
+        ? '<button class="btn btn--primary" type="button" data-use="' + esc(it.id) + '">' + esc(t('inv.use')) + '</button>'
+        : '';
+    }
+    const hands = Combat.hands(it.id);
+    if (hands >= 2) return btn(t('inv.equip'));
+    if (hands >= 1 || it.slot === 'handL' || it.slot === 'handR') {
+      return btn(t('inv.equip_left'), 'handL') + btn(t('inv.equip_right'), 'handR');
+    }
+    return btn(t('inv.equip'));
+  }
+
+  /* ═══════════ ПОДСКАЗКА ПРИ НАВЕДЕНИИ ═══════════
+     Одна на окно рюкзака: тело в document.body, чтобы clip-path и opacity окна
+     её не резали. Позиция — рядом с курсором, край экрана — предел. */
+  const tip = el('div', 'inv-tip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+
+  function tipMove(x, y) {
+    const r = tip.getBoundingClientRect();
+    const left = Math.min(x + TIP_GAP, window.innerWidth - r.width - TIP_GAP);
+    const top = Math.min(y + TIP_GAP, window.innerHeight - r.height - TIP_GAP);
+    tip.style.left = Math.max(TIP_GAP, left) + 'px';
+    tip.style.top = Math.max(TIP_GAP, top) + 'px';
+  }
+  function tipShow(it, x, y) {
+    if (!it) return;
+    const kind = invTypeLabel(it) || '';
+    const slot = it.slot ? itemSlotLabel(it) : '';
+    tip.innerHTML = '<div class="inv-tip__name">' + esc(it.name) + '</div>'
+      + '<div class="inv-tip__type">' + esc([kind, slot].filter(Boolean).join(' · ')) + '</div>'
+      + (it.desc ? '<p class="inv-tip__desc">' + esc(it.desc) + '</p>' : '')
+      + statsHTML(it, 'inv-tip__stats');
+    tip.hidden = false;
+    tipMove(x, y);
+  }
+  function tipHide() { tip.hidden = true; }
+
+  /* Подсказка вешается на узел одинаково: и на клетку рюкзака, и на слот
+     экипировки. Вещь берётся лениво (itemOf), поэтому один и тот же код
+     годится и для списка, и для надетого предмета. */
+  function bindTip(node, itemOf) {
+    node.addEventListener('pointerenter', (e) => tipShow(itemOf(), e.clientX, e.clientY));
+    node.addEventListener('pointermove', (e) => { if (!tip.hidden) tipMove(e.clientX, e.clientY); });
+    node.addEventListener('pointerleave', tipHide);
+  }
+
   function renderInventory() {
     const p = State.player;
     const all = invList();
@@ -154,15 +261,19 @@ export function mountPanels(host, ctx = {}) {
     if (!invSel || !all.some((it) => it.id === invSel)) invSel = all.length ? all[0].id : null;
 
     const box = (v, l) => '<div class="statbox"><div class="statbox__v">' + v + '</div><div class="statbox__l">' + l + '</div></div>';
+    /* в руках может быть две вещи — обе и называются: слот руки стал парным */
+    const wield = ['handR', 'handL'].map((s) => ITEMS[Items.equipped(s)]?.name).filter(Boolean);
     bagStats.innerHTML = box(Math.round(p.hp) + ' / ' + p.hpMax, t('inv.hp'))
-      + box(String(Items.damage()), t('inv.damage') + ' · ' + ((ITEMS[Items.equipped('handR')] || {}).name || t('inv.no_weapon')))
+      + box(String(Items.damage()), t('inv.damage') + ' · ' + (wield.length ? wield.join(' + ') : t('inv.no_weapon')))
       + box(String(Items.defense()), t('inv.defense') + ' · ' + ((ITEMS[Items.equipped('body')] || {}).name || t('inv.no_armor')))
       + box(String(p.credits), t('inv.credits'));
 
     const doll = (slot, label, big) => {
       const id = Items.equipped(slot);
       const it = id ? ITEMS[id] : null;
-      return '<div class="slot' + (big ? ' slot--big' : '') + (it ? ' slot--filled' : '') + '">'
+      /* data-doll — ключ слота: по нему подсказка находит надетую вещь в ITEMS */
+      return '<div class="slot' + (big ? ' slot--big' : '') + (it ? ' slot--filled' : '')
+        + '"' + (it ? ' data-doll="' + esc(slot) + '"' : '') + '>'
         + '<span class="slot__label">' + label + '</span>'
         + '<span class="slot__glyph">' + (it ? invGlyph(it) : '·') + '</span>'
         + '<span class="' + (it ? 'slot__name' : 'slot__empty') + '">' + (it ? esc(it.name) : t('inv.empty')) + '</span></div>';
@@ -184,19 +295,22 @@ export function mountPanels(host, ctx = {}) {
     }
 
     const sel = all.find((it) => it.id === invSel) || null;
+    /* Порядок карточки: имя и тип → описание → характеристики → слот, куда
+       надевается → применение → кнопки. Характеристики один раз: чипы
+       собирает statsHTML по combat.json. */
     const detail = sel ? '<div class="detail"><div class="detail__top"><span class="detail__glyph">' + invGlyph(sel) + '</span>'
       + '<div class="detail__head"><div class="detail__name">' + esc(sel.name) + '</div>'
-      + '<div class="detail__type">' + invTypeLabel(sel) + '</div></div></div>'
-      + (sel.use && sel.use.hp ? '<div class="detail__stat">' + esc(t('inv.heal')) + ' <b>+' + sel.use.hp + ' HP</b></div>' : '')
-      + (sel.use && sel.use.energy ? '<div class="detail__stat">' + esc(t('inv.energy_stat')) + ' <b>+' + sel.use.energy + '</b></div>' : '')
+      + '<div class="detail__type">' + esc(invTypeLabel(sel)) + '</div></div></div>'
       + (sel.desc && !(sel.use && (sel.desc === '+' + sel.use.hp + ' HP' || sel.desc === '+' + sel.use.energy + t('inv.energy_suffix')))
         ? '<p class="detail__desc">' + esc(sel.desc) + '</p>' : '')
+      + statsHTML(sel, 'detail__stats')
+      + (sel.slot ? '<div class="detail__slot">' + esc(t('inv.slot')) + ' <b>' + esc(itemSlotLabel(sel)) + '</b></div>' : '')
+      + (sel.use && sel.use.hp ? '<div class="detail__stat">' + esc(t('inv.heal')) + ' <b>+' + sel.use.hp + ' HP</b></div>' : '')
+      + (sel.use && sel.use.energy ? '<div class="detail__stat">' + esc(t('inv.energy_stat')) + ' <b>+' + sel.use.energy + '</b></div>' : '')
       + '<div class="detail__btns">'
-      + (sel.quest ? '' : (sel.slot
-        ? '<button class="btn btn-primary" type="button" data-equip="' + sel.id + '">' + esc(t('inv.equip')) + '</button>'
-        : (sel.use ? '<button class="btn btn-primary" type="button" data-use="' + sel.id + '">' + esc(t('inv.use')) + '</button>' : '')))
+      + actionButtons(sel)
       + (sel.quest ? '<span class="detail__note">' + esc(t('inv.quest_note')) + '</span>'
-        : '<button class="btn" type="button" data-drop="' + sel.id + '">' + esc(t('inv.drop')) + '</button>')
+        : '<button class="btn" type="button" data-drop="' + esc(sel.id) + '">' + esc(t('inv.drop')) + '</button>')
       + '</div></div>'
       : '<div class="detail detail--empty">' + esc(t('inv.bag_empty')) + '</div>';
 
@@ -214,7 +328,8 @@ export function mountPanels(host, ctx = {}) {
       + esc(t('inv.tab_grow')) + ' <b>' + (p.points || 0) + '</b></button></div>'
       + '<div class="inv"><div class="inv__left">'
       + '<div class="sec"><span>' + esc(t('inv.gear')) + '</span><span>' + esc(t('inv.gear_hint')) + '</span></div>'
-      + '<div class="doll"><div class="doll__main">' + doll('handR', t('slot.arm_right'), true) + doll('body', t('attr.body'), true) + '</div>'
+      + '<div class="doll"><div class="doll__main">' + doll('handL', t('slot.arm_left'), true)
+      + doll('handR', t('slot.arm_right'), true) + doll('body', t('attr.body'), true) + '</div>'
       + '<div class="doll__grid">' + INV_SLOTS.map(([k, l]) => doll(k, l, false)).join('') + '</div></div>'
       + '<div class="side-card"><div class="side-card__title">' + esc(t('inv.bonus_title')) + '</div>'
       + '<div class="hint">' + esc(t('inv.bonus_none')) + '</div>'
@@ -229,12 +344,29 @@ export function mountPanels(host, ctx = {}) {
       + quest.length + ' · ' + esc(t('inv.out_slots')) + '</span></div>' + questRows + '</div>'
       + '</div></div>';
 
-    bagPane.querySelectorAll('[data-inv]').forEach((b) => b.addEventListener('click', () => { invSel = b.dataset.inv; renderInventory(); }));
+    /* подсказка живёт на клетке: ушла с неё — уходит и подсказка */
+    tipHide();
+    bagPane.querySelectorAll('[data-inv]').forEach((b) => {
+      const it = visible.find((x) => x.id === b.dataset.inv) || all.find((x) => x.id === b.dataset.inv);
+      bindTip(b, () => it);
+      b.addEventListener('click', () => { invSel = b.dataset.inv; renderInventory(); });
+    });
+    /* надетый предмет в слоте — та же карточка: имя, тип, описание,
+       характеристики и слот. Вещь берётся из ITEMS по ключу слота. */
+    bagPane.querySelectorAll('[data-doll]').forEach((n) => {
+      const slot = n.dataset.doll;
+      bindTip(n, () => ITEMS[Items.equipped(slot)] || null);
+    });
     bagPane.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { invFilter = b.dataset.filter; renderInventory(); }));
     bagPane.querySelectorAll('[data-use]').forEach((b) => b.addEventListener('click', () => { Items.use(b.dataset.use); renderInventory(); Save.auto(); }));
     bagPane.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { invTab = b.dataset.tab; renderInventory(); }));
     bagPane.querySelectorAll('[data-spend]').forEach((b) => b.addEventListener('click', () => { Progress.spend(b.dataset.spend); renderInventory(); Save.auto(); }));
-    bagPane.querySelectorAll('[data-equip]').forEach((b) => b.addEventListener('click', () => { Items.equip(b.dataset.equip); renderInventory(); Save.auto(); }));
+    /* рука приходит из data-slot: одноручное кладут в ту, которую выбрали */
+    bagPane.querySelectorAll('[data-equip]').forEach((b) => b.addEventListener('click', () => {
+      Items.equip(b.dataset.equip, b.dataset.slot || undefined);
+      renderInventory();
+      Save.auto();
+    }));
     bagPane.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => { Items.remove(b.dataset.drop, 1); renderInventory(); Save.auto(); }));
 
     /* вкладка «Развитие»: атрибуты и очки */
@@ -303,7 +435,7 @@ export function mountPanels(host, ctx = {}) {
   questList.id = 'questList';
   panes.quests.appendChild(questList);
   /* диагностика */
-  const diagBtn = el('button', null, t('term.diag_btn'));
+  const diagBtn = el('button', 'btn btn--primary btn--block', t('term.diag_btn'));
   diagBtn.type = 'button';
   diagBtn.id = 'diagBtn';
   const diagBar = el('div');
@@ -319,7 +451,6 @@ export function mountPanels(host, ctx = {}) {
   /* системы */
   const sysRows = [
     ['night', 'term.night', 'term.night_sub'],
-    ['doors', 'term.door', 'term.door_sub'],
     ['alarm', 'term.alarm', 'term.alarm_sub'],
     ['save', 'term.save', 'term.save_sub'],
     ['transfer', 'term.transfer', 'term.transfer_sub'],
@@ -346,13 +477,6 @@ export function mountPanels(host, ctx = {}) {
   nightSwitch.appendChild(nightInput);
   nightSwitch.appendChild(el('i'));
   sys.night.appendChild(nightSwitch);
-  const doorState = el('span', null, '');
-  doorState.id = 'doorState';
-  const doorBtn = el('button', 'btn', t('settings.close_all'));
-  doorBtn.type = 'button';
-  doorBtn.id = 'doorBtn';
-  sys.doors.appendChild(doorState);
-  sys.doors.appendChild(doorBtn);
   const alarmBtn = el('button', 'btn', t('term.alarm_run'));
   alarmBtn.type = 'button';
   alarmBtn.id = 'alarmBtn';
@@ -379,7 +503,7 @@ export function mountPanels(host, ctx = {}) {
   sys.transfer.appendChild(exportBtn);
   sys.transfer.appendChild(importBtn);
   sys.transfer.appendChild(importFile);
-  const newGameBtn = el('button', 'btn danger', t('term.newgame_btn'));
+  const newGameBtn = el('button', 'btn btn--danger', t('term.newgame_btn'));
   newGameBtn.type = 'button';
   newGameBtn.id = 'newGameBtn';
   sys.newgame.appendChild(newGameBtn);
@@ -455,7 +579,6 @@ export function mountPanels(host, ctx = {}) {
 
   diagBtn.addEventListener('click', runDiagnostics);
   nightInput.addEventListener('change', (e) => ctx.api()?.setNight(e.target.checked));
-  doorBtn.addEventListener('click', () => ctx.api()?.toggleDoor());
   alarmBtn.addEventListener('click', () => ctx.api()?.startAlarm());
   saveBtn.addEventListener('click', () => Save.save(false));
   loadBtn.addEventListener('click', () => Save.load(false));
@@ -470,104 +593,6 @@ export function mountPanels(host, ctx = {}) {
     e.target.value = '';
   });
   newGameBtn.addEventListener('click', () => { close('term'); ctx.onNewGame?.(); });
-
-  /* ═══════════ БОЙ ═══════════ */
-  const combatBox = modal('combat', { danger: true, title: t('combat.title') });
-  combatBox.root.style.zIndex = '55';
-  const cbTitle = combatBox.head.querySelector('h2');
-  cbTitle.id = 'cbTitle';
-  const cbClose = combatBox.close;
-  cbClose.id = 'cbClose';
-  cbClose.textContent = t('combat.retreat');
-  const cbBars = el('div', 'cb-bars');
-  const cbRow = (nameId, fillId, valId) => {
-    const row = el('div', 'cb-bar-row');
-    const n = el('span', 'n', '');
-    n.id = nameId;
-    const bar = el('span', 'cb-bar');
-    const f = el('span', null, '');
-    f.id = fillId;
-    bar.appendChild(f);
-    const v = el('span', 'v', '');
-    v.id = valId;
-    row.appendChild(n);
-    row.appendChild(bar);
-    row.appendChild(v);
-    return row;
-  };
-  cbBars.appendChild(cbRow('cbEnemyName', 'cbEnemyFill', 'cbEnemyVal'));
-  const playerRow = cbRow('cbPlayerName', 'cbPlayerFill', 'cbPlayerVal');
-  cbBars.appendChild(playerRow);
-  combatBox.win.appendChild(cbBars);
-  const cbActions = el('div');
-  cbActions.id = 'cbActions';
-  combatBox.win.appendChild(cbActions);
-  const cbLog = el('div');
-  cbLog.id = 'cbLog';
-  combatBox.win.appendChild(cbLog);
-  const cbFoot = el('div', 'cb-foot');
-  cbFoot.appendChild(el('span', null, t('combat.turn') + ' '));
-  const cbTurn = el('span', null, '1');
-  cbTurn.id = 'cbTurn';
-  cbFoot.appendChild(cbTurn);
-  cbFoot.appendChild(el('span', 'dim', t('combat.hint')));
-  const cbFlee = el('button', 'btn', t('combat.flee'));
-  cbFlee.type = 'button';
-  cbFlee.id = 'cbFlee';
-  cbFoot.appendChild(cbFlee);
-  combatBox.win.appendChild(cbFoot);
-  host.appendChild(combatBox.root);
-  cbClose.addEventListener('click', () => ctx.onCombatFlee?.());
-  cbFlee.addEventListener('click', () => ctx.onCombatFlee?.());
-  playerRow.querySelector('.n').textContent = t('combat.player');
-
-  let cbQueue = [], cbDraining = false, cbBusy = false, cbCloseTimer = null;
-  const cbAppend = (line) => {
-    const n = el('div', line.cls || '');
-    n.innerHTML = line.text;
-    cbLog.appendChild(n);
-    cbLog.scrollTop = cbLog.scrollHeight;
-  };
-  const cbDrain = () => {
-    if (cbDraining) return;
-    cbDraining = true;
-    const step = () => {
-      if (!cbQueue.length) { cbDraining = false; cbBusy = false; cbRefresh(); return; }
-      cbAppend(cbQueue.shift());
-      setTimeout(step, COMBAT_LINE_MS);
-    };
-    step();
-  };
-  const cbFlush = () => { while (cbQueue.length) cbAppend(cbQueue.shift()); cbDraining = false; };
-  function cbBarsUpdate() {
-    const c = State.combat;
-    if (!c) return;
-    document.getElementById('cbEnemyFill').style.width = Math.max(0, c.hp / c.hpMax * 100) + '%';
-    document.getElementById('cbEnemyVal').textContent = Math.max(0, c.hp) + '/' + c.hpMax;
-    document.getElementById('cbPlayerFill').style.width = Math.max(0, State.player.hp / State.player.hpMax * 100) + '%';
-    document.getElementById('cbPlayerVal').textContent = Math.max(0, Math.round(State.player.hp)) + '/' + State.player.hpMax;
-    cbTurn.textContent = String(c.turn);
-  }
-  function cbRefresh() {
-    const c = State.combat;
-    const lock = cbBusy || cbDraining || !c || c.over;
-    cbActions.querySelectorAll('.cb-act').forEach((b) => { b.disabled = lock || (c && b.dataset.act === c.lastP); });
-    cbFlee.disabled = lock;
-    cbClose.disabled = cbBusy || cbDraining;
-    cbBarsUpdate();
-  }
-  function buildCombatActions() {
-    cbActions.innerHTML = Object.values(COMBAT_ACTIONS).map((a, i) => '<button class="cb-act" data-act="' + a.id + '">'
-      + '<span class="ico">' + a.name.charAt(0) + '</span>' + esc(a.name)
-      + '<small>' + esc(a.hint) + '</small><kbd>' + (i + 1) + '</kbd></button>').join('');
-    cbActions.querySelectorAll('.cb-act').forEach((b) => b.addEventListener('click', () => {
-      if (!Combat.active || cbBusy || cbDraining) return;
-      if (State.combat.lastP === b.dataset.act) { ctx.toast?.(t('med.deny_repeat'), 'warn'); return; }
-      cbBusy = true;
-      cbRefresh();
-      Combat.act(b.dataset.act);
-    }));
-  }
 
   /* ═══════════ ОБ ИГРЕ ═══════════ */
   const credits = modal('credits', { size: 'narrow', title: t('credits.title') });
@@ -658,10 +683,6 @@ export function mountPanels(host, ctx = {}) {
         sm.fillText(n.data.name, sx((r.x0 + r.x1) / 2), sy((r.z0 + r.z1) / 2) + 4);
       }
     }
-    for (const d of ctx2.world.doorList) {
-      sm.fillStyle = d.t > .55 ? '#3dff9e' : '#ffb347';
-      sm.fillRect(sx(d.x) - 3, sy(d.z) - 3, 6, 6);
-    }
     const p = ctx2.player.root.position;
     sm.fillStyle = '#f6f0ff';
     sm.save();
@@ -677,43 +698,39 @@ export function mountPanels(host, ctx = {}) {
 
   /* ═══════════ открытие/закрытие ═══════════ */
   function open(id) {
-    const box = { journal, inv: bag, term, combat: combatBox, credits }[id];
+    const box = { journal, inv: bag, term, credits }[id];
     if (!box) return;
     openId = id;
     box.root.classList.add('open');
     ctx.onOpenChange?.();
   }
   function close(id) {
-    const box = { journal, inv: bag, term, combat: combatBox, credits }[id];
+    const box = { journal, inv: bag, term, credits }[id];
     if (!box) return;
     box.root.classList.remove('open');
     if (openId === id) openId = null;
+    tipHide();
     ctx.onOpenChange?.();
   }
   const isOpen = (id) => {
-    const box = { journal, inv: bag, term, combat: combatBox, credits }[id];
+    const box = { journal, inv: bag, term, credits }[id];
     return !!box && box.root.classList.contains('open');
   };
-  const anyOpen = () => ['journal', 'inv', 'term', 'combat', 'credits'].some(isOpen);
+  const anyOpen = () => ['journal', 'inv', 'term', 'credits'].some(isOpen);
 
-  [journal, bag, term, combatBox, credits].forEach((b) => {
+  [journal, bag, term, credits].forEach((b) => {
     b.close.addEventListener('click', (e) => { e.stopPropagation(); close(b.root.id); });
     b.root.addEventListener('click', (e) => { if (e.target === b.root) close(b.root.id); });
   });
 
   function tick(dt, ctx2) {
     if (isOpen('term')) {
-      const anyDoor = ctx2.world.doorList.some((d) => d.target > .5);
-      doorState.textContent = anyDoor ? t('settings.auto') : t('settings.closed');
-      doorState.className = anyDoor ? 'warn' : '';
-      doorBtn.textContent = anyDoor ? t('settings.close_all') : t('settings.open_auto');
       termAccess.textContent = String(State.player.access || 1);
       if (panes.map.classList.contains('sel')) {
         mapAcc += dt;
         if (mapAcc > MAP_TICK) { mapAcc = 0; drawSectorMap(ctx2); }
       }
     }
-    if (Combat.active) cbBarsUpdate();
   }
 
   return {
@@ -749,33 +766,6 @@ export function mountPanels(host, ctx = {}) {
       term.close.focus();
     },
     closeTerminal() { close('term'); },
-
-    /* — бой — */
-    combatStart(c) {
-      clearTimeout(cbCloseTimer);
-      cbQueue = [];
-      cbDraining = false;
-      cbBusy = false;
-      cbLog.innerHTML = '';
-      document.getElementById('cbEnemyName').textContent = c.name;
-      cbTitle.textContent = t('combat.title_tag') + c.name;
-      buildCombatActions();
-      open('combat');
-      cbBarsUpdate();
-      cbRefresh();
-    },
-    combatLine(l) { cbQueue.push(l); cbDrain(); },
-    combatState() { cbBarsUpdate(); cbRefresh(); },
-    combatEnd(result) {
-      cbFlush();
-      cbBusy = false;
-      cbRefresh();
-      const msg = result === 'win' ? t('combat.win') : result === 'lose' ? t('combat.lose') : t('combat.flee_msg');
-      ctx.toast?.(msg, result === 'win' ? 'ok' : result === 'lose' ? 'bad' : 'warn');
-      cbCloseTimer = setTimeout(() => { close('combat'); Combat.close(); }, result === 'flee' ? 500 : 1600);
-    },
-    get combatBusy() { return cbBusy || cbDraining; },
-    setCombatBusy(v) { cbBusy = v; cbRefresh(); },
 
     /* — «Об игре» — */
     openCredits() { open('credits'); },

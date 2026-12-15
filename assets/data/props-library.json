@@ -1,0 +1,290 @@
+{
+  "_comment": "Библиотека объектов: ключ = id определения. Объект комнаты берёт определение полем kind: { type: 'library', kind: 'table_metal' }. source.type 'json' → parts (коробки, как boxes у типа primitive); source.type 'glb' → url + scale (как у типа glb); source.type 'js' → file (имя кода в assets/props-code без .js, исполняет src/world/fabrics/jscode.js). Ключи с «_» — пояснения для людей, в игру не идут.",
+  "cabinet_metal": {
+    "name": "Металлический шкаф",
+    "tags": [
+      "мебель",
+      "шкаф",
+      "хранение"
+    ],
+    "source": {
+      "type": "json",
+      "parts": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 0.9,
+          "h": 1.9,
+          "d": 0.55,
+          "color": "#4a4f57"
+        },
+        {
+          "x": 0,
+          "y": 1.9,
+          "z": 0,
+          "w": 0.96,
+          "h": 0.06,
+          "d": 0.6,
+          "color": "#6b7079"
+        },
+        {
+          "x": 0,
+          "y": 0.9,
+          "z": 0.29,
+          "w": 0.06,
+          "h": 0.28,
+          "d": 0.04,
+          "color": "#7c8289"
+        }
+      ]
+    }
+  },
+  "table_metal": {
+    "name": "Металлический стол",
+    "tags": [
+      "мебель",
+      "стол"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/table.glb",
+      "scale": 1
+    }
+  },
+  "shelf_json": {
+    "name": "Стеллаж",
+    "tags": [
+      "интерьер",
+      "хранение"
+    ],
+    "source": {
+      "type": "json",
+      "parts": [
+        {
+          "x": -0.55,
+          "y": 0,
+          "z": 0,
+          "w": 0.06,
+          "h": 1.8,
+          "d": 0.5,
+          "color": "#3a3f47"
+        },
+        {
+          "x": 0.55,
+          "y": 0,
+          "z": 0,
+          "w": 0.06,
+          "h": 1.8,
+          "d": 0.5,
+          "color": "#3a3f47"
+        },
+        {
+          "x": 0,
+          "y": 0.1,
+          "z": 0,
+          "w": 1.2,
+          "h": 0.05,
+          "d": 0.5,
+          "color": "#4a4f57"
+        },
+        {
+          "x": 0,
+          "y": 0.8,
+          "z": 0,
+          "w": 1.2,
+          "h": 0.05,
+          "d": 0.5,
+          "color": "#4a4f57"
+        },
+        {
+          "x": 0,
+          "y": 1.5,
+          "z": 0,
+          "w": 1.2,
+          "h": 0.05,
+          "d": 0.5,
+          "color": "#4a4f57"
+        }
+      ]
+    }
+  },
+  "bench_metal": {
+    "name": "Верстак",
+    "tags": [
+      "мебель",
+      "работа"
+    ],
+    "source": {
+      "type": "json",
+      "parts": [
+        {
+          "x": 0,
+          "y": 0.86,
+          "z": 0,
+          "w": 1.6,
+          "h": 0.08,
+          "d": 0.7,
+          "color": "#6b7079"
+        },
+        {
+          "x": -0.7,
+          "y": 0,
+          "z": -0.28,
+          "w": 0.08,
+          "h": 0.86,
+          "d": 0.08,
+          "color": "#3a3f47"
+        },
+        {
+          "x": 0.7,
+          "y": 0,
+          "z": -0.28,
+          "w": 0.08,
+          "h": 0.86,
+          "d": 0.08,
+          "color": "#3a3f47"
+        },
+        {
+          "x": -0.7,
+          "y": 0,
+          "z": 0.28,
+          "w": 0.08,
+          "h": 0.86,
+          "d": 0.08,
+          "color": "#3a3f47"
+        },
+        {
+          "x": 0.7,
+          "y": 0,
+          "z": 0.28,
+          "w": 0.08,
+          "h": 0.86,
+          "d": 0.08,
+          "color": "#3a3f47"
+        },
+        {
+          "x": 0,
+          "y": 0.94,
+          "z": -0.28,
+          "w": 1.5,
+          "h": 0.06,
+          "d": 0.08,
+          "color": "#4a4f57"
+        }
+      ]
+    }
+  },
+  "lift_js": {
+    "name": "Тест лифт",
+    "tags": [],
+    "source": {
+      "type": "js",
+      "file": "lift_js"
+    }
+  },
+  "WallMounted_Medical_Terminal_m": {
+    "name": "WallMounted_Medical_Terminal_m",
+    "tags": [],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/WallMounted_Medical_Terminal.glb"
+    }
+  },
+  "arrival_checkpoint_kiosk": {
+    "name": "arrival_checkpoint_kiosk",
+    "tags": [],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/arrival-checkpoint-kiosk.glb"
+    }
+  },
+  "bulkhead_elevator": {
+    "name": "bulkhead_elevator",
+    "tags": [],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/bulkhead-elevator.glb"
+    }
+  },
+  "bench_locker_arrival": {
+    "name": "bench_locker_arrival",
+    "tags": [
+      "шкаф",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/restraint-bench-locker.glb"
+    }
+  },
+  "supply_dispenser": {
+    "name": "Диспенсер припасов",
+    "tags": [
+      "диспенсер",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/supply-dispenser.glb"
+    }
+  },
+  "bioring_a1_unit": {
+    "name": "Воздуходув",
+    "tags": [
+      "воздух",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/root/bioring-a1-unit.glb"
+    }
+  },
+  "grailtool_bench": {
+    "name": "Верстак",
+    "tags": [
+      "верстак",
+      "мебель",
+      "grailtool"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/grailtool-mp2-bench.glb"
+    }
+  },
+  "tubular-transport-benches": {
+    "name": "Лавки зоны ожидания",
+    "tags": [
+      "мебель",
+      "лавка"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/tubular-transport-benches.glb"
+    }
+  },
+  "coreweave_os_board": {
+    "name": "Табло прибытия",
+    "tags": [
+      "табло",
+      "стена",
+      "интерьер"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/coreweave-os-board.glb"
+    }
+  },
+  "mycofarms-shelf-k2": {
+    "name": "Грибная ферма",
+    "tags": [
+      "корень",
+      "мебель",
+      "ферма"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/root/mycofarms-shelf-k2.glb"
+    }
+  }
+}

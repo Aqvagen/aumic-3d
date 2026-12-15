@@ -1,0 +1,28 @@
+{
+  "_comment": "комнаты модуля root",
+  "rooms": [
+    {
+      "_comment": "Заглушка модуля root.",
+      "id": "loc_root_hub",
+      "module": "root",
+      "name": "Корень · узел",
+      "rect": {
+        "x": 32,
+        "z": 32,
+        "w": 14,
+        "d": 14
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 32,
+        "z": 32,
+        "facing": 0
+      },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 4
+    }
+  ]
+}

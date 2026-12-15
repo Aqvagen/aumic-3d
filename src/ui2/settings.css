@@ -1,8 +1,15 @@
 /* =========================================================
    ui2 · настройки и плеер. Перенесено из styles.css
    (.p2d-rows/.p2d-row, .set-row, .mplayer, .mtrack) и режимов вида.
+   Своё: группы контролов (.p2d-group), безопасные зоны телефона
+   и узкая раскладка панели.
    ========================================================= */
 
+#settings2d{padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px))}
+#settings2d .p2d-panel{max-height:100%}
+
+.p2d-group{padding:12px 12px 5px;font-family:var(--mono);font-size:9px;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--amber-soft);border-bottom:1px solid var(--line-2);margin:2px 8px 0}
 .p2d-rows{display:flex;flex-direction:column;gap:2px;padding:10px 8px}
 .p2d-row{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:8px;
   font:500 13px/1.2 var(--ui);letter-spacing:.06em;color:var(--dim);cursor:pointer}
@@ -54,9 +61,22 @@
 .mtrack.on{border-color:rgba(255,180,87,.3);border-left-color:var(--amber);background:rgba(255,180,87,.08);color:var(--warm)}
 .mtrack.playing .mtrack__n{color:var(--amber)}
 
-/* режимы вида: крупный шрифт, скан-линии, тишина */
+/* режимы вида: крупный шрифт, скан-линии */
 body.big-font{font-size:17px}
 body.big-font #dlgText{font-size:16.5px}
 body.big-font .jr-item__t{font-size:15px}
-body.is-muted #setVol{opacity:.5}
-body.no-scan .fx-grain,body.no-scan .win::after{display:none}
+body.big-font .p2d-row{font-size:14.5px}
+body.big-font .mtrack{font-size:13.5px}
+
+/* ── телефон: панель уже, контролы не выпирают ── */
+@media (max-width:560px){
+  .p2d-rows{padding:6px 4px}
+  .p2d-row{gap:10px;padding:9px 8px;font-size:12.5px}
+  .p2d-row>span:first-child{min-width:0;flex:1 1 46%}
+  .p2d-row select{flex:1 1 48%;min-width:0;font-size:11.5px}
+  .p2d-row input[type=range]{flex:1 1 60px;min-width:60px}
+  .p2d-group{margin:2px 4px 0;padding:10px 8px 4px}
+  .mplayer{margin:4px}
+  .mplayer__now{font-size:12.5px}
+  .mplayer__list{max-height:150px}
+}

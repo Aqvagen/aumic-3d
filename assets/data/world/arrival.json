@@ -1,0 +1,1021 @@
+{
+  "_comment": "комнаты модуля arrival",
+  "rooms": [
+    {
+      "_comment": "loc_main — рабочая комната модуля arrival. Объекты, NPC и спавн сохранены; поле once удалено по PLAN.md §5.",
+      "id": "loc_main",
+      "module": "arrival",
+      "sector": "main",
+      "name": "Общий отсек",
+      "rect": {
+        "x": 0,
+        "z": -2,
+        "w": 23.5,
+        "d": 15.5
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 0,
+        "z": -2,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "main_term",
+          "type": "terminal",
+          "position": {
+            "x": 0,
+            "z": -6.8
+          },
+          "rotation": 0,
+          "label": "prop.main_term.label",
+          "prompt": "prop.main_term.prompt",
+          "event": "terminal:main_term",
+          "show_if": [],
+          "interactive": true
+        },
+        {
+          "id": "main_crate",
+          "type": "crate",
+          "position": {
+            "x": -6.5,
+            "z": 2.5
+          },
+          "rotation": 0.2,
+          "label": "prop.main_crate.label",
+          "prompt": "prop.main_crate.prompt",
+          "event": "open:main_crate",
+          "show_if": [],
+          "w": 1.5,
+          "d": 1
+        },
+        {
+          "id": "main_med",
+          "type": "locker",
+          "position": {
+            "x": 2,
+            "z": -7
+          },
+          "rotation": 0.0007963267948964958,
+          "label": "prop.main_med.label",
+          "prompt": "prop.main_med.prompt",
+          "event": "item:medkit",
+          "show_if": [],
+          "interactive": true
+        },
+        {
+          "id": "main_door",
+          "type": "door",
+          "tag": "main_door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": 0,
+            "z": 5
+          },
+          "rotation": 0,
+          "label": "prop.main_door.label",
+          "prompt": "prop.main_door.prompt",
+          "event": "door:locked",
+          "show_if": []
+        },
+        {
+          "id": "door_2",
+          "type": "door",
+          "position": {
+            "x": 11.15,
+            "z": -2.5
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "door_2",
+          "label": "В тест_лок_дверь",
+          "prompt": "В тест_лок_дверь"
+        },
+        {
+          "id": "library_1",
+          "type": "library",
+          "position": {
+            "x": -11,
+            "z": -9
+          },
+          "rotation": 0,
+          "kind": "arrival_checkpoint_kiosk",
+          "label": "Сканер MaskLink",
+          "prompt": "Сканер MaskLink",
+          "w": 1.264,
+          "d": 1.18,
+          "interactive": true,
+          "model": "assets/models/props/arrival-checkpoint-kiosk.glb",
+          "scale": 1,
+          "h": 2.061,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BakedAnimation",
+                "mode": "onceReturn"
+              }
+            ],
+            "press": "act1"
+          }
+        },
+        {
+          "id": "library_3",
+          "type": "library",
+          "position": {
+            "x": -6,
+            "z": -2.5
+          },
+          "rotation": 0,
+          "kind": "bench_locker_arrival",
+          "label": "Шкаф для скафандров",
+          "prompt": "Шкаф для скафандров",
+          "w": 2.2,
+          "d": 1.27,
+          "model": "assets/models/props/restraint-bench-locker.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "открыть",
+                "clip": "Locker_Open",
+                "mode": "once"
+              },
+              {
+                "name": "закрыть",
+                "clip": "Locker_Close",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          },
+          "h": 1.9,
+          "interactive": true
+        },
+        {
+          "id": "library_4",
+          "type": "library",
+          "position": {
+            "x": -4,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "kind": "supply_dispenser",
+          "label": "Диспенсер",
+          "prompt": "Диспенсер припасов",
+          "model": "assets/models/props/supply-dispenser-animated.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "Выдать",
+                "clip": "Dispense_Once",
+                "mode": "once"
+              }
+            ],
+            "press": "Выдать",
+            "speed": 1.1
+          },
+          "w": 0.98,
+          "d": 0.74,
+          "tag": "supply_dispenser_arrival",
+          "interactive": true,
+          "h": 1.745
+        },
+        {
+          "id": "library_5",
+          "type": "library",
+          "position": {
+            "x": -6.5,
+            "z": -0.5
+          },
+          "rotation": 0,
+          "kind": "bioring_a1_unit",
+          "label": "Воздуходув",
+          "prompt": "Воздушный клапан",
+          "model": "assets/models/props/root/bioring-a1-unit.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BioRingA1_Nominal",
+                "mode": "cycle"
+              },
+              {
+                "name": "act2",
+                "clip": "BioRingA1_Nominal",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          },
+          "w": 1.543,
+          "d": 0.915,
+          "interactive": true,
+          "h": 2.288
+        },
+        {
+          "id": "library_6",
+          "type": "library",
+          "position": {
+            "x": 10.426,
+            "z": 3
+          },
+          "rotation": 3.141592653589793,
+          "kind": "tubular-transport-benches",
+          "label": "prop.library_6.label",
+          "prompt": "prop.library_6.prompt",
+          "w": 2.648,
+          "d": 1.59,
+          "model": "assets/models/props/tubular-transport-benches.glb",
+          "scale": 1,
+          "h": 1.08
+        },
+        {
+          "id": "coreweave_os_board_1",
+          "type": "library",
+          "position": {
+            "x": 4.5,
+            "z": -9.5,
+            "y": 1
+          },
+          "rotation": 0,
+          "kind": "coreweave_os_board",
+          "label": "prop.coreweave_os_board_1.label",
+          "prompt": "prop.coreweave_os_board_1.prompt",
+          "w": 1.52,
+          "d": 0.318,
+          "model": "assets/models/props/coreweave-os-board.glb",
+          "scale": 1,
+          "h": 1.11
+        },
+        {
+          "id": "mycofarms_shelf_k2_1",
+          "type": "library",
+          "position": {
+            "x": 11,
+            "z": -9.3515
+          },
+          "rotation": 0,
+          "kind": "mycofarms-shelf-k2",
+          "w": 1.051,
+          "d": 0.797,
+          "h": 2.046,
+          "label": "prop.mycofarms_shelf_k2_1.label",
+          "prompt": "prop.mycofarms_shelf_k2_1.prompt",
+          "model": "assets/models/props/root/mycofarms-shelf-k2.glb",
+          "scale": 1.25,
+          "interactive": true
+        },
+        {
+          "id": "tubular_transport_benches_1",
+          "type": "library",
+          "position": {
+            "x": 10.426,
+            "z": 4.955
+          },
+          "rotation": 3.141592653589793,
+          "kind": "tubular-transport-benches",
+          "label": "prop.tubular_transport_benches_1.label",
+          "prompt": "prop.tubular_transport_benches_1.prompt",
+          "w": 2.648,
+          "d": 1.59,
+          "model": "assets/models/props/tubular-transport-benches.glb",
+          "scale": 1,
+          "h": 1.08
+        },
+        {
+          "id": "wall_3",
+          "type": "wall",
+          "position": {
+            "x": -9.75,
+            "z": -2.4
+          },
+          "rotation": 0,
+          "w": 4,
+          "h": 3.2,
+          "label": "prop.wall_3.label",
+          "prompt": "prop.wall_3.prompt",
+          "style": "glass"
+        },
+        {
+          "id": "wall_4",
+          "type": "wall",
+          "position": {
+            "x": -7.7,
+            "z": -3.5
+          },
+          "rotation": 1.571,
+          "w": 2.5,
+          "h": 3.2,
+          "label": "prop.wall_4.label",
+          "prompt": "prop.wall_4.prompt",
+          "style": "glass"
+        },
+        {
+          "id": "wall_5",
+          "type": "wall",
+          "position": {
+            "x": -6.4,
+            "z": -7.149979686607237
+          },
+          "rotation": 1.571,
+          "w": 5.2,
+          "h": 3.2,
+          "label": "prop.wall_5.label",
+          "prompt": "prop.wall_5.prompt",
+          "style": "glass"
+        },
+        {
+          "id": "cover_1",
+          "type": "cover",
+          "position": {
+            "x": -11,
+            "z": -5.5
+          },
+          "rotation": 0,
+          "w": 1.4,
+          "h": 1.6,
+          "label": "prop.cover_1.label",
+          "prompt": "prop.cover_1.prompt"
+        },
+        {
+          "id": "obstacle_1",
+          "type": "obstacle",
+          "position": {
+            "x": -8.6,
+            "z": -8.8
+          },
+          "rotation": 0,
+          "w": 0.9,
+          "h": 0.5,
+          "label": "prop.obstacle_1.label",
+          "prompt": "prop.obstacle_1.prompt"
+        },
+        {
+          "id": "barrier_1",
+          "type": "barrier",
+          "position": {
+            "x": -9.7,
+            "z": -2.9
+          },
+          "rotation": 0,
+          "w": 1.6,
+          "h": 0.55,
+          "label": "prop.barrier_1.label",
+          "prompt": "prop.barrier_1.prompt"
+        },
+        {
+          "id": "wall_7",
+          "type": "wall",
+          "position": {
+            "x": 2.5,
+            "z": 2.7999796938667227
+          },
+          "rotation": 1.571,
+          "w": 5.9,
+          "h": 3.2,
+          "label": "prop.wall_7.label",
+          "prompt": "prop.wall_7.prompt",
+          "style": "grate"
+        },
+        {
+          "id": "wall_6",
+          "type": "wall",
+          "position": {
+            "x": -2.5,
+            "z": 2.825
+          },
+          "rotation": -1.571,
+          "w": 5.85,
+          "h": 3.2,
+          "label": "prop.wall_6.label",
+          "prompt": "prop.wall_6.prompt",
+          "style": "bulkhead"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "cross",
+          "x": -3.2,
+          "z": -3.6,
+          "rot": 0,
+          "dialogue": "cross.hub",
+          "name": "npc.cross.name"
+        },
+        {
+          "id": "mira",
+          "x": 3.4,
+          "z": 0.2,
+          "rot": 1.2,
+          "dialogue": "mira.hub",
+          "name": "npc.mira.name"
+        },
+        {
+          "id": "guard",
+          "x": 10.3,
+          "z": -4.8,
+          "rot": 0,
+          "name": "npc.guard.name"
+        }
+      ],
+      "light": "amber",
+      "access": 0,
+      "desc": "Всё, что осталось от станции: один отсек, две смены и журнал, который считает всех."
+    },
+    {
+      "_comment": "loc_corridor — пустая комната за дверью loc_main: 6×4, модуль arrival. Приёмник перехода, своей сцены не несёт.",
+      "id": "loc_corridor",
+      "module": "arrival",
+      "sector": "main",
+      "name": "Коридор отсека",
+      "rect": {
+        "x": 0,
+        "z": 8,
+        "w": 12,
+        "d": 4
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 0,
+        "z": 8,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "corridor_door",
+          "type": "door",
+          "tag": "corridor_door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": 0,
+            "z": 6.6
+          },
+          "rotation": 0,
+          "label": "prop.corridor_door.label",
+          "prompt": "prop.corridor_door.prompt",
+          "event": "door:corridor",
+          "show_if": []
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_test",
+      "module": "arrival",
+      "name": "тест_редактора",
+      "rect": {
+        "x": 22,
+        "z": -4.5,
+        "w": 13,
+        "d": 20
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 22,
+        "z": -4.5,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "door_1",
+          "type": "door",
+          "position": {
+            "x": 16.1,
+            "z": -2.5
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "door_1",
+          "label": "Тестовая дверь",
+          "prompt": "Тестовая дверь"
+        },
+        {
+          "id": "wall_1",
+          "type": "wall",
+          "position": {
+            "x": 18.75,
+            "z": -10.5
+          },
+          "rotation": -3.142,
+          "w": 6.5,
+          "h": 3.2,
+          "label": "prop.wall_1.label",
+          "prompt": "prop.wall_1.prompt"
+        },
+        {
+          "id": "wall_2",
+          "type": "wall",
+          "position": {
+            "x": 22,
+            "z": -11.5
+          },
+          "rotation": 1.571,
+          "w": 2,
+          "h": 3.2,
+          "label": "prop.wall_2.label",
+          "prompt": "prop.wall_2.prompt"
+        },
+        {
+          "id": "airlock_1",
+          "type": "airlock",
+          "position": {
+            "x": 16.84,
+            "z": -12.5
+          },
+          "rotation": -2.220446049250313e-16,
+          "w": 2.68,
+          "h": 2.498,
+          "label": "На арену",
+          "prompt": "На арену",
+          "tag": "airlock_1",
+          "model": "assets/models/props/mag-lock-airlock-hatch.glb",
+          "scale": 1,
+          "d": 0.728,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "AirlockHatch_Open",
+                "mode": "once"
+              },
+              {
+                "name": "act2",
+                "clip": "AirlockHatch_Close",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          }
+        },
+        {
+          "id": "lift_1",
+          "type": "lift",
+          "position": {
+            "x": 26.5,
+            "z": 3.5
+          },
+          "rotation": 3.141592653589793,
+          "w": 2.906,
+          "h": 2.131,
+          "label": "Тестовый лифт вниз",
+          "prompt": "Тестовый лифт вниз",
+          "tag": "lift_1",
+          "look": {
+            "type": "library",
+            "kind": "lift_js"
+          },
+          "model": "assets/models/props/asset.glb",
+          "scale": 1,
+          "d": 2.134
+        },
+        {
+          "id": "grailtool_bench_1",
+          "type": "library",
+          "position": {
+            "x": 16.5,
+            "z": -9.9
+          },
+          "rotation": 0,
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.145,
+          "label": "Верстак grailtool",
+          "prompt": "Верстак grailtool",
+          "interactive": true
+        },
+        {
+          "id": "bench_locker_arrival_1",
+          "type": "library",
+          "position": {
+            "x": 18.6,
+            "z": -9.8
+          },
+          "rotation": 0,
+          "kind": "bench_locker_arrival",
+          "label": "Шкаф для скафандров",
+          "prompt": "Шкаф для скафандров",
+          "w": 2.2,
+          "d": 1.27,
+          "model": "assets/models/props/restraint-bench-locker.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "открыть",
+                "clip": "Locker_Open",
+                "mode": "once"
+              },
+              {
+                "name": "закрыть",
+                "clip": "Locker_Close",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          },
+          "h": 1.9,
+          "interactive": true
+        },
+        {
+          "id": "lift_4",
+          "type": "lift",
+          "position": {
+            "x": 18.305,
+            "z": 3.28
+          },
+          "rotation": 3.141592653589793,
+          "w": 5.61,
+          "h": 4.05,
+          "label": "Грузовой промышленный лифт",
+          "prompt": "Грузовой промышленный лифт",
+          "tag": "lift_4",
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.6,
+          "d": 4.44,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
+          }
+        },
+        {
+          "id": "light_1",
+          "type": "light",
+          "position": {
+            "x": 19,
+            "z": -13,
+            "y": 2.4
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#47ff75",
+            "intensity": 1.4,
+            "distance": 6.6,
+            "decay": 2,
+            "castShadow": true
+          },
+          "label": "prop.light_1.label",
+          "prompt": "prop.light_1.prompt",
+          "solid": false
+        },
+        {
+          "id": "arrival_checkpoint_kiosk_1",
+          "type": "library",
+          "position": {
+            "x": 20,
+            "z": -6
+          },
+          "rotation": 0,
+          "kind": "arrival_checkpoint_kiosk",
+          "w": 1.264,
+          "d": 1.18,
+          "h": 2.061,
+          "label": "ar_chk",
+          "prompt": "ar_chk",
+          "cover": "full",
+          "model": "assets/models/props/arrival-checkpoint-kiosk.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BakedAnimation",
+                "mode": "once"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cover_2",
+          "type": "cover",
+          "position": {
+            "x": 25.5,
+            "z": -8
+          },
+          "rotation": 0,
+          "w": 1.4,
+          "h": 1.6,
+          "label": "prop.cover_2.label",
+          "prompt": "prop.cover_2.prompt"
+        }
+      ],
+      "npcs": [],
+      "access": 0,
+      "light": {
+        "strips": {
+          "color": "#e34ace",
+          "intensity": 0.7
+        }
+      },
+      "enemies": [
+        {
+          "id": "loc_test_boss_1",
+          "enemy": "boss",
+          "x": 23,
+          "z": -13.5,
+          "rot": 0,
+          "model": "assets/props-code/enemy-boss.js"
+        }
+      ]
+    },
+    {
+      "id": "loc_undeground_test",
+      "module": "arrival",
+      "name": "Тестовая внизу",
+      "rect": {
+        "x": 23.553,
+        "z": 3.884,
+        "w": 10,
+        "d": 10
+      },
+      "level": -1,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 23.553,
+        "z": 3.884,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "lift_2",
+          "type": "lift",
+          "position": {
+            "x": 20.1,
+            "z": 7.7
+          },
+          "rotation": -2.220446049250313e-16,
+          "w": 2.906,
+          "h": 2.131,
+          "label": "Тестовый лифт вверх",
+          "prompt": "Тестовый лифт вверх",
+          "tag": "lift_2",
+          "look": {
+            "type": "library",
+            "kind": "lift_js"
+          },
+          "d": 2.134,
+          "model": "assets/models/props/asset.glb",
+          "scale": 1
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "_comment": "loc_arena — тестовая арена для боевых проверок. Прямоугольник 40…54 по x и 0…10 по z (rect.x/z — центр комнаты, 47 и 5; в задании x 40, z 0 — его левый верхний угол). Стены по периметру отступают на 0.1 от rect: полоса стены на плане 0.2 м, и центр ровно на границе выносил бы половину её за комнату. Перегородка x = 47 идёт с разрывом 3 м посередине (z 3.5…6.5): в проёме стоит охранник. Враги — room.enemies: два дрона у входа (x 40.1), турель в дальнем углу (52, 8), охранник в проходе. Модели дрона, турели и саботажника — assets/props-code/enemy-*.js, у охранника model — assets/models/security/security.fbx: тип guard есть в CHARACTERS (src/data.js), поэтому он собирается персонажем со скелетом и клипами (idle/fire/hit/death), типы — раздел enemies в assets/data/npcs.json. Своей двери у арены нет: вход по адресу ?room=loc_arena, перехода в links.json она не заводит.",
+      "id": "loc_arena",
+      "module": "arrival",
+      "name": "Тестовая арена",
+      "rect": {
+        "x": 44,
+        "z": 5,
+        "w": 16,
+        "d": 10
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 38.5,
+        "z": 5,
+        "facing": 1.571
+      },
+      "objects": [
+        {
+          "id": "arena_wall_n",
+          "type": "wall",
+          "position": {
+            "x": 44,
+            "z": 0.1
+          },
+          "rotation": 0,
+          "w": 16,
+          "h": 3.2,
+          "style": "bulkhead",
+          "label": "Стена арены · север",
+          "prompt": "Стена арены"
+        },
+        {
+          "id": "arena_wall_s",
+          "type": "wall",
+          "position": {
+            "x": 44,
+            "z": 9.9
+          },
+          "rotation": 0,
+          "w": 16,
+          "h": 3.2,
+          "style": "bulkhead",
+          "label": "Стена арены · юг",
+          "prompt": "Стена арены"
+        },
+        {
+          "id": "arena_wall_w",
+          "type": "wall",
+          "position": {
+            "x": 36.1,
+            "z": 5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 9.8,
+          "h": 3.2,
+          "style": "grate",
+          "label": "Стена арены · запад",
+          "prompt": "Стена арены"
+        },
+        {
+          "id": "arena_wall_e",
+          "type": "wall",
+          "position": {
+            "x": 51.9,
+            "z": 5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 9.8,
+          "h": 3.2,
+          "style": "grate",
+          "label": "Стена арены · восток",
+          "prompt": "Стена арены"
+        },
+        {
+          "id": "arena_partition_2",
+          "type": "wall",
+          "position": {
+            "x": 44.6,
+            "z": 8.5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 3,
+          "h": 3.2,
+          "style": "metal",
+          "label": "Перегородка арены · юг",
+          "prompt": "Перегородка арены"
+        },
+        {
+          "id": "arena_cover_1",
+          "type": "cover",
+          "position": {
+            "x": 39.5,
+            "z": 9
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2,
+          "d": 1,
+          "h": 1.2,
+          "label": "Укрытие арены · запад",
+          "prompt": "Укрытие"
+        },
+        {
+          "id": "arena_cover_2",
+          "type": "cover",
+          "position": {
+            "x": 42.5,
+            "z": 3
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2,
+          "d": 1,
+          "h": 1.2,
+          "label": "Укрытие арены · восток",
+          "prompt": "Укрытие"
+        },
+        {
+          "id": "barrier_2",
+          "type": "barrier",
+          "position": {
+            "x": 40.5,
+            "z": 5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.6,
+          "h": 0.55,
+          "label": "prop.barrier_2.label",
+          "prompt": "prop.barrier_2.prompt"
+        },
+        {
+          "id": "barrier_2_copy",
+          "type": "barrier",
+          "position": {
+            "x": 42.5,
+            "z": 7
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.6,
+          "h": 0.55,
+          "label": "prop.barrier_2_copy.label",
+          "prompt": "prop.barrier_2_copy.prompt"
+        },
+        {
+          "id": "airlock_2",
+          "type": "airlock",
+          "position": {
+            "x": 37.34,
+            "z": 7
+          },
+          "rotation": -2.220446049250313e-16,
+          "w": 2.68,
+          "h": 2.498,
+          "label": "В тест_лок_шлюз",
+          "prompt": "В тест_лок_шлюз",
+          "tag": "airlock_2",
+          "model": "assets/models/props/mag-lock-airlock-hatch.glb",
+          "scale": 1,
+          "d": 0.728,
+          "state": "closed",
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "AirlockHatch_Open",
+                "mode": "once"
+              },
+              {
+                "name": "act2",
+                "clip": "AirlockHatch_Close",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          }
+        }
+      ],
+      "npcs": [],
+      "enemies": [
+        {
+          "id": "loc_arena_guard_1",
+          "enemy": "guard",
+          "x": 45.5,
+          "z": 5.5,
+          "rot": -1.571,
+          "patrol": 1.5,
+          "model": "assets/models/security/security.fbx",
+          "overrides": {
+            "weapon": "pulserifle"
+          }
+        },
+        {
+          "id": "loc_arena_guard_2",
+          "enemy": "guard",
+          "x": 43.5,
+          "z": 1.5,
+          "rot": 0,
+          "model": "assets/models/security/security.fbx"
+        },
+        {
+          "id": "loc_arena_guard_3",
+          "enemy": "guard",
+          "x": 47.5,
+          "z": 7.9,
+          "rot": 0,
+          "model": "assets/models/security/security.fbx"
+        },
+        {
+          "id": "loc_arena_guard_4",
+          "enemy": "guard",
+          "x": 49.5,
+          "z": 1.4,
+          "rot": 0,
+          "model": "assets/models/security/security.fbx"
+        },
+        {
+          "id": "loc_arena_guard_5",
+          "enemy": "guard",
+          "x": 49.5,
+          "z": 8.4,
+          "rot": 0,
+          "model": "assets/models/security/security.fbx"
+        },
+        {
+          "id": "loc_arena_drone_1",
+          "enemy": "drone",
+          "x": 47.5,
+          "z": 1,
+          "rot": 0,
+          "model": "assets/props-code/enemy-drone.js"
+        }
+      ],
+      "light": "amber",
+      "access": 0
+    }
+  ]
+}

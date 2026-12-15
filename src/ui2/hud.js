@@ -1,8 +1,9 @@
 /* =========================================================
    ui2 · HUD: верхняя строка, подсказка взаимодействия, тосты,
-   баннеры акта и помещения, панель действий, тач-кластер,
-   мини-карта и кубик. Читает State напрямую, кнопки зовут переданные
-   обработчики (движок не трогаем). Строки — через t('ключ').
+   баннеры акта и помещения, тач-кластер, мини-карта и кубик.
+   Читает State напрямую, кнопки зовут переданные обработчики
+   (движок не трогаем). Строки — через t('ключ'). Нижняя панель
+   чипов (#actions) убрана: место внизу занято боевой панелью.
    ========================================================= */
 import { State, Bus } from '../core.js';
 import { HEROES, LOCATIONS, SECTORS } from '../data.js';
@@ -59,7 +60,8 @@ export function mountHud(host, actions = {}) {
   idBox.appendChild(who);
   head.appendChild(idBox);
 
-  const right = el('div', 'h2d__right');
+  /* показатели и кнопки — прямые дети шапки: раскладка в две строки
+     собирается сеткой в hud.css, без лишней обёртки */
   const vitals = el('div', 'h2d__vitals');
   const hp = el('div', 'h2d__hp');
   hp.appendChild(el('b', null, t('hud.hp')));
@@ -87,7 +89,7 @@ export function mountHud(host, actions = {}) {
     minor.appendChild(wrap);
   });
   vitals.appendChild(minor);
-  right.appendChild(vitals);
+  head.appendChild(vitals);
 
   const btns = el('div', 'h2d__btns');
   const bCodex = btn('h2d__btn', 'h2dCodex', t('hud.codex'));
@@ -99,8 +101,7 @@ export function mountHud(host, actions = {}) {
   bBag.addEventListener('click', () => actions.onBag?.());
   bPause.addEventListener('click', () => actions.onPause?.());
   [bCodex, bJournal, bBag, bPause].forEach((b) => btns.appendChild(b));
-  right.appendChild(btns);
-  head.appendChild(right);
+  head.appendChild(btns);
   root.appendChild(head);
 
   /* ── баннеры акта и помещения ── */
@@ -115,28 +116,6 @@ export function mountHud(host, actions = {}) {
   const locBanner = banner('locBanner', ['loc-k', 'hud.sector_prefix'], ['loc-t', '']);
   root.appendChild(actBanner);
   root.appendChild(locBanner);
-
-  /* ── панель действий ── */
-  const actionBar = el('div');
-  actionBar.id = 'actions';
-  const chips = [
-    ['1', t('hud.action_wave'), () => actions.onGesture?.('wave')],
-    ['2', t('hud.action_nod'), () => actions.onGesture?.('nod')],
-    ['3', t('hud.action_shake'), () => actions.onGesture?.('shake')],
-    ['C', t('hud.action_codex'), () => actions.onCodex?.()],
-    ['I', t('hud.action_inv'), () => actions.onBag?.()],
-    ['F', t('hud.action_photo'), () => actions.onPhoto?.()],
-  ];
-  chips.forEach(([key, label, fn]) => {
-    const b = el('button', 'chip');
-    b.type = 'button';
-    b.appendChild(el('span', null, label));
-    const kbd = el('kbd', null, key);
-    b.appendChild(kbd);
-    b.addEventListener('click', fn);
-    actionBar.appendChild(b);
-  });
-  root.appendChild(actionBar);
 
   /* ── подсказка взаимодействия ── */
   const prompt = el('div', 'panel');
@@ -216,13 +195,19 @@ export function mountHud(host, actions = {}) {
   [tInteract, tSprint, tCodex, tWave, tPhoto].forEach((b) => touch.appendChild(b));
   root.appendChild(touch);
 
+  /* ── скан-линии: плёнка поверх мира, гасится настройкой (body.no-scan) ── */
+  const scan = el('div', 'fx-scan');
+  root.appendChild(scan);
+
   host.appendChild(root);
 
   /* ── отрисовка данных игрока ── */
   function render() {
     const p = State && State.player;
     if (!p) return;
-    const max = Math.max(1, Math.round(p.hpMax || 0));
+    /* максимум — боевой maxHp (формула combat.json), hpMax — прежнее имя того
+       же значения: в старом сейве есть только оно */
+    const max = Math.max(1, Math.round(p.maxHp || p.hpMax || 0));
     const cur = Math.max(0, Math.round(p.hp || 0));
     hpVal.textContent = String(cur);
     hpMax.textContent = String(max);

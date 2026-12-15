@@ -2,12 +2,19 @@
    ui2 · HUD: верхняя строка, подсказка, тосты, баннеры,
    панель действий, тач-кластер, мини-карта, кубик.
    Перенесено из styles.css (разделы HUD/HUD v2, баннеры, тосты, кубик).
+   Безопасные зоны (вырез сверху, жесты снизу) учтены через env(safe-area-*):
+   в index.html стоит viewport-fit=cover, поэтому без env() край уезжает
+   под вырез.
    ========================================================= */
 
 /* ── верхняя строка ── */
 .h2d{
   position:fixed;left:0;right:0;top:0;z-index:30;
-  display:flex;align-items:flex-start;gap:16px;padding:10px clamp(10px,2vw,22px);
+  display:flex;align-items:flex-start;gap:16px;
+  padding-top:calc(10px + env(safe-area-inset-top,0px));
+  padding-right:calc(clamp(10px,2vw,22px) + env(safe-area-inset-right,0px));
+  padding-bottom:10px;
+  padding-left:calc(clamp(10px,2vw,22px) + env(safe-area-inset-left,0px));
   font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
   background:linear-gradient(180deg,rgba(4,7,12,.92) 0%,rgba(4,7,12,.5) 74%,rgba(4,7,12,0) 100%);
   border-bottom:1px solid var(--line-2);
@@ -19,12 +26,12 @@
   clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
 .h2d__face img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
 .h2d__who{min-width:0}
-.h2d__name{font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:.1em;color:#fff;line-height:1.1}
+.h2d__name{font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:.1em;color:#fff;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2d__role{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2d__where{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-top:4px}
 .h2d__dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(89,255,176,.75)}
-.h2d__right{display:flex;align-items:center;gap:16px;margin-left:auto}
-.h2d__vitals{display:flex;flex-direction:column;gap:4px;min-width:210px}
+.h2d__vitals{display:flex;flex-direction:column;gap:4px;min-width:210px;margin-left:auto}
 .h2d__hp{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;color:rgba(233,241,250,.9)}
 .h2d__hp b{font-weight:400;font-size:9px;letter-spacing:.2em;color:rgba(150,190,230,.55)}
 .h2d__hp i{font-style:normal;color:rgba(150,190,230,.45);font-size:9px}
@@ -44,22 +51,21 @@
 .h2d__btn--primary{border-color:rgba(255,180,87,.5);color:var(--amber)}
 .h2d__btn--primary:hover{border-color:var(--amber);background:rgba(38,32,26,.9)}
 
-/* ── панель действий ── */
-#actions{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:19;display:flex;gap:8px}
-.chip{
-  display:flex;align-items:center;gap:7px;background:rgba(12,7,26,.9);
-  border:1px solid var(--line2);color:var(--dim);border-radius:20px;padding:8px 14px;
-  font-size:12px;font-weight:700;transition:.15s;
+/* ── скан-линии (настройка «Скан-линии») ── */
+.fx-scan{
+  position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(to bottom,rgba(4,7,12,.34) 0 1px,transparent 1px 3px);
 }
-.chip:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(111,227,255,.35);transform:translateY(-2px)}
-.chip kbd{font-family:var(--mono);font-size:10px;color:var(--amber);border:1px solid rgba(255,180,87,.4);border-radius:4px;padding:1px 5px}
+body.no-scan .fx-scan{display:none}
 
 /* ── подсказка взаимодействия ── */
-#prompt{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:19;padding:8px 16px;
-  font-family:var(--mono);font-size:12px;color:var(--cyan);display:none;white-space:nowrap}
+#prompt{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:19;padding:8px 16px;
+  font-family:var(--mono);font-size:12px;color:var(--cyan);display:none;white-space:nowrap;
+  max-width:92vw;text-align:center}
 
 /* ── тосты ── */
-#toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:62;display:grid;gap:8px;width:min(440px,92vw);pointer-events:none}
+#toasts{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:62;display:grid;gap:8px;
+  width:min(440px,92vw);pointer-events:none}
 .toast{
   background:rgba(14,8,30,.96);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;
   padding:10px 14px;font-size:13px;color:#e6ddf7;box-shadow:0 12px 34px rgba(0,0,0,.5);
@@ -85,7 +91,7 @@
 @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,10px)}14%{opacity:1;transform:translate(-50%,-10px)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
 
 /* ── мини-карта ── */
-#minimapWrap{position:fixed;top:62px;right:16px;z-index:18;padding:10px 10px 7px;text-align:center;transition:.2s}
+#minimapWrap{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));z-index:18;padding:10px 10px 7px;text-align:center;transition:.2s}
 #minimap{display:block;width:150px;height:200px}
 #minimapWrap .cap{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:var(--muted);margin-top:5px}
 
@@ -103,12 +109,14 @@
 @keyframes diceIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-20deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.95)}}
 
 /* ── тач: стик и кнопки ── */
-#joy{position:fixed;left:20px;bottom:24px;z-index:22;width:118px;height:118px;border-radius:50%;
+#joy{position:fixed;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:22;
+  width:118px;height:118px;border-radius:50%;
   background:rgba(12,7,26,.55);border:1px solid var(--line2);display:none;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,rgba(111,227,255,.5),rgba(255,45,149,.35));
   border:1px solid var(--cyan);box-shadow:0 0 16px rgba(111,227,255,.4);pointer-events:none}
-#touchCluster{position:fixed;right:18px;bottom:24px;z-index:22;display:none;flex-direction:column;gap:10px;align-items:flex-end}
+#touchCluster{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:22;
+  display:none;flex-direction:column;gap:10px;align-items:flex-end}
 #touchCluster .tbtn{width:58px;height:58px;border-radius:50%;background:rgba(12,7,26,.85);border:1px solid var(--line2);
   color:var(--cyan);font-size:20px;display:grid;place-items:center;touch-action:none}
 #touchCluster .tbtn.small{width:46px;height:46px;font-size:16px}
@@ -116,29 +124,54 @@
 #touchCluster .tbtn:disabled{opacity:.35}
 body.touch #joy{display:block}
 body.touch #touchCluster{display:flex}
-body.touch #actions{display:none}
 body.touch:not(.set-hidden) #joy{opacity:.15;pointer-events:none}
 body:not(.touch) #touchCluster,body:not(.touch) #joy,body:not(.touch) #btnInteract{display:none!important}
 
-/* ── мобильная раскладка ── */
+/* ── крупный шрифт (настройка) ── */
+body.big-font .h2d__name{font-size:16.5px}
+body.big-font .h2d__role{font-size:9.5px}
+body.big-font .h2d__where{font-size:10px}
+body.big-font .h2d__hp{font-size:12px}
+body.big-font .h2d__minor{font-size:10.5px}
+body.big-font .h2d__btn{font-size:10px;letter-spacing:.1em}
+body.big-font #prompt{font-size:14px}
+body.big-font .toast{font-size:15px}
+
+/* ── мобильная раскладка: две строки ── */
 @media (max-width:900px){
-  .h2d{flex-wrap:wrap;gap:8px;padding:8px 10px}
-  .h2d__vitals{min-width:150px}
+  .h2d{gap:8px}
+  .h2d__vitals{min-width:160px}
   .h2d__role{font-size:8px}
 }
 @media (max-width:820px){
-  .h2d{display:block;padding:8px 10px}
-  .h2d__id{margin-bottom:6px}
-  .h2d__right{display:block;margin-left:0}
-  .h2d__vitals{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;margin-bottom:6px}
-  .h2d__hp{flex:1 1 100%}
-  .h2d__bar{width:auto;min-width:56px}
-  .h2d__btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;margin:0}
-  .h2d__btn{width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 2px;font-size:8.5px;letter-spacing:.04em;text-align:center}
+  /* строка 1 — игрок слева, показатели справа; строка 2 — четыре кнопки */
+  .h2d{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id vitals" "btns btns";
+    align-items:center;gap:6px 10px;
+    padding-top:calc(8px + env(safe-area-inset-top,0px));
+    padding-right:calc(10px + env(safe-area-inset-right,0px));
+    padding-bottom:8px;
+    padding-left:calc(10px + env(safe-area-inset-left,0px));
+  }
+  .h2d__id{grid-area:id;gap:8px}
+  .h2d__face{width:38px;height:38px}
+  .h2d__where{min-width:0;overflow:hidden;white-space:nowrap}
+  #h2dWhere{overflow:hidden;text-overflow:ellipsis}
+  .h2d__vitals{grid-area:vitals;margin-left:0;min-width:0;width:min(46vw,190px);flex-direction:column;gap:3px}
+  .h2d__hp{width:100%}
+  .h2d__bar{min-width:52px}
+  .h2d__minor{gap:9px;font-size:8.5px;justify-content:space-between}
+  .h2d__btns{grid-area:btns;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}
+  .h2d__btn{width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    padding:7px 2px;font-size:8.5px;letter-spacing:.04em;text-align:center}
   .h2d__btn span{display:inline}
-  #prompt{bottom:150px}
-  #minimapWrap{transform:scale(.78);transform-origin:top right}
+  #toasts{top:calc(104px + env(safe-area-inset-top,0px))}
+  #prompt{bottom:calc(150px + env(safe-area-inset-bottom,0px));white-space:normal;line-height:1.4}
+  #minimapWrap{top:calc(102px + env(safe-area-inset-top,0px));transform:scale(.78);transform-origin:top right}
 }
-@media (max-width:560px){#minimapWrap{display:none}}
+@media (max-width:560px){
+  #minimapWrap{display:none}
+  .h2d__vitals{width:min(44vw,168px)}
+}
 @media (max-height:640px){#minimapWrap{display:none}}
 @media (max-width:520px){.h2d__btn{font-size:8px;letter-spacing:0;padding:7px 1px}}

@@ -1,0 +1,98 @@
+{
+  "_comment": "Персонажи станции: ключ — id NPC, он же id записи в room.npcs и ключ CHARACTERS в src/data.js. Читают: serve.py (GET /__npcs) и редактор уровней (вкладка «NPC», tools/level-editor.html); игре файл не нужен — она берёт id из комнаты. name/role — ключи t() из assets/data/lang/ru.json. model — путь к .glb от корня проекта; пусто — движок строит копию модели героя со скелетом (src/world/builder.js). anims — клипы модели: idle играет сразу. Герой — noa (Ноа Меррик; name/role — те же ключи hero.noa.*, что показывает HUD). test_mate — тестовый напарник для проверки группы (config.party.members).",
+  "cross": {
+    "name": "npc.cross.name",
+    "role": "npc.cross.role",
+    "model": "",
+    "anims": { "idle": "assets/models/Idle.fbx" }
+  },
+  "mira": {
+    "name": "npc.mira.name",
+    "role": "npc.mira.role",
+    "model": "",
+    "anims": { "idle": "assets/models/Idle.fbx" }
+  },
+  "noa": {
+    "name": "hero.noa.name",
+    "role": "hero.noa.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx",
+      "run": "assets/models/Running.fbx",
+      "stop": "assets/models/Run_To_Stop.fbx"
+    }
+  },
+  "test_mate": {
+    "name": "npc.test_mate.name",
+    "role": "npc.test_mate.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx",
+      "run": "assets/models/Running.fbx",
+      "stop": "assets/models/Run_To_Stop.fbx"
+    }
+  },
+  "enemies": {
+    "_comment": "Враги станции: ключ — тип врага, он же ключ блока enemies в assets/data/combat.json (поле combat повторяет его явно). Читают: serve.py (GET /__npcs) и редактор уровней — переключатель «Персонажи / Враги» вкладки «NPC» (tools/level-editor.html); запись врага в комнате — room.enemies { id, enemy, x, z, rot, patrol?, model }. name — ключ t() из combat.json. model — путь к .js-модели от корня проекта (assets/props-code/…), её собирает src/world/fabrics/jscode.js. kind — всегда enemy: так персонажи и враги различаются в одном файле.",
+    "drone": {
+      "name": "t.combat.enemy.drone.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-drone.js",
+      "combat": "drone"
+    },
+    "revisor": {
+      "name": "t.combat.enemy.revisor.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-revisor.js",
+      "combat": "revisor"
+    },
+    "guard": {
+      "name": "t.combat.enemy.guard.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-guard.js",
+      "combat": "guard"
+    },
+    "renn": {
+      "name": "t.combat.enemy.renn.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-guard.js",
+      "combat": "renn"
+    },
+    "curator": {
+      "name": "t.combat.enemy.curator.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-revisor.js",
+      "combat": "curator"
+    },
+    "boss": {
+      "name": "t.combat.enemy.boss.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-boss.js",
+      "combat": "boss"
+    },
+    "sentinel": {
+      "name": "t.combat.enemy.sentinel.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-sentinel.js",
+      "combat": "sentinel"
+    },
+    "saboteur": {
+      "name": "t.combat.enemy.saboteur.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-saboteur.js",
+      "combat": "saboteur"
+    },
+    "beast": {
+      "name": "t.combat.enemy.beast.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-beast.js",
+      "combat": "beast"
+    },
+    "turret": {
+      "name": "t.combat.enemy.turret.name",
+      "kind": "enemy",
+      "model": "assets/props-code/enemy-turret.js",
+      "combat": "turret"
+    }
+  }
+}

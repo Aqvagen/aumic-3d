@@ -1,0 +1,28 @@
+{
+  "_comment": "комнаты модуля heart",
+  "rooms": [
+    {
+      "_comment": "Заглушка модуля heart.",
+      "id": "loc_heart_hub",
+      "module": "heart",
+      "name": "Сердце · узел",
+      "rect": {
+        "x": 0,
+        "z": 32,
+        "w": 14,
+        "d": 14
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 0,
+        "z": 32,
+        "facing": 0
+      },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 3
+    }
+  ]
+}

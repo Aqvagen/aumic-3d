@@ -179,5 +179,386 @@
     "slash": "#1b1d20",
     "step": 64,
     "span": 40
+  },
+  "fabrics": {
+    "_note": "Рецепт настила и стены из tools/style-stand.html. Цвета — из палитры модуля (modules.json): в color-полях имена её ключей, rust берётся из materials.json. Ключи *Frac — доля тайла текстуры.",
+    "anisotropy": 8,
+    "overlay": { "shadow": "#000000", "light": "#ffffff" },
+    "font": { "family": "\"Consolas\",\"DejaVu Sans Mono\",monospace", "weight": 700 },
+    "stencilWear": { "count": 30, "aMin": 0.25, "aMax": 0.75, "wMin": 1, "wMax": 3, "hMin": 1, "hMax": 2, "ySpan": 1.25 },
+    "normal": {
+      "_note": "Нормал-мапы: карты высоты поверхностей (canvases.bumpBase — заливка, поверх неё нарисованы швы, фаски, заклёпки, прорези) переводятся в нормал-мапы в fabrics/materials.js. strength — сила рельефа, множитель градиента высоты. blurRadius и blurPasses — сглаживание карты высоты перед переводом: резкий шов даёт обрыв и вспышки-«бусины» вдоль него, размытие превращает обрыв в канавку. maxTiltDeg — предел наклона нормали от вертикали: на крутом обрыве блик иначе взрывается в белое пятно. В коде этих чисел нет.",
+      "strength": 2,
+      "blurRadius": 2,
+      "blurPasses": 2,
+      "maxTiltDeg": 55
+    },
+    "reflect": {
+      "_note": "Сила отражений окружения (lighting.json → environment) по ТИПУ поверхности: пол и стены умеренно, металл сильнее, стекло сильно, прочие пропсы — как пол. Порядок выбора в fabrics/materials.js: своё число записи (envMapIntensity) → её тип (reflect) → сила материала-источника из materials.json (source) → тип раздела (floor, wall, prop) → default. Тип пишется в записи там, где он не совпадает с разделом: у стеклянной стены — glass, у металлической передней панели шкафа — metal.",
+      "byType": {
+        "floor": 0.5,
+        "wall": 0.55,
+        "metal": 0.9,
+        "glass": 1.25,
+        "prop": 0.5,
+        "default": 0.45
+      }
+    },
+    "floor": {
+      "size": 1024,
+      "tileM": 10,
+      "seed": 9137,
+      "base": { "color": "grime", "shade": 0.85 },
+      "wearCanvas": { "base": "#e8e8e8", "strip": "#8a8a8a" },
+      "speckle": {
+        "base": { "count": 700, "colors": ["panel", "grime", "metal", "rust"], "rMin": 2, "rMax": 26, "aMin": 0.03, "aMax": 0.1 },
+        "wear": { "count": 90, "colors": ["grime", "metal"], "rMin": 4, "rMax": 30, "aMin": 0.04, "aMax": 0.12 },
+        "rust": { "count": 40, "colors": ["rust"], "rMin": 3, "rMax": 18, "aMin": 0.03, "aMax": 0.08 }
+      },
+      "ribs": { "px": 7, "gapPx": 7, "shadowAlpha": 0.32, "shadowHeight": 0.6, "hiAlpha": 0.1, "hiPx": 1.5, "sideAlpha": 0.16, "sideWidth": 0.4 },
+      "plates": {
+        "stepM": 2.5, "bandM": 0.16, "shade": 0.62, "alpha": 0.95, "hiShade": 1.3, "hiAlpha": 0.22, "hiPx": 1.5,
+        "rivets": { "startBand": 3, "bandStep": 9, "rBand": 0.32, "hiShade": 1.35, "hiAlpha": 0.7, "shadowOffset": 1, "shadowAlpha": 0.5, "coreShade": 1.5, "coreAlpha": 0.8, "coreR": 0.625 }
+      },
+      "scuffs": { "count": 120, "colors": ["panel", "metal"], "lenMin": 12, "lenMax": 102, "hMin": 1, "hMax": 4, "aMin": 0.05, "aMax": 0.14 },
+      "stencils": [
+        { "text": "A-01", "xFrac": 0.14, "yFrac": 0.36, "sizeFrac": 0.05, "alpha": 0.16, "color": "accent" },
+        { "text": "A-02", "xFrac": 0.66, "yFrac": 0.72, "sizeFrac": 0.04, "alpha": 0.12, "color": "accent" }
+      ],
+      "material": { "color": "#ffffff", "roughness": 0.93, "metalness": 0.3 },
+      "frame": { "widthM": 0.16, "heightM": 0.02, "accentInsetM": 0.34, "accentWidthM": 0.03, "accentHeightM": 0.006 },
+      "frameMaterial": { "source": "steel", "palette": "metal", "shade": 0.62 },
+      "accentMaterial": { "source": "marking", "palette": "accent", "shade": 1 },
+      "edgeFalloff": { "fadeM": 1.2, "strength": 0.45, "stepM": 0.5 }
+    },
+    "wall": {
+      "sizeW": 1024,
+      "sizeH": 768,
+      "tileM": [4, 3],
+      "thicknessM": 0.24,
+      "seed": 4242,
+      "base": { "color": "panel" },
+      "canvases": { "bumpBase": "#7d7d7d", "roughBase": "#8e8e8e" },
+      "speckle": { "count": 620, "colors": ["panel", "metal", "grime"], "rMin": 10, "rMax": 80, "aMin": 0.03, "aMax": 0.09 },
+      "panels": {
+        "cols": 4, "rows": 3, "insetPx": 2,
+        "fills": [
+          { "color": "grime", "alpha": 0.26 },
+          { "color": "metal", "alpha": 0.52 }
+        ],
+        "bevel": { "insetPx": 5, "hiShade": 1.6, "hiAlpha": 0.5, "hiWidth": 3 },
+        "shadeEdge": { "darkAlpha": 0.75, "darkWidth": 4 },
+        "roughInset": { "px": 12, "alpha": 0.12 }
+      },
+      "weld": {
+        "step": 5, "width": 3, "minBeads": 3,
+        "scorchAlpha": 0.16, "scorchWidth": 5, "darkAlpha": 0.72,
+        "bump": "#242424",
+        "beadR": 2.4, "beadScaleMin": 0.65, "beadScaleMax": 1.35, "beadShade": 1.6,
+        "beadAlphaMin": 0.3, "beadAlphaMax": 0.6, "beadBump": "#cdcdcd",
+        "beadRough": "rgba(30,30,30,.75)", "beadRoughR": 1.5
+      },
+      "rivets": {
+        "stepPx": 30, "rFactor": 1.5, "offsetPx": 1, "shadowAlpha": 0.55,
+        "hiShade": 1.3, "hiAlpha": 0.9, "loShade": 0.55, "loAlpha": 0.8, "loOffset": 0.35, "loR": 0.55,
+        "bump": "#c4c4c4", "bumpR": 1.1
+      },
+      "bands": {
+        "top": { "heightFrac": 0.05, "alpha": 0.9, "hiShade": 1.3, "hiAlpha": 0.25, "hiPx": 2 },
+        "plinth": { "topFrac": 0.945, "heightFrac": 0.055, "alpha": 0.92, "hiShade": 0.75, "hiAlpha": 0.85, "hiPx": 3 },
+        "channel": { "topFrac": 0.105, "heightFrac": 0.026, "alpha": 0.85, "hiShade": 0.9, "hiAlpha": 0.5, "hiPx": 2 },
+        "clamps": {
+          "startFrac": 0.05, "stepFrac": 0.11, "topFrac": 0.098, "widthPx": 7, "heightFrac": 0.04,
+          "alpha": 0.55, "shadowOffsetPx": 6, "shadowWidthPx": 2, "shadowAlpha": 0.5
+        }
+      },
+      "stencils": [
+        { "text": "A-02", "xFrac": 0.055, "yFrac": 0.315, "sizeFrac": 0.105, "alpha": 0.5, "color": "accent" },
+        { "text": "ОТСЕК 02", "xFrac": 0.06, "yFrac": 0.395, "sizeFrac": 0.046, "alpha": 0.42, "color": "accent" },
+        { "text": "SECTOR 02 / BERTH", "xFrac": 0.06, "yFrac": 0.437, "sizeFrac": 0.026, "alpha": 0.35, "color": "metal" },
+        { "text": "TSR-7", "xFrac": 0.7, "yFrac": 0.13, "sizeFrac": 0.04, "alpha": 0.3, "color": "accent" }
+      ],
+      "plate": {
+        "xFrac": 0.63, "yFrac": 0.56, "wFrac": 0.16, "hFrac": 0.09,
+        "bgAlpha": 0.35, "borderAlpha": 0.4, "borderWidth": 2,
+        "lines": { "count": 4, "xFrac": 0.645, "yFrac": 0.578, "dyFrac": 0.017, "wMinFrac": 0.06, "wMaxFrac": 0.11, "heightPx": 2, "alpha": 0.5 }
+      },
+      "wear": {
+        "rust": { "count": 110, "colors": ["rust"], "rMin": 2, "rMax": 16, "aMin": 0.05, "aMax": 0.15 },
+        "streaks": { "count": 70, "yMaxFrac": 0.8, "lenMin": 24, "lenMax": 194, "wMin": 1, "wMax": 6, "aMin": 0.22, "aMax": 0.42, "aEnd": 0 },
+        "scratches": { "count": 90, "lenMin": 8, "lenMax": 78, "angleSpread": 0.9, "hMin": 1, "hMax": 3, "shade": 1.35, "aMin": 0.05, "aMax": 0.15 }
+      },
+      "styles": {
+        "_note": "Типы стен: поле style объекта. thicknessM — толщина полотна, texture — процедурная текстура (wall — панели, grate — решётка), material — поверхность: color — литерал, source — запись assets/data/materials.json (цвет оттуда), прочие поля — свойства three. opacity/transmission/castShadow/depthWrite есть только у прозрачного стекла. ribs — рёбра жёсткости: stepM — шаг вдоль стены, widthM, depthM — толщина ребра наружу.",
+        "metal": {
+          "thicknessM": 0.24,
+          "texture": "wall",
+          "material": { "color": "#ffffff", "roughness": 0.58, "metalness": 0.74 }
+        },
+        "grate": {
+          "thicknessM": 0.2,
+          "texture": "grate",
+          "material": { "color": "#ffffff", "roughness": 0.5, "metalness": 0.86 }
+        },
+        "bulkhead": {
+          "thicknessM": 0.42,
+          "texture": "wall",
+          "material": { "color": "#ffffff", "roughness": 0.64, "metalness": 0.8 },
+          "ribs": { "stepM": 1.1, "widthM": 0.14, "depthM": 0.07 }
+        },
+        "glass": {
+          "thicknessM": 0.06,
+          "material": { "source": "glass", "reflect": "glass", "roughness": 0.12, "metalness": 0.05, "opacity": 0.34, "transmission": 0, "castShadow": false, "depthWrite": false }
+        }
+      },
+      "styleDefault": "metal",
+      "grate": {
+        "size": 512,
+        "seed": 5150,
+        "base": { "color": "metal", "shade": 0.75 },
+        "canvases": { "bumpBase": "#6f6f6f", "roughBase": "#8e8e8e" },
+        "speckle": { "count": 420, "colors": ["metal", "grime", "rust"], "rMin": 4, "rMax": 34, "aMin": 0.04, "aMax": 0.12 },
+        "slots": {
+          "stepX": 64, "stepY": 96, "wPx": 34, "hPx": 56, "radiusPx": 8, "insetPx": 10,
+          "darkAlpha": 0.88, "edgePx": 3, "hiShade": 1.4, "hiAlpha": 0.45, "bump": "#2a2a2a"
+        },
+        "frame": { "px": 12, "color": "metal", "shade": 1.25, "alpha": 0.4, "bump": "#d0d0d0" },
+        "wear": {
+          "rust": { "count": 90, "colors": ["rust"], "rMin": 2, "rMax": 14, "aMin": 0.05, "aMax": 0.14 },
+          "scratches": { "count": 70, "lenMin": 6, "lenMax": 64, "angleSpread": 0.9, "hMin": 1, "hMax": 3, "shade": 1.35, "aMin": 0.05, "aMax": 0.14 }
+        }
+      },
+      "material": { "color": "#ffffff", "roughness": 0.64, "metalness": 0.7 },
+      "edge": { "source": "steel", "palette": "metal", "shade": 0.72 },
+      "trim": { "source": "rib", "palette": "metal", "shade": 0.8, "heightM": 0.05, "overhangM": 0.02 },
+      "plinth": { "source": "dark", "palette": "grime", "shade": 1, "heightM": 0.09, "overhangM": 0.03 }
+    },
+
+    "props": {
+      "_note": "Пропсы из tools/style-stand.html: терминал, шкаф, ящик, дверь, лампа. Размеры в метрах, низ на y = 0. Цвет — имя ключа палитры модуля, «rust» из materials.json, «base» — цвет текстуры, { of, k } — затенённый токен, { color } — литерал. Текстуры рисует materials.js.",
+      "textures": {
+        "crate": {
+          "size": 512,
+          "seed": 775,
+          "base": { "source": "crateA" },
+          "canvases": { "bumpBase": "#808080" },
+          "speckle": { "count": 320, "colors": [{ "of": "base", "k": 0.7 }, { "of": "base", "k": 1.25 }, "grime", "rust"], "rMin": 3, "rMax": 34, "aMin": 0.03, "aMax": 0.1 },
+          "ribs": { "stepPx": 14, "darkPx": 6, "darkAlpha": 0.22, "hiPx": 6, "hiHeightPx": 1, "hiAlpha": 0.05 },
+          "pads": {
+            "px": 26, "color": { "of": "base", "k": 1.5 }, "alpha": 0.35, "bump": "#c8c8c8",
+            "holeStartK": 0.6, "holeStepK": 1.4, "holeY": 0.5, "holeR": 3, "holeAlpha": 0.4
+          },
+          "stencils": [
+            { "text": "03", "xFrac": 0.22, "yFrac": 0.62, "sizeFrac": 0.22, "alpha": 0.4, "color": "accent" },
+            { "text": "CARGO", "xFrac": 0.2, "yFrac": 0.72, "sizeFrac": 0.055, "alpha": 0.35, "color": "metal" }
+          ],
+          "scratches": { "count": 50, "lenMin": 6, "lenMax": 56, "angleSpread": 1.6, "color": { "of": "base", "k": 1.5 }, "aMin": 0.05, "aMax": 0.14, "hMin": 1, "hMax": 3 },
+          "vignette": { "innerFrac": 0.1, "outerFrac": 0.75, "alpha": 0.35 }
+        },
+        "cabinet": {
+          "sizeW": 512,
+          "sizeH": 1024,
+          "seed": 3311,
+          "base": { "palette": "metal", "shade": 1.05 },
+          "canvases": { "bumpBase": "#858585" },
+          "speckle": { "count": 260, "colors": [{ "of": "metal", "k": 0.8 }, { "of": "metal", "k": 1.25 }, "grime"], "rMin": 3, "rMax": 30, "aMin": 0.03, "aMax": 0.09 },
+          "frame": {
+            "xFrac": 0.07, "yFrac": 0.05, "wFrac": 0.86, "hFrac": 0.9, "alpha": 0.85, "widthPx": 6,
+            "hiInsetFrac": 0.005, "hiWidthPx": 2, "color": { "of": "metal", "k": 1.5 }, "hiAlpha": 0.3
+          },
+          "seam": { "xFrac": 0.495, "wPx": 4, "alpha": 0.7 },
+          "vents": {
+            "sides": 2, "x0Frac": 0.13, "dxFrac": 0.45, "count": 9, "topFrac": 0.1, "stepFrac": 0.0115,
+            "wFrac": 0.29, "hFrac": 0.006, "darkAlpha": 0.65,
+            "color": { "of": "metal", "k": 1.4 }, "hiAlpha": 0.25, "hiPx": 2, "bump": "#222222"
+          },
+          "handles": { "sides": 2, "x0Frac": 0.44, "dxFrac": 0.03, "yFrac": 0.52, "wFrac": 0.045, "hFrac": 0.07, "alpha": 0.9, "shadowPx": 3, "shadowAlpha": 0.45 },
+          "rivets": {
+            "topFrac": 0.09, "bottomFrac": 0.92, "stepFrac": 0.075, "xFracs": [0.1, 0.9], "r": 4,
+            "shadowPx": 1, "shadowAlpha": 0.5, "color": { "of": "metal", "k": 1.45 }, "hiAlpha": 0.9,
+            "bump": "#c8c8c8", "bumpR": 4.5
+          },
+          "stencils": [
+            { "text": "A-04", "xFrac": 0.16, "yFrac": 0.8, "sizeFrac": 0.045, "alpha": 0.45, "color": "accent" },
+            { "text": "ШКАФ", "xFrac": 0.16, "yFrac": 0.845, "sizeFrac": 0.026, "alpha": 0.35, "color": "metal" }
+          ],
+          "streaks": { "count": 60, "lenMin": 20, "lenMax": 160, "wMin": 1, "wMax": 5, "aMin": 0.12, "aMax": 0.26, "aEnd": 0 }
+        },
+        "screen": {
+          "sizeW": 512,
+          "sizeH": 320,
+          "seed": 2024,
+          "bg": { "color": "#08121a" },
+          "glow": { "color": "accent", "topAlpha": 0.1, "bottomAlpha": 0.12 },
+          "header": {
+            "hFrac": 0.13, "alpha": 0.55, "color": "accent",
+            "text": "A-02  ARRIVAL", "textColor": { "color": "#04121a" }, "textSizeFrac": 0.075,
+            "xFrac": 0.03, "yFrac": 0.095
+          },
+          "rows": {
+            "count": 9, "topFrac": 0.21, "stepFrac": 0.075, "xFrac": 0.05, "rowH": 0.035,
+            "wMinFrac": 0.1, "wMaxFrac": 0.6, "alpha": 0.5, "colors": ["light", "accent"], "everyThird": 3,
+            "chance": 0.5, "rightColor": "accent", "rightAlpha": 0.7, "rightXFrac": 0.72, "rightWFrac": 0.22
+          },
+          "scanlines": { "stepPx": 3, "hPx": 1, "alpha": 0.28 },
+          "border": { "insetPx": 1, "widthPx": 2, "color": { "of": "metal", "k": 1.5 }, "alpha": 0.14 }
+        },
+        "glow": {
+          "size": 256,
+          "stops": [[0, 1, 0.95], [0.28, 0.94, 0.42], [1, 0.8, 0]]
+        },
+        "blob": {
+          "size": 128,
+          "stops": [[0, 0.8], [0.5, 0.3], [1, 0]]
+        }
+      },
+
+      "blobMaterial": { "opacity": 0.5 },
+      "glowMaterial": { "palette": "light", "shade": 1, "opacity": 0.5 },
+
+      "materials": {
+        "terminalBody": { "source": "hologramBase", "palette": "metal", "shade": 1 },
+        "terminalDesk": { "source": "rib", "palette": "metal", "shade": 1 },
+        "terminalTrim": { "source": "dark", "palette": "grime", "shade": 1 },
+        "terminalKeys": { "source": "dark", "palette": "grime", "shade": 0.85 },
+        "terminalScreen": {
+          "source": "dark", "palette": "grime", "shade": 0.3, "map": "screen",
+          "emissive": { "color": "#ffffff", "intensity": 1.5, "map": true },
+          "roughness": 0.3, "metalness": 0.1
+        },
+        "terminalLed": {
+          "source": "dark", "palette": "grime", "shade": 0.12,
+          "emissive": { "palette": "accent", "shade": 1, "intensity": 2 },
+          "roughness": 0.4, "metalness": 0
+        },
+        "lockerFront": {
+          "color": "#ffffff", "map": "cabinet",
+          "roughness": 0.44, "metalness": 0.86, "reflect": "metal"
+        },
+        "lockerSide": { "source": "steel", "palette": "metal", "shade": 1 },
+        "lockerPlinth": { "source": "dark", "palette": "grime", "shade": 1 },
+        "lockerCap": { "source": "rib", "palette": "metal", "shade": 1 },
+        "crateBody": {
+          "color": "#ffffff", "map": "crate",
+          "roughness": 0.9, "metalness": 0.12
+        },
+        "crateRib": { "source": "rib", "palette": "metal", "shade": 1 },
+        "doorEdge": { "source": "steel", "palette": "metal", "shade": 0.72 },
+        "doorFrame": { "source": "dark", "palette": "grime", "shade": 1 },
+        "doorHandle": { "source": "steel", "palette": "metal", "shade": 1.2 },
+        "doorSign": {
+          "source": "dark", "palette": "grime", "shade": 0.12,
+          "emissive": { "palette": "accent", "shade": 1, "intensity": 1.6 },
+          "roughness": 0.4, "metalness": 0
+        },
+        "lampPlate": { "source": "steel", "palette": "metal", "shade": 1 },
+        "lampArm": { "source": "rib", "palette": "metal", "shade": 1 },
+        "lampHead": { "source": "rib", "palette": "metal", "shade": 0.9 },
+        "lampShade": { "source": "steel", "palette": "metal", "shade": 1, "side": "double" },
+        "lampBulb": {
+          "source": "dark", "palette": "grime", "shade": 0.35,
+          "emissive": { "palette": "light", "shade": 1, "intensity": 2.6 },
+          "roughness": 0.5, "metalness": 0
+        },
+        "lampRing": {
+          "source": "dark", "palette": "grime", "shade": 0.4,
+          "emissive": { "palette": "light", "shade": 1, "intensity": 1.6 },
+          "roughness": 0.5
+        },
+        "coverBody": { "source": "steel", "palette": "metal", "shade": 0.9 },
+        "coverTrim": { "source": "rib", "palette": "metal", "shade": 1 },
+        "obstacleBody": { "source": "crateA", "palette": "grime", "shade": 1.35 },
+        "obstacleTrim": { "source": "dark", "palette": "grime", "shade": 1 },
+        "barrierBody": { "source": "steel", "palette": "metal", "shade": 1.15 },
+        "barrierTrim": { "source": "rib", "palette": "metal", "shade": 0.85 }
+      },
+
+      "terminal": {
+        "seatCenter": "bbox",
+        "blob": { "size": [1.38, 2.0], "yM": 0.02 },
+        "nodes": { "screen": { "pos": [0, 1.03, -0.1], "rot": [-0.3, 0, 0] } },
+        "parts": [
+          { "shape": "box", "name": "body", "mat": "terminalBody", "size": [0.92, 0.7, 0.5], "pos": [0, 0.35, 0] },
+          { "shape": "box", "name": "desk", "mat": "terminalDesk", "size": [1.02, 0.06, 0.64], "pos": [0, 0.73, 0] },
+          { "shape": "box", "name": "stand", "mat": "terminalDesk", "size": [0.07, 0.12, 0.07], "pos": [0, 0.82, -0.11] },
+          { "shape": "box", "name": "shell", "mat": "terminalTrim", "size": [0.62, 0.4, 0.05], "node": "screen" },
+          { "shape": "plane", "name": "screen-face", "mat": "terminalScreen", "size": [0.56, 0.34], "node": "screen", "pos": [0, 0, 0.027], "cast": false },
+          { "shape": "box", "name": "keys", "mat": "terminalKeys", "size": [0.46, 0.025, 0.16], "pos": [0, 0.775, 0.14] },
+          { "shape": "box", "name": "led", "mat": "terminalLed", "size": [0.26, 0.012, 0.012], "pos": [0, 0.77, 0.255], "cast": false }
+        ]
+      },
+
+      "locker": {
+        "seatCenter": "bbox",
+        "blob": { "size": [1.805, 1.0], "yM": 0.02 },
+        "parts": [
+          {
+            "shape": "box", "name": "body", "size": [0.95, 2.0, 0.55], "pos": [0, 1.0, 0],
+            "faces": ["lockerSide", "lockerSide", "lockerSide", "lockerSide", "lockerFront", "lockerSide"]
+          },
+          { "shape": "box", "name": "plinth", "mat": "lockerPlinth", "size": [0.931, 0.07, 0.539], "pos": [0, 0.035, 0], "cast": false },
+          { "shape": "box", "name": "cap", "mat": "lockerCap", "size": [0.98, 0.04, 0.58], "pos": [0, 2.02, 0] }
+        ]
+      },
+
+      "crate": {
+        "seatCenter": "bbox",
+        "blob": { "size": [1.394, 1.6], "yM": 0.02 },
+        "parts": [
+          { "shape": "box", "name": "body", "mat": "crateBody", "size": [0.82, 0.72, 0.82], "pos": [0, 0.36, 0] },
+          { "shape": "box", "name": "corner-a", "mat": "crateRib", "size": [0.055, 0.7056, 0.055], "pos": [0.3825, 0.36, 0.3825] },
+          { "shape": "box", "name": "corner-b", "mat": "crateRib", "size": [0.055, 0.7056, 0.055], "pos": [-0.3825, 0.36, 0.3825] },
+          { "shape": "box", "name": "corner-c", "mat": "crateRib", "size": [0.055, 0.7056, 0.055], "pos": [0.3825, 0.36, -0.3825] },
+          { "shape": "box", "name": "corner-d", "mat": "crateRib", "size": [0.055, 0.7056, 0.055], "pos": [-0.3825, 0.36, -0.3825] },
+          { "shape": "box", "name": "strap-low", "mat": "crateRib", "size": [0.835, 0.045, 0.835], "pos": [0, 0.1296, 0] },
+          { "shape": "box", "name": "strap-high", "mat": "crateRib", "size": [0.835, 0.045, 0.835], "pos": [0, 0.5904, 0] }
+        ]
+      },
+
+      "door": {
+      "blob": { "size": [1.6, 0.9], "yM": 0.02 },
+        "seatCenter": "mount",
+        "leaf": { "thicknessM": 0.055, "edge": "doorEdge" },
+        "frame": { "widthM": 0.07, "depthM": 0.16, "topM": 0.07, "sillM": 0.03, "mat": "doorFrame" },
+        "handle": { "sizeM": [0.04, 0.22, 0.045], "barM": [0.028, 0.028, 0.11], "insetXM": 0.13, "zM": 0.004, "yFrac": 0.48, "mat": "doorHandle" },
+        "indicator": { "sizeM": [0.028, 0.1, 0.012], "insetXM": 0.13, "zM": 0.004, "yFrac": 0.82, "mat": "doorSign" },
+        "states": ["open", "closed"],
+        "stateDefault": "open",
+        "interiorGapM": 1.0
+      },
+
+      "blocks": {
+        "_note": "Объекты-препятствия: cover (укрытие), obstacle (препятствие), barrier (бортик). Габарит берётся у объекта (w, d, h), а числа здесь — умолчание нового объекта. Собирает fabrics/props.js (createBlock): тело, юбка, кант, стойки по углам. Роли материалов — body (тело) и trim (юбка, кант, стойки) из fabrics.props.materials. Объект не интерактивен, но с коллизией: его прямоугольник идёт в World.colliders. Габарит узла равен w/d объекта — по нему и считается препятствие.",
+        "cover": {
+          "w": 1.4, "d": 0.7, "h": 1.6,
+          "body": "coverBody", "trim": "coverTrim",
+          "skirtM": 0.09, "capM": 0.06, "postM": 0.08
+        },
+        "obstacle": {
+          "w": 0.9, "d": 0.6, "h": 0.5,
+          "body": "obstacleBody", "trim": "obstacleTrim",
+          "skirtM": 0.05, "capM": 0.05, "postM": 0.06
+        },
+        "barrier": {
+          "w": 1.6, "d": 0.25, "h": 0.55,
+          "body": "barrierBody", "trim": "barrierTrim",
+          "skirtM": 0.04, "capM": 0.04, "postM": 0.05
+        }
+      },
+
+      "lamp": {
+        "seatCenter": "mount",
+        "parts": [
+          { "shape": "box", "name": "plate", "mat": "lampPlate", "size": [0.11, 0.15, 0.03] },
+          { "shape": "box", "name": "arm", "mat": "lampArm", "size": [0.045, 0.045, 0.22], "pos": [0, 0.045, 0.11] },
+          { "shape": "cyl", "name": "head", "mat": "lampHead", "rTop": 0.075, "rBottom": 0.075, "h": 0.05, "seg": 16, "pos": [0, 0.04, 0.23] },
+          { "shape": "cyl", "name": "shade", "mat": "lampShade", "rTop": 0.2, "rBottom": 0.1, "h": 0.22, "seg": 20, "open": true, "pos": [0, -0.07, 0.23], "cast": false },
+          { "shape": "sphere", "name": "bulb", "mat": "lampBulb", "r": 0.062, "segW": 18, "segH": 12, "pos": [0, -0.12, 0.23] },
+          { "shape": "torus", "name": "ring", "mat": "lampRing", "r": 0.1, "tube": 0.008, "segR": 8, "segT": 24, "rot": [1.5707963267948966, 0, 0], "pos": [0, -0.15, 0.23] }
+        ],
+        "light": { "pos": [0, -0.13, 0.4], "intensity": 1.4, "distance": 8, "decay": 2, "shadow": 512, "bias": -0.002, "near": 0.08, "shadowFarFallback": 500 },
+        "glow": { "pos": [0, -0.12, 0.23], "scale": 1.7 }
+      }
+    }
   }
 }

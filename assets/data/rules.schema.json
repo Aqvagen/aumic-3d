@@ -1,0 +1,224 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rules.schema.json",
+  "title": "AUMIC — правила и форматы игровых данных",
+  "description": "Схема правил: персонаж, диалог, задание, предмет, проверка. Связи только по id. Тексты — ключи ru.json через t(), числа — config.json. Числа и строки в коде не прописываются.",
+  "type": "object",
+  "required": ["characters", "dialogs", "quests", "items", "checks"],
+  "properties": {
+    "characters": {
+      "type": "object",
+      "description": "Реестр персонажей. Ключ — id персонажа.",
+      "additionalProperties": { "$ref": "#/definitions/character" }
+    },
+    "dialogs": {
+      "type": "object",
+      "description": "Деревья реплик. Ключ — id узла.",
+      "additionalProperties": { "$ref": "#/definitions/dialogNode" }
+    },
+    "quests": {
+      "type": "object",
+      "description": "Задания. Ключ — id задания.",
+      "additionalProperties": { "$ref": "#/definitions/quest" }
+    },
+    "items": {
+      "type": "object",
+      "description": "Предметы. Ключ — id предмета.",
+      "additionalProperties": { "$ref": "#/definitions/item" }
+    },
+    "checks": {
+      "type": "object",
+      "description": "Проверки навыка (терминал, диалог). Ключ — id проверки.",
+      "additionalProperties": { "$ref": "#/definitions/terminalCheck" }
+    }
+  },
+  "definitions": {
+    "character": {
+      "type": "object",
+      "required": ["id", "name", "role", "model", "anims", "spawn"],
+      "properties": {
+        "id": { "type": "string", "description": "Идентификатор персонажа, ключ в объекте characters." },
+        "name": { "type": "string", "description": "Имя персонажа (ключ t() или строка)." },
+        "role": { "type": "string", "description": "Роль/должность на станции." },
+        "kind": { "type": "string", "enum": ["fbx", "hologram", "player"], "description": "Тип отрисовки персонажа." },
+        "model": {
+          "type": "object",
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string", "description": "Путь к FBX-модели." },
+            "height": { "type": "number", "description": "Рост персонажа в метрах." },
+            "texture": { "type": "string", "description": "Путь к текстуре персонажа." }
+          }
+        },
+        "anims": {
+          "type": "object",
+          "description": "Анимации: имя клипа → путь к FBX. Ключи: idle, run, stop и т.п.",
+          "additionalProperties": { "type": "string" }
+        },
+        "radius": { "type": "number", "description": "Радиус взаимодействия/коллизии." },
+        "spawn": {
+          "type": "object",
+          "required": ["x", "z", "location"],
+          "properties": {
+            "x": { "type": "number" },
+            "z": { "type": "number" },
+            "location": { "type": "string", "description": "id локации (ключ в LOCATIONS/room.json)." },
+            "facing": { "type": "number", "description": "Поворот при спавне в радианах." }
+          }
+        },
+        "dialogue": { "type": "string", "description": "id стартового узла диалога этого персонажа." },
+        "tint": { "type": "string", "description": "Цветовой оттенок костюма/света." },
+        "codex": { "type": "string", "description": "id записи кодекса, открываемая при встрече." },
+        "player": { "type": "boolean", "description": "Признак главного героя." },
+        "tag": { "type": "string", "description": "Тег для поиска в World.interactives." },
+        "label": { "type": "string", "description": "Подпись над головой/в подсказке." },
+        "behavior": { "type": "object", "description": "Поведение: патруль, стояние, реакция на игрока." }
+      }
+    },
+    "dialogNode": {
+      "type": "object",
+      "properties": {
+        "speaker": { "type": "string", "description": "id персонажа или 'system'." },
+        "text": { "type": "string", "description": "Ключ строки ru.json (через t())." },
+        "name": { "type": "string", "description": "Переопределение имени в шапке диалога." },
+        "role": { "type": "string", "description": "Переопределение роли в шапке диалога." },
+        "color": { "type": "string", "description": "Цвет имени/шапки." },
+        "next": { "type": "string", "description": "id следующего узла при автоматическом переходе." },
+        "end": { "type": "boolean", "description": "Признак конца диалога." },
+        "effect": { "$ref": "#/definitions/effect", "description": "Эффект при входе в узел." },
+        "onEnter": { "$ref": "#/definitions/effect", "description": "Синоним effect — срабатывает при входе." },
+        "fact": { "type": "string", "description": "Факт, annonce при входе (Games.factOnce)." },
+        "act": { "type": "string", "description": "id акта, который меняется при входе." },
+        "actTitle": { "type": "string", "description": "Заголовок акта." },
+        "choices": {
+          "type": "array",
+          "description": "Варианты ответа игрока.",
+          "items": { "$ref": "#/definitions/dialogChoice" }
+        }
+      }
+    },
+    "dialogChoice": {
+      "type": "object",
+      "required": ["text", "next"],
+      "properties": {
+        "id": { "type": "string", "description": "id варианта (для once/used-флага)." },
+        "text": { "type": "string", "description": "Ключ строки варианта." },
+        "next": { "type": "string", "description": "id целевого узла." },
+        "end": { "type": "boolean", "description": "Завершить диалог при выборе." },
+        "once": { "type": "boolean", "description": "Вариант доступен один раз." },
+        "cond": { "$ref": "#/definitions/cond", "description": "Условие доступности варианта (req)." },
+        "check": { "$ref": "#/definitions/check", "description": "Проверка навыка: d20 + attr vs dc." },
+        "effect": { "$ref": "#/definitions/effect", "description": "Эффект при выборе варианта." }
+      }
+    },
+    "cond": {
+      "type": "object",
+      "properties": {
+        "flag": { "type": "string" },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "item": { "type": "string" },
+        "quest": { "type": "string", "description": "'id:active|done|stage:N'" },
+        "attr": { "type": "array", "items": { "type": "string" }, "description": "[имя_атрибута, минимум]" },
+        "location": { "type": "string" },
+        "access": { "type": "integer" },
+        "hero": { "type": "string" },
+        "always": { "type": "boolean" },
+        "any": { "type": "array", "items": { "$ref": "#/definitions/cond" } },
+        "all": { "type": "array", "items": { "$ref": "#/definitions/cond" } }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["attr", "dc"],
+      "properties": {
+        "attr": { "type": "string", "description": "Атрибут игрока (body/reflex/tech/mind)." },
+        "dc": { "type": "integer", "description": "Класс сложности проверки." },
+        "success": { "type": "string", "description": "id узла при успехе." },
+        "fail": { "type": "string", "description": "id узла при провале." }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "once": { "type": "string", "description": "Флаг, защищающий эффект от повторного срабатывания." },
+        "flag": { "type": "string", "description": "Установить флаг State.flags." },
+        "flags": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "item": { "type": "string", "description": "'add|remove:id:n'" },
+        "items": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "xp": { "type": "integer" },
+        "credits": { "type": "integer" },
+        "hp": { "type": "integer" },
+        "energy": { "type": "integer" },
+        "access": { "type": "integer" },
+        "codex": { "type": "string", "description": "Отметить запись кодекса как прочитанную." },
+        "quest": { "type": "string", "description": "'start|advance|complete:id'" },
+        "event": { "type": "string", "description": "Событие Game.notify для квестов." },
+        "sfx": { "type": "string" }
+      }
+    },
+    "quest": {
+      "type": "object",
+      "required": ["id", "stages"],
+      "properties": {
+        "id": { "type": "string", "description": "Идентификатор задания." },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "optional": { "type": "boolean" },
+        "stages": {
+          "type": "array",
+          "description": "Стадии. Каждая — event или any: (перечисляются факты через |), награды, ветвление.",
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" },
+              "event": { "type": "string", "description": "Событие, закрывающее стадию." },
+              "any": { "type": "string", "description": "fact:a|fact:b — несколько равноценных фактов." },
+              "optional": { "type": "boolean" }
+            }
+          }
+        },
+        "rewards": { "$ref": "#/definitions/effect" },
+        "branches": {
+          "type": "array",
+          "description": "Ветвление задания по выбору игрока.",
+          "items": { "type": "object" }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "desc"],
+      "properties": {
+        "id": { "type": "string", "description": "Идентификатор предмета, ключ в ITEMS." },
+        "name": { "type": "string", "description": "Имя предмета." },
+        "desc": { "type": "string", "description": "Описание предмета (ключ ru.json)." },
+        "kind": { "type": "string", "description": "weapon/suit/implant/key/clue/tool и т.п." },
+        "slot": { "type": "string", "description": "Слот экипировки (handR/body/implant/...)." },
+        "use": {
+          "type": "object",
+          "description": "Что даёт применение предмета.",
+          "properties": {
+            "hp": { "type": "integer" },
+            "energy": { "type": "integer" },
+            "xp": { "type": "integer" },
+            "access": { "type": "integer" }
+          }
+        },
+        "quest": { "type": "boolean", "description": "Квестовый (не выбрасывается) предмет." },
+        "dmg": { "type": "integer" },
+        "def": { "type": "integer" },
+        "codex": { "type": "string" }
+      }
+    },
+    "terminalCheck": {
+      "type": "object",
+      "required": ["attr", "dc"],
+      "properties": {
+        "attr": { "type": "string", "description": "Атрибут для проверки." },
+        "dc": { "type": "integer", "description": "Класс сложности." },
+        "cost": { "type": "integer", "description": "Цена в энергии за попытку." }
+      }
+    }
+  }
+}

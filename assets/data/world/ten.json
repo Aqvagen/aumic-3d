@@ -1,0 +1,28 @@
+{
+  "_comment": "комнаты модуля ten",
+  "rooms": [
+    {
+      "_comment": "Заглушка модуля ten (Б-12).",
+      "id": "loc_ten_hub",
+      "module": "ten",
+      "name": "Тень · узел / B-12",
+      "rect": {
+        "x": 0,
+        "z": 64,
+        "w": 14,
+        "d": 14
+      },
+      "h": 3,
+      "floor": "plate",
+      "spawn": {
+        "x": 0,
+        "z": 64,
+        "facing": 0
+      },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 5
+    }
+  ]
+}

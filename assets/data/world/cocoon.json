@@ -1,0 +1,28 @@
+{
+  "_comment": "комнаты модуля cocoon",
+  "rooms": [
+    {
+      "_comment": "Заглушка модуля cocoon — комната без объектов и NPC, чтобы масштаб был виден в данных.",
+      "id": "loc_cocoon_hub",
+      "module": "cocoon",
+      "name": "Кокон · узел",
+      "rect": {
+        "x": 53,
+        "z": 27.5,
+        "w": 14,
+        "d": 14
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 53,
+        "z": 27.5,
+        "facing": 0
+      },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 1
+    }
+  ]
+}

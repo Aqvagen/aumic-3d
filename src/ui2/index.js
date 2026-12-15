@@ -1,12 +1,12 @@
 /* ==========================================================================
    src/ui2 · единственный слой интерфейса игры.
    Точка входа: строит каркас (сцена, загрузка, узлы монтирования), монтирует
-   меню, кодекс, HUD, диалог, окна, паузу и настройки, и отдаёт движку
-   фасад UI/Codex/Facts/Bridge. Старый слой (src/ui.js, hud2d, shell2d,
+   меню, кодекс, HUD, диалог, окна, паузу, настройки и экран боя, и отдаёт
+   движку фасад UI/Codex/Facts/Bridge. Старый слой (src/ui.js, hud2d, shell2d,
    styles.css и файлы ui-*.css) удалён — этот модуль его заменяет.
    ========================================================================== */
 import { t } from '../i18n.js';
-import { Bus, State, Store, Save, Game, Dialogue, Combat, touch, log } from '../core.js';
+import { Bus, State, Store, Save, Game, Dialogue, touch, log } from '../core.js';
 import { CONFIG, LOCATIONS, SECTORS, HEROES, ITEMS, PROPS, CHARACTERS, QUESTS } from '../data.js';
 import { mountMenu } from './menu.js';
 import { mountCodex } from './codex.js';
@@ -15,6 +15,7 @@ import { mountDialogue } from './dialogue.js';
 import { mountPanels } from './panels.js';
 import { mountPause } from './pause.js';
 import { mountSettings } from './settings.js';
+import { mountCombat } from './combat.js';
 
 const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V'];
 const TICK_STEP = .15;
@@ -31,7 +32,9 @@ function node(id) {
 }
 
 const chrome = node('ui2-chrome');
-chrome.innerHTML = '<div class="fx-vignette"></div><div class="fx-grain" id="fxGrain"></div><div id="gridOverlay"></div>';
+/* виньетка и зерно — в кадре рендера (src/engine.js: ColorGrade между bloom и
+   OutputPass), CSS-слои поверх канваса сняты: иначе эффект двойной */
+chrome.innerHTML = '<div id="gridOverlay"></div>';
 
 const boot = node('boot');
 boot.innerHTML = '<div class="boot-card"><div class="boot-logo">AU-MIC</div>'
@@ -78,7 +81,6 @@ const panels = mountPanels(uiHost, {
   toast: (text, kind) => hud.pushToast(text, kind),
   onCodex: () => UI.openCodex(),
   onNewGame: () => UI.startNew(1),
-  onCombatFlee: () => UI.combatFlee(),
   onOpenChange: () => syncBody(),
 });
 
@@ -93,6 +95,20 @@ const settings = mountSettings(uiHost, {
 });
 
 const menu = mountMenu(menuHost, { onAction: onMenuAction });
+
+/* бой: экран только показывает и передаёт нажатия, бой ведёт движок
+   (src/engine.js). Обратная связь — через фасад api: к моменту нажатия он уже
+   собран, поэтому вызов идёт через него, а не через импорт движка. */
+const combat = mountCombat(uiHost, {
+  onSlot: (i) => api && api.combatSlot(i),
+  onEndTurn: () => api && api.combatEndTurn(),
+  onQueueClick: (id) => api && api.combatQueueClick(id),
+  onQueueHover: (id) => api && api.combatQueueHover(id),
+  onQueueInfo: (id) => api && api.combatQueueInfo(id),
+  onResultContinue: () => api && api.combatResult('continue'),
+  onResultLoad: () => api && api.combatResult('load'),
+  onResultRestart: () => api && api.combatResult('restart'),
+});
 
 /* ── состояние слоёв ── */
 const codexVisible = () => !codexHost.hidden;
@@ -214,11 +230,16 @@ function closeCodex() {
 /* ── фасады для движка ── */
 export const Bridge = {
   api: null,
+  /* экран боя: движок зовёт его методы (show/setView/setLog/setForecast/
+     showResult/close). Через фасад, а не импортом модуля: движок уже
+     импортирует этот файл, и обратный импорт замкнул бы цикл */
+  combat: null,
   shell: {
     pause: () => pause.open(),
     settings: () => settings.open(),
   },
 };
+Bridge.combat = combat;
 
 export const Facts = {
   set(id, silent) {
@@ -242,7 +263,7 @@ export const Codex = {
     const loc = LOCATIONS[locId];
     if (loc) {
       Bus.emit('location', { id: locId, name: loc.name, sector: loc.sector, first });
-      if (first) log('SYS', t('hud.location') + ': ' + loc.name + ' · «' + SECTORS[loc.sector].name + '»');
+      if (first) { const sector = SECTORS[loc.sector]; log('SYS', t('hud.location') + ': ' + loc.name + (sector ? ' · «' + sector.name + '»' : '')); }
     }
     touch();
   },
@@ -254,10 +275,10 @@ export const Codex = {
 };
 
 export const UI = {
-  startNew(actId = 1) {
+  startNew(actId = 1, opts) {
     closeMenu();
     State.started = true;
-    Game.newGame(actId);
+    Game.newGame(actId, opts);
     if (api) api.teleportHome();
     panels.renderQuests();
     panels.renderLog();
@@ -284,10 +305,13 @@ export const UI = {
       const chr = near ? Object.values(CHARACTERS).find((x) => x.tag === near) : null;
       const door = near && near.indexOf('door:') === 0 ? ctx.world.doors[near.slice(5)] : null;
       const label = door ? door.name
-        : (prop && prop.prompt) || (chr ? (chr.enemy ? t('interact.fight') + chr.name : t('interact.talk') + chr.name) : '');
+        : (prop && prop.prompt) || (chr ? t('interact.talk') + chr.name : '');
       if (near && label) {
         const blocked = door && door.access > (p.access || 1);
-        hud.setPrompt((api && api.isTouch ? '✦' : 'E') + ' — ' + label + (blocked ? t('interact.access_suffix') + door.access : ''));
+        /* клавиша действия — Space (E занята поворотом камеры); на тач-экране
+           там кнопка ✦. Обе подписи — ключи из assets/data/lang/ru.json. */
+        const act = api && api.isTouch ? t('hint.interact_touch') : t('hint.interact');
+        hud.setPrompt(act + ' — ' + label + (blocked ? t('interact.access_suffix') + door.access : ''));
       } else hud.setPrompt(null);
       hud.setInteractEnabled(!!near);
     }
@@ -296,7 +320,13 @@ export const UI = {
   },
 
   isBlocked() {
-    return menuOpen || anyModal() || anyOverlay() || codexVisible() || Dialogue.active || !!(api && api.photo);
+    /* бой тоже блокирует мир: ходьба по клику, взаимодействия и клавиша
+       действия в бою принадлежат экрану боя, а не герою на полу. Мирный вид
+       панели способностей (combat.isBattle() === false, панель видна всегда
+       вне боя, PLAN §3.1 п.10) мир не запирает: ходьба, клики и взаимодействия
+       работают как обычно */
+    return menuOpen || anyModal() || anyOverlay() || codexVisible() || Dialogue.active
+      || combat.isBattle() || !!(api && api.photo);
   },
   isModal() {
     return menuOpen || anyModal() || anyOverlay() || codexVisible();
@@ -304,7 +334,6 @@ export const UI = {
 
   escape() {
     if (panels.isOpen('credits')) { panels.close('credits'); return; }
-    if (panels.isOpen('combat')) return;
     if (codexVisible()) { closeCodex(); return; }
     if (panels.isOpen('term')) { panels.close('term'); return; }
     if (panels.isOpen('inv')) { panels.close('inv'); return; }
@@ -326,19 +355,12 @@ export const UI = {
   dialogueChoice(i) {
     if (!dlgView) return;
     if (dialogue.typing) { dialogue.finish(); return; }
+    /* i — место в списке на экране; ядру нужен исходный индекс данных */
     const c = dlgView.choices[i];
     if (!c || !c.enabled) return;
     if (c.check) { choiceLock = true; dialogue.relock(); }
-    Dialogue.choose(i);
+    Dialogue.choose(c.index);
   },
-
-  combatAction(id) {
-    if (!Combat.active || panels.combatBusy) return;
-    if (State.combat.lastP === id) { hud.pushToast(t('med.deny_repeat'), 'warn'); return; }
-    panels.setCombatBusy(true);
-    Combat.act(id);
-  },
-  combatFlee() { if (!Combat.active || panels.combatBusy) return; Combat.flee(); },
 
   setPhotoUI(on) { panels.setPhotoUI(on); },
   syncParams() { panels.syncParams(); },
@@ -379,10 +401,6 @@ Bus.on('dialogue:end', () => {
   choiceLock = false;
   dialogue.close();
 });
-Bus.on('combat:start', (c) => panels.combatStart(c));
-Bus.on('combat:line', (l) => panels.combatLine(l));
-Bus.on('combat:state', () => panels.combatState());
-Bus.on('combat:end', ({ result }) => panels.combatEnd(result));
 Bus.on('loaded', () => {
   panels.renderLog();
   panels.renderQuests();

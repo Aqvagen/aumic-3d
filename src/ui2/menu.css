@@ -366,3 +366,5 @@ to { opacity: 1; transform: none;
 }
 
 }
+
+@media (max-width: 480px) { .status__clock { display: none; } }

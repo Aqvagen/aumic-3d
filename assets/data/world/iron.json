@@ -1,0 +1,56 @@
+{
+  "_comment": "комнаты модуля iron",
+  "rooms": [
+    {
+      "_comment": "Заглушка модуля iron.",
+      "id": "loc_iron_hub",
+      "module": "iron",
+      "name": "Железо · узел",
+      "rect": {
+        "x": 64,
+        "z": 0,
+        "w": 14,
+        "d": 14
+      },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": {
+        "x": 64,
+        "z": 0,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "lift_3",
+          "type": "lift",
+          "position": {
+            "x": 59.805,
+            "z": -4.779999999999999
+          },
+          "rotation": -2.220446049250313e-16,
+          "w": 5.61,
+          "h": 4.05,
+          "label": "Грузовой промышленный лифт",
+          "prompt": "Грузовой промышленный лифт",
+          "tag": "lift_3",
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.6,
+          "d": 4.44,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
+          }
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 2
+    }
+  ]
+}

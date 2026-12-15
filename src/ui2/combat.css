@@ -1,0 +1,302 @@
+/* =========================================================
+   ui2 · экран боя (#combat2d, src/ui2/combat.js).
+   Экран лежит ПОВЕРХ мира: сам контейнер не ловит мышь
+   (pointer-events:none), ловят только панели и кнопки — клик по сетке
+   и по полу уходит в движок (src/engine.js).
+   Строки — только через t(), числа — из данных; здесь только вид.
+   Низ занят миром: подсказка, джойстик и тач-кнопки HUD на время боя
+   прячутся классом body.combat-on.
+   ========================================================= */
+
+body.combat-on #prompt,
+body.combat-on #joy,
+body.combat-on #touchCluster{display:none!important}
+
+/* экран лежит поверх мира, но под HUD: кнопки HUD (пауза, рюкзак) остаются
+   нажимаемыми, а мимо панелей клик уходит в мир — по нему работает бой */
+#combat2d[hidden]{display:none!important}
+#combat2d .b2d-result[hidden],
+#combat2d .b2d-celltip[hidden],
+#combat2d .b2d-forecast[hidden],
+#combat2d .b2d-qtip[hidden]{display:none!important}
+
+#combat2d{position:fixed;inset:0;z-index:26;pointer-events:none;
+  font-family:var(--font-ui,"Bahnschrift","Segoe UI",system-ui,sans-serif);color:var(--ink,#e9f1fa)}
+
+/* ── очередь ходов сверху ── */
+.b2d-top{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(1100px,94vw);
+  padding:7px 12px;background:linear-gradient(180deg,rgba(4,7,12,.9),rgba(4,7,12,.55));
+  border:1px solid var(--line-2,rgba(140,200,255,.07));border-radius:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.b2d-round{display:flex;flex-direction:column;gap:2px;flex:0 0 auto;padding-right:10px;
+  border-right:1px solid var(--line-2,rgba(140,200,255,.07));
+  font-family:var(--font-mono,"Cascadia Mono",monospace);text-transform:uppercase}
+.b2d-round__r{font-size:10px;letter-spacing:.18em;color:var(--amber,#ffb457)}
+.b2d-round__t{font-size:8.5px;letter-spacing:.2em;color:var(--dim,rgba(198,220,240,.52))}
+.b2d-round__n{font-size:10px;letter-spacing:.1em;color:var(--cyan,#6fe3ff);
+  max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b2d-queue{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;
+  padding:2px 0;scrollbar-width:none;pointer-events:auto}
+.b2d-queue::-webkit-scrollbar{display:none}
+.b2d-q{position:relative;flex:0 0 auto;width:34px;display:grid;gap:3px;justify-items:center;
+  cursor:pointer;opacity:.62;transition:opacity var(--t-fast,.18s),transform var(--t-fast,.18s)}
+.b2d-q:hover{opacity:.92}
+.b2d-q.is-current:hover{opacity:1}
+.b2d-q__face{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:12px;font-weight:700;
+  border:1px solid var(--line,rgba(140,200,255,.14));background:rgba(10,18,28,.9);color:var(--ink,#e9f1fa)}
+.b2d-q.is-hero .b2d-q__face{border-color:rgba(111,227,255,.55);color:var(--cyan,#6fe3ff);
+  box-shadow:inset 0 0 12px rgba(111,227,255,.18)}
+.b2d-q.is-enemy .b2d-q__face{border-color:rgba(255,106,74,.55);color:var(--red,#ff6a4a);
+  box-shadow:inset 0 0 12px rgba(255,106,74,.18)}
+.b2d-q__hp{display:block;width:26px;height:2px;background:rgba(140,200,255,.16);overflow:hidden}
+.b2d-q__hp i{display:block;height:100%;background:var(--green,#59ffb0);transition:width .25s}
+.b2d-q.is-enemy .b2d-q__hp i{background:var(--red,#ff6a4a)}
+.b2d-q.is-current{opacity:1;transform:translateY(-2px)}
+.b2d-q.is-current .b2d-q__face{border-color:var(--amber,#ffb457);color:var(--amber,#ffb457);
+  box-shadow:0 0 16px rgba(255,180,87,.5)}
+.b2d-q.is-down{opacity:.28}
+.b2d-q.is-down .b2d-q__face{text-decoration:line-through}
+
+/* ── журнал боя справа ── */
+.b2d-log{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));
+  top:calc(286px + env(safe-area-inset-top,0px));
+  bottom:calc(190px + env(safe-area-inset-bottom,0px));
+  width:min(320px,32vw);display:flex;flex-direction:column;pointer-events:auto;
+  background:rgba(6,12,20,.82);border:1px solid var(--line-2,rgba(140,200,255,.07));border-radius:10px;
+  backdrop-filter:blur(4px)}
+.b2d-log__head{padding:7px 10px;border-bottom:1px solid var(--line-2,rgba(140,200,255,.07));
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--dim,rgba(198,220,240,.52))}
+.b2d-log__list{flex:1 1 auto;overflow-y:auto;padding:6px 8px 10px;display:flex;flex-direction:column;gap:4px}
+.b2d-row{display:flex;gap:7px;font-size:11.5px;line-height:1.35;color:var(--ink-2,rgba(233,241,250,.78))}
+.b2d-row__r{flex:0 0 14px;text-align:right;font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:9px;color:var(--dim-2,rgba(160,195,225,.34));padding-top:2px}
+.b2d-row__t{flex:1 1 auto;word-break:break-word}
+.b2d-row--empty .b2d-row__t{color:var(--dim,rgba(198,220,240,.52))}
+
+/* ── прогноз по наведению ── */
+.b2d-forecast{position:fixed;z-index:40;min-width:200px;max-width:260px;
+  padding:9px 11px;background:rgba(4,7,12,.96);border:1px solid rgba(255,106,74,.45);
+  border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.6);pointer-events:none;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:10.5px}
+.b2d-fc__name{font-family:var(--font-ui,"Bahnschrift",sans-serif);font-size:12px;font-weight:700;
+  letter-spacing:.06em;color:var(--red,#ff6a4a);margin-bottom:6px}
+/* причина, почему удар не пройдёт: вне дальности, не видно цели, нет ОД */
+.b2d-fc__reason{margin:-2px 0 6px;font-size:10px;line-height:1.35;letter-spacing:.04em;
+  color:var(--red,#ff6a4a)}
+.b2d-fc__hp{display:flex;justify-content:space-between;gap:10px;padding-bottom:5px;margin-bottom:5px;
+  border-bottom:1px solid rgba(140,200,255,.12);color:var(--dim,rgba(198,220,240,.52))}
+.b2d-fc__hp b{color:var(--ink,#e9f1fa);font-weight:600}
+.b2d-fc__row{display:flex;justify-content:space-between;gap:10px;padding:1px 0;
+  color:var(--dim,rgba(198,220,240,.52));text-transform:uppercase;letter-spacing:.08em;font-size:9px}
+.b2d-fc__row b{color:var(--ink,#e9f1fa);font-weight:600;letter-spacing:0;text-transform:none;font-size:11px}
+/* карточка юнита (ПКМ по очереди): свой — бирюзовая рамка, враг — красная */
+.b2d-forecast.is-unit{border-color:rgba(111,227,255,.45)}
+.b2d-forecast.is-unit.is-enemy{border-color:rgba(255,106,74,.45)}
+.b2d-forecast.is-unit .b2d-fc__name{color:var(--cyan,#6fe3ff)}
+.b2d-forecast.is-unit.is-enemy .b2d-fc__name{color:var(--red,#ff6a4a)}
+/* состояние юнита в карточке: лежит без сознания / мёртв */
+.b2d-fc__state{margin:-2px 0 6px;font-size:10px;letter-spacing:.06em;color:var(--red,#ff6a4a)}
+
+/* ── краткая подсказка очереди ходов (наведение на юнита) ── */
+.b2d-qtip{position:fixed;z-index:41;min-width:140px;max-width:220px;padding:7px 9px;
+  pointer-events:none;background:rgba(4,7,12,.95);border:1px solid rgba(140,200,255,.28);
+  border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.55);
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:10px;line-height:1.4}
+.b2d-qt__name{font-family:var(--font-ui,"Bahnschrift",sans-serif);font-size:11.5px;font-weight:700;
+  letter-spacing:.05em;color:var(--ink,#e9f1fa);margin-bottom:4px}
+.b2d-qt__hp,.b2d-qt__row{display:flex;justify-content:space-between;gap:10px;
+  color:var(--dim,rgba(198,220,240,.52));text-transform:uppercase;letter-spacing:.08em;font-size:9px}
+.b2d-qt__hp b,.b2d-qt__row b{color:var(--ink,#e9f1fa);font-weight:600;letter-spacing:0;
+  text-transform:none;font-size:10.5px}
+.b2d-qt__state{margin-top:2px;font-size:9.5px;letter-spacing:.06em;color:var(--red,#ff6a4a)}
+
+/* ── подсказка слота способности (наведение на панель) ──
+   Тот же вид, что у подсказки очереди; строки: имя, цена ОД, перезарядка,
+   причина недоступности и краткое описание. */
+.b2d-qtip--slot{min-width:150px;max-width:240px}
+.b2d-st__cd{margin-top:2px;font-size:9.5px;letter-spacing:.06em;color:var(--amber,#ffb457)}
+.b2d-st__desc{margin-top:5px;padding-top:5px;border-top:1px solid rgba(140,200,255,.12);
+  font-size:10px;line-height:1.45;letter-spacing:0;text-transform:none;
+  color:var(--ink-2,rgba(233,241,250,.78))}
+
+/* ── полоски HP и числа над юнитами ───────────────────────────────────────
+   Экранные px приносит движок (проекция точки над узлом), слой мышь не ловит
+   и лежит под числами урона. Элемент на юнита (setUnitHp): сверху число
+   «hp / maxHp», под ним объёмная полоска — тёмная рамка, светлый верх и
+   градиентная заливка. Свой — бирюзовый, враг — красный, павший — серый
+   (is-down) и мигает (is-dim, фазу считает движок по dt). */
+.b2d-hpnums{position:absolute;inset:0;z-index:29;pointer-events:none;overflow:hidden}
+.b2d-hpu{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;
+  gap:2px;transform:translate(-50%,-100%);will-change:transform}
+.b2d-hpu__n{font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:11px;font-weight:700;
+  line-height:1;letter-spacing:.02em;white-space:nowrap;color:var(--ink,#e9f1fa);
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+.b2d-hpu__bar{box-sizing:border-box;width:56px;height:8px;padding:1px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(4,7,12,.96),rgba(10,16,24,.92));
+  border:1px solid rgba(140,200,255,.34);
+  box-shadow:0 0 0 1px rgba(0,0,0,.9),0 2px 4px rgba(0,0,0,.65),inset 0 1px 2px rgba(0,0,0,.85)}
+.b2d-hpu__bar i{display:block;height:100%;border-radius:1px;transition:width .18s ease-out;
+  background:linear-gradient(180deg,#c8fbff 0%,#6fe3ff 48%,#1f9fc4 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 6px rgba(111,227,255,.45)}
+.b2d-hpu.is-hero .b2d-hpu__n{color:var(--cyan,#6fe3ff)}
+.b2d-hpu.is-enemy .b2d-hpu__n{color:var(--red,#ff6a4a)}
+.b2d-hpu.is-enemy .b2d-hpu__bar i{background:linear-gradient(180deg,#ffc4b2 0%,#ff6a4a 48%,#b8301a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 6px rgba(255,106,74,.45)}
+/* павший: число и полоска серые; is-dim — фаза мигания, таймер от движка */
+.b2d-hpu.is-down .b2d-hpu__n{color:var(--dim,rgba(198,220,240,.52))}
+.b2d-hpu.is-down .b2d-hpu__bar{border-color:rgba(160,180,200,.35)}
+.b2d-hpu.is-down .b2d-hpu__bar i{background:linear-gradient(180deg,#d3dae2 0%,#8b96a2 48%,#59636e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.b2d-hpu.is-dim{opacity:.3}
+
+/* ── всплывающие числа урона над юнитами ─────────────────────────────────
+   Экранные px приносит движок; слой мышь не ловит и лежит под окном итога.
+   Число поднимается вверх и растворяется (~1 с), затем удаляется из DOM. */
+.b2d-dmg{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.b2d-dmg__n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:22px;font-weight:700;
+  line-height:1;letter-spacing:.01em;color:var(--ink,#e9f1fa);
+  text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.55);
+  animation:b2d-dmg-float 1s ease-out forwards;will-change:transform,opacity}
+.b2d-dmg__n.is-enemy{color:var(--red,#ff6a4a)}
+.b2d-dmg__n.is-hero{color:var(--cyan,#6fe3ff)}
+@keyframes b2d-dmg-float{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  14%{opacity:1;transform:translate(-50%,-72%) scale(1.15)}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-230%) scale(1)}
+}
+
+/* ── цена хода под курсором ── */
+.b2d-celltip{position:fixed;z-index:39;padding:4px 8px;pointer-events:none;white-space:nowrap;
+  background:rgba(4,7,12,.94);border:1px solid rgba(255,180,87,.45);border-radius:7px;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:10px;letter-spacing:.08em;
+  color:var(--amber,#ffb457)}
+
+/* ── панель способностей снизу ── */
+.b2d-bar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);display:flex;align-items:stretch;gap:10px;
+  padding:9px 12px;background:linear-gradient(0deg,rgba(4,7,12,.94),rgba(4,7,12,.6));
+  border:1px solid var(--line-2,rgba(140,200,255,.07));border-radius:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);pointer-events:auto}
+.b2d-slots{display:flex;gap:6px}
+.b2d-slot{position:relative;width:86px;height:64px}
+.b2d-slot__key{position:absolute;top:-1px;left:0;z-index:2;font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:8.5px;letter-spacing:.1em;color:var(--dim-2,rgba(160,195,225,.34))}
+.b2d-slot.is-empty{border:1px dashed rgba(140,200,255,.1);border-radius:9px;background:rgba(8,16,26,.35)}
+.b2d-slot__btn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:flex-end;gap:3px;padding:7px 8px;text-align:left;cursor:pointer;
+  background:rgba(10,18,28,.94);border:1px solid var(--line,rgba(140,200,255,.14));border-radius:9px;
+  color:var(--ink,#e9f1fa);font-family:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.b2d-slot__btn:hover{border-color:var(--cyan,#6fe3ff);box-shadow:0 0 14px rgba(111,227,255,.28)}
+.b2d-slot__btn:active{transform:scale(.98)}
+.b2d-slot__name{font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.15;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.b2d-slot__ap{display:flex;align-items:baseline;gap:3px;font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:8.5px;letter-spacing:.14em;color:var(--dim,rgba(198,220,240,.52))}
+.b2d-slot__ap b{font-size:12px;color:var(--amber,#ffb457);letter-spacing:0}
+.b2d-slot__btn.is-selected{border-color:var(--amber,#ffb457);box-shadow:0 0 16px rgba(255,180,87,.45)}
+.b2d-slot__btn.is-off{opacity:.42;cursor:not-allowed;filter:grayscale(.7)}
+.b2d-slot__cd{position:absolute;top:5px;right:6px;z-index:2;min-width:16px;height:16px;padding:0 3px;
+  display:grid;place-items:center;border-radius:8px;background:rgba(0,0,0,.68);
+  border:1px solid rgba(140,200,255,.2);font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:9.5px;color:var(--ink,#e9f1fa)}
+.b2d-slot__btn.is-off::after{content:"";position:absolute;inset:0;border-radius:9px;background:rgba(2,5,9,.45)}
+
+/* ── очки действия и конец хода ── */
+.b2d-side{display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  padding-left:10px;border-left:1px solid var(--line-2,rgba(140,200,255,.07))}
+.b2d-pips{display:flex;align-items:center;gap:4px;height:22px}
+.b2d-pips i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,180,87,.45);
+  background:rgba(255,180,87,.06);transition:background .2s,box-shadow .2s}
+.b2d-pips i.on{background:var(--amber,#ffb457);box-shadow:0 0 9px rgba(255,180,87,.6)}
+/* дробные ОД: рядом с кружками — точное число с одним знаком */
+.b2d-pips__num{font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:11px;
+  letter-spacing:0;color:var(--amber,#ffb457);margin-left:4px}
+.b2d-end{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;
+  background:rgba(38,32,26,.92);border:1px solid rgba(255,180,87,.5);border-radius:9px;
+  color:var(--amber,#ffb457);font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;transition:background .15s,border-color .15s}
+.b2d-end:hover:not(:disabled){background:rgba(60,44,26,.95);border-color:var(--amber,#ffb457)}
+.b2d-end:disabled{opacity:.4;cursor:not-allowed}
+.b2d-end__k{padding:1px 5px;border:1px solid rgba(255,180,87,.4);border-radius:4px;font-size:8.5px;letter-spacing:.06em}
+
+/* ── подсказка ── */
+.b2d-hint{position:absolute;left:50%;bottom:calc(94px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);max-width:min(760px,92vw);text-align:center;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim,rgba(198,220,240,.52))}
+/* легенда цветов клеток боя: маленькая строка над подсказкой */
+.b2d-legend{position:absolute;left:50%;bottom:calc(114px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);max-width:min(760px,92vw);text-align:center;
+  font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:9px;letter-spacing:.1em;
+  color:var(--dim-2,rgba(160,195,225,.34))}
+
+/* ── итог боя ── */
+.b2d-result{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  background:rgba(2,4,8,.72);backdrop-filter:blur(3px);pointer-events:auto}
+.b2d-result__card{width:min(460px,92vw);padding:22px 24px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(12,20,30,.98),rgba(6,12,20,.98));
+  border:1px solid var(--line,rgba(140,200,255,.14));box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.b2d-result.is-win .b2d-result__card{border-color:rgba(89,255,176,.45)}
+.b2d-result.is-lose .b2d-result__card{border-color:rgba(255,106,74,.5)}
+.b2d-result__title{font-family:var(--font-ui,"Bahnschrift",sans-serif);font-size:clamp(18px,3vw,26px);
+  font-weight:700;letter-spacing:.14em;margin-bottom:14px;color:var(--ink,#e9f1fa)}
+.b2d-result.is-win .b2d-result__title{color:var(--green,#59ffb0)}
+.b2d-result.is-lose .b2d-result__title{color:var(--red,#ff6a4a)}
+.b2d-result__sec{margin-top:10px;font-family:var(--font-mono,"Cascadia Mono",monospace);
+  font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim,rgba(198,220,240,.52))}
+.b2d-result__text{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--ink-2,rgba(233,241,250,.78))}
+.b2d-result__text--dim{color:var(--dim,rgba(198,220,240,.52))}
+.b2d-loot{font-size:12px;color:var(--ink,#e9f1fa);padding:2px 0}
+.b2d-loot--none{color:var(--dim,rgba(198,220,240,.52))}
+.b2d-result__foot{display:flex;gap:10px;margin-top:20px}
+.b2d-result__foot .btn{flex:1 1 auto}
+
+/* ── боевая панель вне боя (is-idle): только слоты, ОД и подсказка ──
+   Очередь, журнал, легенда клеток и «конец хода» в мире не нужны; подсказка
+   взаимодействия мира (body.combat-idle #prompt) поднимается над панелью */
+.b2d.is-idle .b2d-top,
+.b2d.is-idle .b2d-log,
+.b2d.is-idle .b2d-legend,
+.b2d.is-idle .b2d-end{display:none}
+.b2d.is-idle .b2d-side{justify-content:center}
+body.combat-idle #prompt{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+
+@media (max-width:900px){
+  .b2d-log{width:min(260px,40vw);top:calc(250px + env(safe-area-inset-top,0px))}
+  .b2d-slot{width:72px;height:58px}
+  .b2d-slot__name{font-size:10px}
+}
+@media (max-width:720px){
+  .b2d-top{top:calc(96px + env(safe-area-inset-top,0px));max-width:96vw}
+  .b2d-log{display:none}
+  /* панель способностей: 8 слотов в строку не влезали в телефон (638 px против 390) —
+     сетка 4×2, ниже строка ОД + «конец хода», ширина не больше экрана */
+  .b2d-bar{flex-direction:column;align-items:stretch;gap:6px;padding:7px 8px;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    width:calc(100vw - 12px);max-width:calc(100vw - 12px);box-sizing:border-box}
+  .b2d-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .b2d-slot{width:auto;height:46px}
+  .b2d-slot__name{font-size:9px;-webkit-line-clamp:1}
+  .b2d-slot__ap b{font-size:10px}
+  .b2d-side{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;
+    padding-left:0;padding-top:5px;border-left:none;
+    border-top:1px solid var(--line-2,rgba(140,200,255,.07))}
+  .b2d-pips{height:auto}
+  .b2d-end{padding:7px 9px;font-size:8.5px;letter-spacing:.08em}
+  .b2d-end__k{display:none}
+  .b2d-hint{display:none}
+  .b2d-legend{display:none}
+  /* вне боя (is-idle): только занятые слоты — одна строка; панель над джойстиком
+     и левее тач-кнопок (иначе они перекрывают друг друга) */
+  .b2d.is-idle .b2d-slot.is-empty{display:none}
+  .b2d.is-idle .b2d-slots{display:flex}
+  .b2d.is-idle .b2d-slot{flex:1 1 0;min-width:0}
+  body.combat-idle .b2d-bar{left:8px;right:calc(78px + env(safe-area-inset-right,0px));
+    bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none}
+  body.combat-idle #prompt{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
+}

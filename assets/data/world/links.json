@@ -1,0 +1,67 @@
+{
+  "_comment": "переходы станции: from/to — теги дверей",
+  "links": [
+    {
+      "_comment": "loc_main → loc_corridor: дверь main_door. spawn — точка прибытия в коридоре (перед собственной дверью коридора).",
+      "from": "main_door",
+      "to": "corridor_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "_comment": "loc_corridor → loc_main: обратная сторона перехода, дверь corridor_door.",
+      "from": "corridor_door",
+      "to": "main_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "door_2",
+      "to": "door_1",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "door_1",
+      "to": "door_2",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "lift_1",
+      "to": "lift_2",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "lift_2",
+      "to": "lift_1",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "lift_4",
+      "to": "lift_3",
+      "kind": "lift",
+      "access": 0
+    },
+    {
+      "from": "lift_3",
+      "to": "lift_4",
+      "kind": "lift",
+      "access": 0
+    },
+    {
+      "from": "airlock_1",
+      "to": "airlock_2",
+      "kind": "airlock",
+      "access": 0
+    },
+    {
+      "from": "airlock_2",
+      "to": "airlock_1",
+      "kind": "airlock",
+      "access": 0
+    }
+  ]
+}

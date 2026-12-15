@@ -1,0 +1,244 @@
+{
+  "_comment": "Схема мира станции Tau-Sigma R-7. Верхний уровень — станция, внутри модули (до шести по канону PLAN.md), в модулях — комнаты, в комнатах — объекты, NPC и переходы между дверями. Двери (type door/airlock/lift) несут поле tag — уникальный идентификатор двери по всей станции; links ссылаются на эти теги, а не на комнаты. Теги дверей уникальны, переходы обязаны быть парными: на каждый { from, to, kind } есть обратный { to, from, kind }.",
+  "station": {
+    "_comment": "Идентификатор станции и список модулей. Модули в фиксированном порядке по канону.",
+    "id": "tau-sigma-r7",
+    "name": "station.tau_sigma_r7",
+    "modules": [
+      {
+        "_comment": "arrival — Эхо-7 «Прибытие» (досмотр багажа после протокола 2163).",
+        "id": "arrival",
+        "name": "module.arrival"
+      },
+      {
+        "_comment": "cocoon — Титан-3 «Кокон» (медико-биологический модуль).",
+        "id": "cocoon",
+        "name": "module.cocoon"
+      },
+      {
+        "_comment": "iron — Волга-9 «Железо» (техуровень / инженерия).",
+        "id": "iron",
+        "name": "module.iron"
+      },
+      {
+        "_comment": "heart — Карма-1 «Сердце» (командировка / ядро станции).",
+        "id": "heart",
+        "name": "module.heart"
+      },
+      {
+        "_comment": "root — Гайя-4 «Корень» (гидропоника HydroGrow / зелень).",
+        "id": "root",
+        "name": "module.root"
+      },
+      {
+        "_comment": "ten — Сигма-1 «Тень» / B-12 (скрытый модуль, высокий допуск MaskLink).",
+        "id": "ten",
+        "name": "module.ten"
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "_comment": "Комната — базовая единица мира. rect — габариты в метрах (центр x,z + ширина/глубина), h — высота потолка, floor — ключ пола из materials.json, spawn — точка появления игрока, objects — пропсы, npcs — персонажи в комнате записями { id, x, z, rot, dialogue?, model?, name? }: id — ключ CHARACTERS (src/data.js) либо свой, x/z/rot — место в мировых метрах и поворот в радианах (как position/rotation у объектов), dialogue — id узла dialogs.json, model — путь к .glb (пусто — копия модели героя), name — ключ t(); light — ключ освещения.",
+      "id": "loc_main",
+      "module": "arrival",
+      "name": "room.loc_main.name",
+      "rect": { "x": 0, "z": 0, "w": 16, "d": 12 },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": { "x": 0, "z": 0, "facing": 0 },
+      "objects": [],
+      "npcs": [
+        {
+          "id": "cross",
+          "x": -3.2,
+          "z": -1.6,
+          "rot": 0,
+          "dialogue": "cross.hub",
+          "name": "npc.cross.name"
+        },
+        {
+          "id": "mira",
+          "x": 3.4,
+          "z": 2.2,
+          "rot": 1.2,
+          "dialogue": "mira.hub",
+          "name": "npc.mira.name"
+        }
+      ],
+      "light": "amber",
+      "access": 0,
+      "_comment": "Поля access/desc/sector/deprec — устаревшие, оставлены для совместимости с текущим world.js; новые комнаты их не требуют."
+    },
+    {
+      "_comment": "Заглушка модуля cocoon — комната-приёмник без NPC. Дверь cocoon_hub_door объявлена, чтобы пример перехода в links был парным.",
+      "id": "loc_cocoon_hub",
+      "module": "cocoon",
+      "name": "room.cocoon_hub.name",
+      "rect": { "x": 32, "z": 0, "w": 14, "d": 14 },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": { "x": 32, "z": 0, "facing": 0 },
+      "objects": [
+        {
+          "_comment": "Дверь комнаты: tag уникален по станции, на него ссылаются оба направления перехода.",
+          "id": "cocoon_hub_door",
+          "tag": "cocoon_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": { "x": 32, "z": -6.6 },
+          "rotation": 0,
+          "label": "prop.cocoon_hub_door.label",
+          "prompt": "prop.cocoon_hub_door.prompt",
+          "event": "door:cocoon_hub_door",
+          "show_if": []
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 1
+    },
+    {
+      "_comment": "Заглушка модуля iron.",
+      "id": "loc_iron_hub",
+      "module": "iron",
+      "name": "room.iron_hub.name",
+      "rect": { "x": 64, "z": 0, "w": 14, "d": 14 },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": { "x": 64, "z": 0, "facing": 0 },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 2
+    },
+    {
+      "_comment": "Заглушка модуля heart.",
+      "id": "loc_heart_hub",
+      "module": "heart",
+      "name": "room.heart_hub.name",
+      "rect": { "x": 0, "z": 32, "w": 14, "d": 14 },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": { "x": 0, "z": 32, "facing": 0 },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 3
+    },
+    {
+      "_comment": "Заглушка модуля root.",
+      "id": "loc_root_hub",
+      "module": "root",
+      "name": "room.root_hub.name",
+      "rect": { "x": 32, "z": 32, "w": 14, "d": 14 },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": { "x": 32, "z": 32, "facing": 0 },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 4
+    },
+    {
+      "_comment": "Заглушка модуля ten (Б-12).",
+      "id": "loc_ten_hub",
+      "module": "ten",
+      "name": "room.ten_hub.name",
+      "rect": { "x": 0, "z": 64, "w": 14, "d": 14 },
+      "h": 3.0,
+      "floor": "plate",
+      "spawn": { "x": 0, "z": 64, "facing": 0 },
+      "objects": [],
+      "npcs": [],
+      "light": "amber",
+      "access": 5
+    }
+  ],
+  "objects": [
+    {
+      "_comment": "Объект (пропс): id — уникальный тег, type — вид (terminal/crate/locker/door/airlock/lift и т.п.), tag — у дверей обязательный идентификатор двери, уникальный по всей станции (по нему ссылаются links), позиция/поворот в метрах/радианах, label/prompt — ключи t() из lang/ru.json, event — игровое событие, show_if — условия показа (флаги/допуск).",
+      "id": "main_term",
+      "type": "terminal",
+      "position": { "x": 0, "z": -4.8 },
+      "rotation": 0,
+      "label": "prop.main_term.label",
+      "prompt": "prop.main_term.prompt",
+      "event": "terminal:main_term",
+      "show_if": []
+    },
+    {
+      "_comment": "Ящик со ЗИП (I): условие показа пустое — виден сразу.",
+      "id": "main_crate",
+      "type": "crate",
+      "position": { "x": -5.4, "z": 3.4 },
+      "rotation": 0.2,
+      "label": "prop.main_crate.label",
+      "prompt": "prop.main_crate.prompt",
+      "event": "open:main_crate",
+      "show_if": []
+    },
+    {
+      "_comment": "Медицинский шкаф: event item:medkit, без one-time флага (удалён по PLAN.md §5).",
+      "id": "main_med",
+      "type": "locker",
+      "position": { "x": 5.4, "z": 3.4 },
+      "rotation": -1.57,
+      "label": "prop.main_med.label",
+      "prompt": "prop.main_med.prompt",
+      "event": "item:medkit",
+      "show_if": []
+    },
+    {
+      "_comment": "Переборка (заваренная дверь): event door:locked. tag — тег двери, на него ссылается парный переход в links; без парного перехода дверь остаётся обычной дверью.",
+      "id": "main_door",
+      "tag": "main_door",
+      "type": "airlock",
+      "position": { "x": 0, "z": 5.4 },
+      "rotation": 0,
+      "label": "prop.main_door.label",
+      "prompt": "prop.main_door.prompt",
+      "event": "door:locked",
+      "show_if": []
+    }
+  ],
+  "npcs": [
+    {
+      "_comment": "Устаревший блок: раньше персонажи объявлялись здесь, а комнаты ссылались на них по id. Живой формат — запись в room.npcs (см. выше): у неё есть место в комнате, поворот и диалог. Этот список сервер и игра не читают.",
+      "id": "cross",
+      "kind": "fbx",
+      "spawn": { "x": -3.2, "z": -1.6, "facing": 0, "location": "loc_main" },
+      "dialogue": "cross.hub",
+      "label": "npc.cross.name",
+      "tint": "#9fb2c9",
+      "codex": "cx_cross"
+    },
+    {
+      "_comment": "Мира Ван — техник, диалог mira.hub.",
+      "id": "mira",
+      "kind": "fbx",
+      "spawn": { "x": 3.4, "z": 2.2, "facing": 1.2, "location": "loc_main" },
+      "dialogue": "mira.hub",
+      "label": "npc.mira.name",
+      "tint": "#ffb457",
+      "codex": "cx_mira"
+    }
+  ],
+  "links": [
+    {
+      "_comment": "Переход между дверями: from — тег двери, в которую входят, to — тег двери, у которой появляется игрок, kind — 'door' | 'airlock' | 'lift', access — требуемый уровень MaskLink (0–5 по канону). Ссылки на комнаты не используются: комната и точка прибытия определяются по объекту с тегом. Теги дверей уникальны по станции, поэтому тег обязан быть объявлен ровно в одной комнате. Переходы обязаны быть парными: на каждый из них есть обратный с тем же kind (см. второй элемент массива).",
+      "from": "main_door",
+      "to": "cocoon_hub_door",
+      "kind": "airlock",
+      "access": 0
+    },
+    {
+      "_comment": "Обратная сторона того же перехода: те же двери в обратном порядке и тот же kind. Без этой пары валидатор tools/check-world.mjs считает переход битым.",
+      "from": "cocoon_hub_door",
+      "to": "main_door",
+      "kind": "airlock",
+      "access": 0
+    }
+  ]
+}
