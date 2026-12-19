@@ -239,7 +239,7 @@
           "id": "coreweave_os_board_1",
           "type": "library",
           "position": {
-            "x": 4.5,
+            "x": 6,
             "z": -9.5,
             "y": 1
           },
@@ -908,7 +908,7 @@
       "rect": {
         "x": 42,
         "z": 5.5,
-        "w": 25,
+        "w": 25.5,
         "d": 12.5
       },
       "level": 0,
@@ -924,8 +924,8 @@
           "id": "arena_partition_2",
           "type": "wall",
           "position": {
-            "x": 46.5,
-            "z": 10
+            "x": 46.8,
+            "z": 10.25
           },
           "rotation": 1.5707963267948966,
           "w": 3,
@@ -938,12 +938,12 @@
           "id": "arena_cover_1",
           "type": "cover",
           "position": {
-            "x": 34,
-            "z": 10.5
+            "x": 33.7,
+            "z": 10.55
           },
           "rotation": 1.5707963267948966,
-          "w": 2,
-          "d": 1,
+          "w": 2.4,
+          "d": 0.9,
           "h": 1.2,
           "label": "Укрытие арены · запад",
           "prompt": "Укрытие"
@@ -952,12 +952,12 @@
           "id": "arena_cover_2",
           "type": "cover",
           "position": {
-            "x": 39.5,
-            "z": 1.5
+            "x": 39.8,
+            "z": 2.2
           },
           "rotation": 1.5707963267948966,
-          "w": 2,
-          "d": 1,
+          "w": 1.9,
+          "d": 0.8,
           "h": 1.2,
           "label": "Укрытие арены · восток",
           "prompt": "Укрытие"
@@ -967,33 +967,35 @@
           "type": "barrier",
           "position": {
             "x": 34.8,
-            "z": 3.4
+            "z": 3.3
           },
           "rotation": 1.5707963267948966,
-          "w": 1.6,
+          "w": 1.9,
           "h": 0.55,
           "label": "prop.barrier_2.label",
-          "prompt": "prop.barrier_2.prompt"
+          "prompt": "prop.barrier_2.prompt",
+          "d": 0.3
         },
         {
           "id": "barrier_2_copy",
           "type": "barrier",
           "position": {
-            "x": 45.4,
-            "z": 4.7
+            "x": 45.7,
+            "z": 4.2
           },
           "rotation": 1.5707963267948966,
-          "w": 1.6,
+          "w": 1.9,
           "h": 0.55,
           "label": "prop.barrier_2_copy.label",
-          "prompt": "prop.barrier_2_copy.prompt"
+          "prompt": "prop.barrier_2_copy.prompt",
+          "d": 0.7
         },
         {
           "id": "airlock_2",
           "type": "airlock",
           "position": {
-            "x": 31,
-            "z": 8
+            "x": 30.84,
+            "z": -0.38599999999999973
           },
           "rotation": -2.220446049250313e-16,
           "w": 2.68,
@@ -1025,12 +1027,12 @@
           "id": "arena_cover_1_copy",
           "type": "cover",
           "position": {
-            "x": 39,
-            "z": 8.6
+            "x": 39.3,
+            "z": 8.8
           },
           "rotation": 3.141592653589793,
-          "w": 2,
-          "d": 1,
+          "w": 1.9,
+          "d": 0.8,
           "h": 1.2,
           "label": "Укрытие арены · запад",
           "prompt": "Укрытие"
@@ -1041,8 +1043,8 @@
         {
           "id": "loc_arena_guard_1",
           "enemy": "guard",
-          "x": 39,
-          "z": 5,
+          "x": 39.7,
+          "z": 6,
           "rot": -1.571,
           "patrol": 1.5,
           "model": "assets/models/security/security.fbx",
@@ -1053,8 +1055,8 @@
         {
           "id": "loc_arena_guard_2",
           "enemy": "guard",
-          "x": 40.7,
-          "z": 1.2,
+          "x": 44,
+          "z": 0.5,
           "rot": 0,
           "model": "assets/models/security/security.fbx"
         },
@@ -1069,32 +1071,32 @@
         {
           "id": "loc_arena_guard_4",
           "enemy": "guard",
-          "x": 46.5,
-          "z": 4.5,
+          "x": 47.1,
+          "z": 4.2,
           "rot": -1.571,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_guard_5",
           "enemy": "guard",
-          "x": 44,
-          "z": 1.5,
+          "x": 44.4,
+          "z": 2.4,
           "rot": -1.571,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_drone_1",
           "enemy": "drone",
-          "x": 52.5,
-          "z": 3.5,
+          "x": 52.4,
+          "z": 1,
           "rot": 0,
           "model": "assets/props-code/enemy-drone.js"
         },
         {
           "id": "loc_arena_curator_1",
           "enemy": "curator",
-          "x": 52.5,
-          "z": 5,
+          "x": 52.6,
+          "z": 7.4,
           "rot": 0,
           "model": "assets/props-code/enemy-revisor.js"
         },

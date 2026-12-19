@@ -2323,6 +2323,9 @@ export function buildRoom(room, palette, THREE) {
   enableShadows(group.getObjectByName(FLOOR_NAME), false);
   for (const item of solids) {
     const node = item.node;
+    /* стены уже собраны collectWalls по узлам wall: второй коллайдер из
+       полного bbox объекта дал бы дубль втрое толще корпуса */
+    if (item.object && item.object.type === 'wall') continue;
     const box = colliderOfObject(node, item.object, THREE);
     if (geo.detailed && !item.door) fitEquipment(node, item.object);
     /* дверь с состоянием: прямоугольник нужен и открытой двери — ./index.js

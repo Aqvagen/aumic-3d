@@ -2599,6 +2599,19 @@ const Battle = {
       grid: g ? { cell: g.cell, x0: g.x0, z0: g.z0, w: g.w, h: g.h } : null
     };
   },
+  /* отладка: какие клетки боевой сетки непроходимы и где они в метрах */
+  probeBlocked() {
+    if (!battle || !battle.grid) return { battle: false };
+    const g = battle.grid;
+    const cells = [];
+    for (let j = 0; j < g.h; j += 1) {
+      for (let i = 0; i < g.w; i += 1) {
+        if (!g.blocked[j * g.w + i]) continue;
+        cells.push({ i, j, x: g.x0 + (i + 0.5) * g.cell, z: g.z0 + (j + 0.5) * g.cell });
+      }
+    }
+    return { battle: true, rect: { x0: g.x0, z0: g.z0, w: g.w, h: g.h, cell: g.cell }, cells };
+  },
   /* отладка боя: данные текущего юнита, цели и прогноза без DOM */
   probeCombat(targetTag) {
     if (!battle) return { battle: false };
@@ -3274,4 +3287,5 @@ loop();
 window.__BATTLE__ = Battle;
 /* отладка: сцена и узлы с оружием — нужна для подгонки винтовки в руке */
 window.__SCENE__ = scene;
+window.__WORLD__ = World;
 window.__CAMERA__ = camera;

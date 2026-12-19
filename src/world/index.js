@@ -129,19 +129,49 @@ const session = {
 
 /* ── стены ─────────────────────────────────────────────────────────────── */
 /* Прямоугольник по габаритам собранной стены; type нужен движку: он берёт
-   из World.colliders только c.type === 'wall' и ждёт поля x0/x1/z0/z1. */
-function collectWalls(group) {
+   из World.colliders только c.type === 'wall' и ждёт поля x0/x1/z0/z1.
+   У длинных стен по периметру bbox бывает в разы толще полотна: внутрь
+   комнаты оставляем не больше maxThickness, саму геометрию не трогаем.
+   Короткие и внутренние стены (перегородки) не обрезаются. */
+function trimWall(wall, rect, maxThickness = 0.6) {
+  if (!wall || !rect) return wall;
+  const x0 = rect.x - (rect.w || 0) / 2, x1 = rect.x + (rect.w || 0) / 2;
+  const z0 = rect.z - (rect.d || 0) / 2, z1 = rect.z + (rect.d || 0) / 2;
+  const edge = 0.5;
+  const spanX = wall.x1 - wall.x0, spanZ = wall.z1 - wall.z0;
+  if (spanZ > spanX * 2) {
+    /* длинная стена вдоль Z: толщина — X */
+    if (wall.x0 <= x0 + edge && wall.x1 > x0 + maxThickness) wall.x1 = x0 + maxThickness;
+    else if (wall.x1 >= x1 - edge && wall.x0 < x1 - maxThickness) wall.x0 = x1 - maxThickness;
+  } else if (spanX > spanZ * 2) {
+    /* длинная стена вдоль X: толщина — Z */
+    if (wall.z0 <= z0 + edge && wall.z1 > z0 + maxThickness) wall.z1 = z0 + maxThickness;
+    else if (wall.z1 >= z1 - edge && wall.z0 < z1 - maxThickness) wall.z0 = z1 - maxThickness;
+  }
+  return wall;
+}
+
+function collectWalls(group, rect) {
   const out = [];
   group.traverse(function (node) {
     if (typeof node.name !== 'string' || node.name.indexOf(WALL_PREFIX) !== 0) return;
-    const box = new THREE.Box3().setFromObject(node);
-    if (box.isEmpty()) return;
-    const x0 = box.min.x, x1 = box.max.x, z0 = box.min.z, z1 = box.max.z;
-    if (!(x1 > x0) || !(z1 > z0)) return;
-    out.push({
-      type: 'wall', x0, x1, z0, z1,
-      x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0
+    /* Корпус стены тонкий, а декор (wall-profiles) может раздувать bbox на
+       метры. Коллайдер строим по wall-body, иначе по всему узлу. */
+    let solid = null;
+    node.traverse(function (child) {
+      if (!solid && child.name === 'wall-body') solid = child;
     });
+    const box = new THREE.Box3().setFromObject(solid || node);
+    if (box.isEmpty()) return;
+    const wall = { type: 'wall', x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z };
+    /* у узла без явного корпуса остаётся прежняя страховка по краю комнаты */
+    if (!solid) trimWall(wall, rect);
+    if (!(wall.x1 > wall.x0) || !(wall.z1 > wall.z0)) return;
+    wall.x = (wall.x0 + wall.x1) / 2;
+    wall.z = (wall.z0 + wall.z1) / 2;
+    wall.w = wall.x1 - wall.x0;
+    wall.d = wall.z1 - wall.z0;
+    out.push(wall);
   });
   return out;
 }
@@ -320,8 +350,8 @@ function addSolidCollider(item) {
 
 /* Коллайдеры комнаты с нуля: стены из сцены, затем твёрдые объекты билдера.
    Вызывается на каждую сборку, старый массив не переиспользуется. */
-function collectColliders(built) {
-  World.colliders = built && built.group ? collectWalls(built.group) : [];
+function collectColliders(built, room) {
+  World.colliders = built && built.group ? collectWalls(built.group, room && room.rect) : [];
   const source = built && Array.isArray(built.colliders) ? built.colliders : [];
   for (let i = 0; i < source.length; i++) addSolidCollider(source[i]);
   session.colliderRead = source.length;
@@ -684,7 +714,7 @@ function reportCodeError(tag, err) {
 /* Что движок и UI читают у World каждый кадр. Методы заполняются здесь же:
    World — общий объект, а не модуль с функциями. */
 function fillWorld(built, room, roomId) {
-  collectColliders(built);   /* стены + твёрдые объекты: World.colliders с нуля */
+  collectColliders(built, room);   /* стены + твёрдые объекты: World.colliders с нуля */
   World.floors = collectFloors(built.group);
   World.interactiveRoots = [];
   /* Интерактивные узлы уже помечены сборкой: решение «есть ли взаимодействие»
