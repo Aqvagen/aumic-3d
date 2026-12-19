@@ -424,7 +424,7 @@ const KNOWN_EFFECTS = new Set([
 ]);
 const NEUTRAL_EFFECTS = new Set([
   'duration', 'area', 'vision', 'dc', 'damageType', 'hitsAllies', 'enemiesOnly', 'pierce', 'charges',
-  'damageAttr', 'push', 'pushDamage',
+  'damageAttr', 'push', 'pushDamage', 'weaponRange',
   /* pickCell: рывок целится в клетку, а не в юнита — исполняет dash */
   'pickCell',
   /* stunClass: класс цели, которую урон способности ещё и оглушает (ЭМИ → техника) */
@@ -867,7 +867,7 @@ export function createBattle(options = {}) {
     const duration = Math.max(1, num(s.duration, 2));
     const decoy = makeUnit({
       id: 'decoy' + (++decoySeq),
-      name: 'decoy',
+      name: 'combat.decoy_name',
       kind: 'decoy',
       side: actor.side,
       hp,
@@ -1143,6 +1143,18 @@ export function createBattle(options = {}) {
     if (data && typeof data === 'object') return Object.assign({ id }, data);
     if (actor.natural) return Object.assign({}, actor.natural);
     return null;
+  }
+
+  /* Лучшая дальность стрелкового оружия в руках: ближнее не считается. */
+  function maxShotRange(actor) {
+    const cellM = grid ? grid.cell : num(rules.gridCellM, 1);
+    let max = 0;
+    for (const hand of ['handL', 'handR']) {
+      const weapon = weaponOf(actor, hand);
+      if (!weapon || isMeleeAttack(weapon, null, cellM)) continue;
+      max = Math.max(max, num(weapon.range));
+    }
+    return max;
   }
 
   /* Ближнее оружие в руках: им бьёт атака по возможности. */
@@ -1992,7 +2004,12 @@ export function createBattle(options = {}) {
         pushLog([`${watcher.id}: status overwatch ends`]);
       }
     }
-    if (events.length) mover.overwatchDone = true;
+    if (events.length) {
+      /* остались заряды у наблюдателей — второй заход в этом ходу возможен */
+      const left = units.some(w => w && !w.dead && !w.downed && w.side !== mover.side
+        && num((statusOf(w, 'overwatch') || {}).value) > 0);
+      if (!left) mover.overwatchDone = true;
+    }
     return events;
   }
 
@@ -2156,6 +2173,10 @@ export function createBattle(options = {}) {
     }
 
     const effect = ability.effect && typeof ability.effect === 'object' ? ability.effect : {};
+    /* прицельный выстрел и опорный огонь живут только со стрелковым оружием */
+    if (effect.weaponRange === true && !(maxShotRange(actor) > 0)) {
+      return { ok: false, error: 'no-weapon', breakdown: [] };
+    }
     /* эффект, которого ядро не знает, не списывает AP: пусть вызывающий видит
        отказ, а не потраченный ход */
     if (!effectSupported(effect)) return { ok: false, error: 'not-implemented', breakdown: [] };
@@ -2219,7 +2240,7 @@ export function createBattle(options = {}) {
     if (targetKind === 'enemy' || targetKind === 'area') {
       if (target.side === actor.side) return { ok: false, error: 'bad-target', breakdown: [] };
     }
-    const range = num(ability.range);
+    const range = effect.weaponRange === true ? maxShotRange(actor) : num(ability.range);
     if (range > 0 && cellDistance(actor, target) > range + EPS) {
       return { ok: false, error: 'range', breakdown: [], distance: cellDistance(actor, target), range };
     }
@@ -2381,6 +2402,15 @@ export function createBattle(options = {}) {
     if (effect.reaction === 'enemyMove') {
       const status = addOverwatch(actor, effect, abilityId);
       breakdown.push(`${actor.id}: status overwatch +${status.value}`);
+      /* остаток ОД вкладывается в наблюдение: полные 6 ОД дают 4 заряда
+         (две провокации по два выстрела) */
+      if (actor.ap >= 3) {
+        const more = addOverwatch(actor, effect, abilityId);
+        breakdown.push(`${actor.id}: status overwatch +${num(more.value) - num(status.value)}`);
+      }
+      /* наблюдение завершает ход: остаток ОД сгорает */
+      actor.ap = 0;
+      breakdown.push(`${actor.id}: turn ends`);
     }
 
     pushLog(breakdown);

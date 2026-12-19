@@ -263,7 +263,7 @@ export function dcText(number, parts) {
    отдельную строку. */
 const RE_ATTACK = [
   ['d20', /^d20=(\d+)( fumble)?( crit)?$/],
-  ['acc', /^acc: .*-> (-?\d+)$/],
+  ['acc', /^acc: (\w+) (-?\d+), weapon (-?\d+), statuses (-?\d+) -> (-?\d+)$/],
   ['dc', /^dc: .*-> (-?\d+)$/],
   ['total', /^total=(-?\d+) (crit-hit|hit|miss|fumble-miss)$/],
   /* урон с разбивкой: кости, выпавшее значение, плоский бонус и броня.
@@ -291,6 +291,8 @@ const RE = {
   ability: /^([\w.:-]+): ability ([\w.:-]+) -> ([\w.:-]+) \(ap (-?[\d.]+) -> (-?[\d.]+)\)$/,
   bark: /^bark: ([\w.:-]+) ([\w.:-]+)$/,
   hack: /^hack: ([\w.:-]+) d20=(\d+) \+ (\w+) (-?\d+) = (-?\d+) vs (\d+) -> (success|fail)$/,
+  decoySpawn: /^([\w.:-]+): decoy ([\w.:-]+)$/,
+  decoyEnd: /^([\w.:-]+): decoy ends$/,
   area: /^area ([\w.:-]+): dmg (\d+)$/,
   heal: /^([\w.:-]+): heal (\d+) hp (-?\d+) -> (-?\d+)$/,
   healSkipped: /^([\w.:-]+): heal skipped/,
@@ -380,7 +382,23 @@ function attackTipOf(attack, units) {
       over: attack.damage - attack.hpFrom, hp: attack.hpFrom
     }) || '');
   }
-  const mods = (attack.modifiers || []).map(({ label, value }) => label + ' ' + value);
+  if (attack.accParts) {
+    const a = attack.accParts;
+    const known = (Number(a.attrMod) || 0) + (Number(a.weapon) || 0) + (Number(a.statuses) || 0);
+    lines.push(t('combat.tip_acc', {
+      attr: t('combat.attr.' + a.attr) || a.attr,
+      a: a.attrMod,
+      w: a.weapon,
+      s: a.statuses,
+      p: (Number(attack.mod) || 0) - known
+    }) || '');
+  }
+  /* тыл уже показан в разбивке урона, второй раз не дублируем */
+  const rearLabel = t('combat.rear_attack');
+  const rearShown = attack.damageDetail && Number(attack.damageDetail.rear) !== 1;
+  const mods = (attack.modifiers || [])
+    .filter(({ label }) => !(rearShown && label === rearLabel))
+    .map(({ label, value }) => label + ' ' + value);
   if (mods.length) lines.push(t('combat.tip_modifiers', { list: mods.join(', ') }) || '');
   return {
     title: t('combat.tip_attack', {
@@ -388,6 +406,48 @@ function attackTipOf(attack, units) {
     }) || '',
     lines: lines.filter(Boolean)
   };
+}
+
+/* Группировка журнала: одинаковые барки одного раунда и все перемещения
+   одного юнита за раунд. У перемещений подробности уходят в tip. */
+export function groupRows(rows) {
+  const out = [];
+  const barks = new Map();
+  const moves = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (row && row.kind === 'bark') {
+      const key = row.round + '|' + row.text;
+      const seen = barks.get(key);
+      if (seen) { seen.count = (seen.count || 1) + 1; continue; }
+      row.count = 1;
+      barks.set(key, row);
+      out.push(row);
+      continue;
+    }
+    if (row && row.kind === 'move' && row.unitId) {
+      const key = row.round + '|' + row.unitId;
+      const seen = moves.get(key);
+      if (seen) {
+        seen.meters = (seen.meters || 0) + (row.meters || 0);
+        if (row.detail) seen.parts.push(row.detail);
+        continue;
+      }
+      row.parts = row.detail ? [row.detail] : [];
+      moves.set(key, row);
+      out.push(row);
+      continue;
+    }
+    out.push(row);
+  }
+  for (const row of out) {
+    if (row.kind === 'bark' && row.count > 1) row.text += ' ×' + row.count;
+    if (row.kind === 'move' && row.parts && row.parts.length > 1) {
+      row.meters = Math.round((row.meters || 0) * 10) / 10;
+      row.text = t('combat.log_move_group', { name: row.unitName || '', m: row.meters }) || row.text;
+      row.tip = { title: row.unitName || '', lines: row.parts };
+    }
+  }
+  return out;
 }
 
 function attackSentence(attack, units, killed) {
@@ -442,7 +502,12 @@ export function translateLog(entries, units) {
         continue;
       }
       if (!attack) continue;   /* слагаемое без броска — показывать нечего */
-      if (kind === 'acc') attack.mod = Number(m[1]);
+      if (kind === 'acc') {
+        attack.mod = Number(m[5]);
+        attack.accParts = {
+          attr: m[1], attrMod: Number(m[2]), weapon: Number(m[3]), statuses: Number(m[4])
+        };
+      }
       else if (kind === 'dc') { attack.dc = Number(m[1]); attack.dcParts = dcPartsOf(raw); }
       else if (kind === 'total') { attack.total = Number(m[1]); attack.result = m[2]; }
       else if (kind === 'dmg') {
@@ -551,7 +616,11 @@ export function translateLog(entries, units) {
     m = RE.move.exec(raw);
     if (m) {
       actor = m[1];
-      out.push({ round, kind: 'move', text: t('combat.log_move', { name: nameOf(units, m[1]), m: m[2], ap: Number(m[3]) }) || '' });
+      const text = t('combat.log_move', { name: nameOf(units, m[1]), m: m[2], ap: Number(m[3]) }) || '';
+      out.push({
+        round, kind: 'move', unitId: m[1], unitName: nameOf(units, m[1]),
+        meters: Number(m[2]), detail: text, text
+      });
       continue;
     }
 
@@ -606,7 +675,11 @@ export function translateLog(entries, units) {
 
     m = RE.dash.exec(raw);
     if (m) {
-      out.push({ round, kind: 'move', text: t('combat.log_dash', { name: nameOf(units, m[1]), m: m[2] }) || '' });
+      const text = t('combat.log_dash', { name: nameOf(units, m[1]), m: m[2] }) || '';
+      out.push({
+        round, kind: 'move', unitId: m[1], unitName: nameOf(units, m[1]),
+        meters: Number(m[2]), detail: text, text
+      });
       continue;
     }
     if (RE.dashSkipped.test(raw)) continue;
@@ -654,13 +727,24 @@ export function translateLog(entries, units) {
       continue;
     }
 
+    m = RE.decoySpawn.exec(raw);
+    if (m) {
+      out.push({ round, kind: 'status', text: t('combat.log_decoy', { name: nameOf(units, m[1]) }) || '' });
+      continue;
+    }
+    m = RE.decoyEnd.exec(raw);
+    if (m) {
+      out.push({ round, kind: 'status', text: t('combat.log_decoy_end') || '' });
+      continue;
+    }
+
     /* строка, которой переводчик не знает: показываем как есть — пустая
        дыра в журнале хуже технической строки */
     out.push({ round, text: t('combat.log_raw', { text: raw }) || raw });
   }
 
   if (attack) flush(list.length > 0 ? list[list.length - 1].round : 0, false);
-  return out;
+  return groupRows(out);
 }
 
 /* ── доступность слота ──────────────────────────────────────────────────────
@@ -1144,8 +1228,14 @@ export function mountCombat(host, ctx = {}) {
     slotTip.innerHTML = '<div class="b2d-qt__name">' + esc(name) + '</div>'
       + '<div class="b2d-qt__row"><span>' + esc(t('combat.ap') || '') + '</span><b>'
       + esc(metricOf(slot.ap)) + '</b></div>'
-      + (cooldown ? '<div class="b2d-st__cd">' + esc(t('combat.reason_cooldown', { n: cooldown }) || '') + '</div>' : '')
-      + (reason ? '<div class="b2d-qt__state">' + esc(t(reason.key, reason.vars) || '') + '</div>' : '')
+      + '<div class="b2d-qt__row"><span>' + esc(t('combat.cooldown') || '') + '</span><b>'
+      + esc(cooldown > 0 ? cooldown + ' / ' + metricOf(slot.cooldownMax || 0)
+        : metricOf(slot.cooldownMax || 0)) + '</b></div>'
+      + '<div class="b2d-qt__row"><span>' + esc(t('combat.range') || '') + '</span><b>'
+      + esc(Number(slot.range) > 0 ? slot.range + ' м' : (t('combat.range_self') || 'на себя'))
+      + '</b></div>'
+      + (reason && !(cooldown > 0 && reason.key === 'combat.reason_cooldown')
+        ? '<div class="b2d-qt__state">' + esc(t(reason.key, reason.vars) || '') + '</div>' : '')
       + (desc ? '<div class="b2d-st__desc">' + esc(desc) + '</div>' : '');
     slotTip.hidden = false;
     /* над слотом, по центру кнопки; у краёв экрана — с отступом TIP_GAP */

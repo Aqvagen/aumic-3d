@@ -504,7 +504,7 @@
       "cooldown": 0,
       "target": "enemy",
       "range": 12,
-      "effect": { "acc": 2, "requiresStill": true },
+      "effect": { "acc": 2, "requiresStill": true, "weaponRange": true },
       "desc": "t.combat.marksman.aim.desc"
     },
     "marksman_overwatch": {
@@ -515,7 +515,7 @@
       "cooldown": 0,
       "target": "self",
       "range": 0,
-      "effect": { "reaction": "enemyMove", "duration": 1, "charges": 2 },
+      "effect": { "reaction": "enemyMove", "duration": 1, "charges": 2, "weaponRange": true },
       "desc": "t.combat.marksman.overwatch.desc"
     },
     "marksman_mark": {
@@ -542,6 +542,7 @@
     },
     "engineer_scout": {
       "class": "engineer",
+      "hidden": true,
       "attr": "tech",
       "name": "t.combat.engineer.scout.name",
       "ap": 1,

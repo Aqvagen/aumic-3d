@@ -388,6 +388,10 @@ export function battleSlotsOf(unit, ctx) {
   const attackAp = num(rules.attackAp, 0);
   const attackHand = selectedAttackHand(selection);
   const arms = battleWeaponsOf(unit, combatData);
+  const cellM = num(rules.gridCellM, 1);
+  /* лучшая дальность стрелкового оружия: ближнее для aim/overwatch не в счёт */
+  const shotReach = arms.reduce((max, arm) =>
+    isMeleeAttack(arm.def, null, cellM) ? max : Math.max(max, num(arm.def.range, 0)), 0);
   if (!arms.length) {
     out.push({
       kind: 'attack',
@@ -401,6 +405,8 @@ export function battleSlotsOf(unit, ctx) {
       oncePerBattle: false,
       requiresStill: false,
       noWeapon: true,
+      range: 0,
+      cooldownMax: 0,
       selected: false
     });
   }
@@ -420,6 +426,8 @@ export function battleSlotsOf(unit, ctx) {
       oncePerBattle: false,
       requiresStill: false,
       noWeapon: false,
+      range: num(arm.def.range, 0),
+      cooldownMax: 0,
       selected: attackHand === arm.hand
     });
   }
@@ -429,6 +437,9 @@ export function battleSlotsOf(unit, ctx) {
   for (const id of ids) {
     const def = abilityDefOf(id, unit, combatData);
     if (!def) continue;
+    /* способности, зависящие от оружия, без стрелкового оружия не показываются */
+    const weaponRange = !!(def.effect && def.effect.weaponRange);
+    if (weaponRange && !(shotReach > 0)) continue;
     out.push({
       kind: 'ability',
       id,
@@ -440,6 +451,8 @@ export function battleSlotsOf(unit, ctx) {
       oncePerBattle: def.oncePerBattle === true,
       requiresStill: !!(def.effect && def.effect.requiresStill),
       target: typeof def.target === 'string' ? def.target : 'self',
+      cooldownMax: num(def.cooldown),
+      range: weaponRange ? shotReach : num(def.range),
       /* рывок целится в клетку: ждёт клика по сетке, а не цели-юниту */
       picksCell: isCellAbility(id, unit, combatData),
       selected: !!selection && selection.kind === 'ability' && selection.id === id

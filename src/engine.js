@@ -627,7 +627,8 @@ function abilitiesOfClass(cls) {
   const limitRaw = COMBAT_DATA.progression && COMBAT_DATA.progression.abilitiesAtStart;
   const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : Number.POSITIVE_INFINITY;
   const classList = Object.keys(all)
-    .filter(id => all[id] && all[id].class === cls).slice(0, limit);
+    .filter(id => all[id] && all[id].class === cls && all[id].hidden !== true)
+    .slice(0, limit);
   /* способности без класса доступны всем и не вытесняют классовые */
   const universal = Object.keys(all).filter(id => all[id] && !all[id].class);
   return [...classList, ...universal];
