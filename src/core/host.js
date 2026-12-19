@@ -7,7 +7,8 @@
        host.onResult(cb)     → отписка (результат из канала приходит позже)
 
    local  — всё в этом окне, синхронно;
-   net    — окно игрока: намерение уходит ВЕДУЩЕМУ, ответ (intentResult) и
+   net    — окно игрока: сюжетное намерение уходит ВЕДУЩЕМУ, личное остаётся
+            в этом окне. Ответ ведущего (intentResult) и
             изменённое состояние (state diff) приходят из канала. Правила
             здесь повторно не исполняются: иначе два окна играли бы две копии
             сюжета — та самая беда, которую ведущий и лечит;
@@ -48,11 +49,16 @@ const P_DIALOGUE_END = 'dialogue:end';
    сумка и позиция у каждого окна свои — их в снимок не кладём, иначе
    подключение затёрло бы чужую игру. */
 const SHARED_KEYS = ['quests', 'flags', 'act', 'log'];
+const SHARED_DIFF = new Set([...SHARED_KEYS, 'dialogue']);
+/* В обе стороны действует один контракт. Новое намерение по умолчанию
+   остаётся у игрока, пока его явно не включили в общий сюжет. */
+const SHARED_INTENTS = new Set([
+  'talk', 'talkChoose', 'talkAdvance', 'talkEnd', 'questStart', 'questAdvance', 'setFact', 'checkSkill'
+]);
 
 /* flags — накопленные факты (loc:/found:/read:/fact): они только ставятся.
    Слияние «поверх» не отнимает у окна собственные находки, а факты ведущего
-   доносит. Прочие ключи приходят целиком и заменяют прежнее значение: снятый
-   предмет не должен висеть в сумке у партнёра. */
+   доносит. Прочие общие ключи приходят целиком, включая статус наряда. */
 const ADDITIVE = new Set(['flags']);
 
 /* идёт применение чужого diff: ведущий в это время не рассылает своё,
@@ -71,9 +77,7 @@ function clone(value) {
   try { return JSON.parse(JSON.stringify(value)); } catch (e) { return value; }
 }
 
-/* присланное сливается в живое состояние, а не подменяет его: UI, держащий
-   State.player или State.inv, не устаревает. Ключи, которых в пакете нет,
-   удаляются — иначе снятый предмет висел бы в сумке у партнёра. */
+/* Сохраняем ссылки UI на наряды. Поля, которых в новом снимке нет, удаляем. */
 function mergeInto(target, source) {
   if (!isPlain(target) || !isPlain(source)) return clone(source);
   for (const key of Object.keys(target)) {
@@ -160,7 +164,7 @@ function busApi(bus) {
    diff считается по значениям: корень мал, а потерять наряд дороже. */
 function keyPrints(state) {
   const out = new Map();
-  for (const key of Object.keys(state)) {
+  for (const key of SHARED_DIFF) {
     try { out.set(key, JSON.stringify(state[key])); } catch (e) { out.set(key, null); }
   }
   return out;
@@ -168,7 +172,7 @@ function keyPrints(state) {
 
 function changedKeys(before, state) {
   const keys = [];
-  for (const key of Object.keys(state)) {
+  for (const key of SHARED_DIFF) {
     const now = (() => { try { return JSON.stringify(state[key]); } catch (e) { return null; } })();
     if (!before.has(key) || before.get(key) !== now) keys.push(key);
   }
@@ -274,6 +278,7 @@ export function createLocalHost(intents, state, bus) {
  *   apply — применение намерения; leaderId — кто ведёт сейчас;
  *   leader — true: это мир без экрана, ведущий всегда он (см. attachRemoteHost);
  *   onDiff — экран узнаёт, какие ключи пришли чужим diff;
+ *   onTerminal — разовый итог проверки после применения фактов и журнала;
  *   onDialogue / onDialogueEnd — пришёл узел диалога от ведущего.
  * @returns {object} host
  */
@@ -310,7 +315,7 @@ export function createNetHost(send, onMessage, options) {
      диалог — он копился в outgoing, пока шло применение. */
   function applyHere(msg, reqId) {
     const state = S.getState();
-    const before = keyPrints(state);
+    const before = transmit && leads() && SHARED_INTENTS.has(msg.name) ? keyPrints(state) : null;
     const saved = outgoing;              /* вложенный dispatch вернёт свой буфер */
     outgoing = [];
     let out;
@@ -320,12 +325,17 @@ export function createNetHost(send, onMessage, options) {
       catch (e) { raw = { ok: false, error: (e && e.message) || String(e), events: [] }; }
       const result = finish(raw);
       emitEvents(B, result.events);
-      const diff = rootDiff(state, changedKeys(before, state));
-      if (transmit) {
+      if (before && leads()) {
+        const diff = rootDiff(state, changedKeys(before, state));
         try {
-          if (Object.keys(diff).length) transmit({ type: P_STATE, from: id, diff });
+          // Повторный бросок виден и при неизменных фактах. В снимок
+          // для переподключения разовое событие не попадает.
+          const terminal = msg.name === 'checkSkill' && msg.payload.terminal && result.ok && result.result;
+          if (Object.keys(diff).length || terminal) {
+            transmit({ type: P_STATE, from: id, diff, ...(terminal ? { terminal } : {}) });
+          }
           if (reqId) {
-            transmit({ type: P_RESULT, id: reqId, from: id, ok: result.ok, error: result.error, events: result.events });
+            transmit({ type: P_RESULT, id: reqId, from: id, to: actor, ...result });
           }
         } catch (e) { /* канал закрылся: мир всё равно уже изменён */ }
       }
@@ -400,7 +410,7 @@ export function createNetHost(send, onMessage, options) {
 
   /* новичку — сюжет: наряды, факты, акт, журнал. Герой, сумка и позиция у
      каждого окна свои, поэтому в снимок не входят. */
-  function shareState() {
+  function shareState(to) {
     if (!leads() || !transmit) return false;
     const state = S.getState();
     const diff = {};
@@ -408,22 +418,32 @@ export function createNetHost(send, onMessage, options) {
       if (Object.prototype.hasOwnProperty.call(state, key)) diff[key] = clone(state[key]);
     }
     if (!Object.keys(diff).length) return false;
-    try { transmit({ type: P_STATE, from: id, diff }); return true; } catch (e) { return false; }
+    try { return transmit({ type: P_STATE, from: id, diff, ...(to ? { to } : {}) }) !== false; }
+    catch (e) { return false; }
   }
 
   /* приём пакета: true — сообщение разобрано здесь и дальше идти не должно */
   function receive(message) {
     if (!message || typeof message !== 'object') return false;
     const type = message.type;
-    if (type === P_LEADER) { setLeader(message.id); return true; }
-    if (type === P_STATE) {
-      if (alwaysLeader) return false;          /* миру diff не адресован */
-      applyDiff(S, message.diff, onDiff);
+    if (type === P_LEADER) {
+      const previous = leaderId;
+      setLeader(message.id);
+      if (previous && previous !== leaderId && leads()) shareState();
       return true;
     }
-    if (type === P_RESULT) return settle(message);
+    if (message.to && message.to !== id) return true;
+    if (type === P_STATE) {
+      if (alwaysLeader) return false;          /* миру diff не адресован */
+      if (leads() || !leaderId || message.from !== leaderId || !isPlain(message.diff)) return true;
+      const keys = Object.keys(message.diff).filter(k => SHARED_DIFF.has(k));
+      if (keys.length) applyDiff(S, rootDiff(message.diff, keys), onDiff);
+      if (isPlain(message.terminal)) opts.onTerminal?.(message.terminal);
+      return true;
+    }
+    if (type === P_RESULT) return !!leaderId && message.from === leaderId && settle(message);
     if (type === P_INTENT) {
-      if (!actsHere()) return true;            /* исполняет ведущий, не это окно */
+      if (!leads() || !SHARED_INTENTS.has(normalize(message).name)) return true;
       if (message.from === id) return true;    /* своё же намерение вернулось */
       if (suppressed > 0) return true;         /* эхо применения diff */
       const who = actor;
@@ -441,7 +461,10 @@ export function createNetHost(send, onMessage, options) {
       return true;
     }
     /* hello — не наш пакет, но ведущий на него отвечает снимком сюжета */
-    if (type === 'hello') { if (leads()) shareState(); return false; }
+    if (type === 'hello' || type === 'sync') {
+      if (leads() && message.id && message.id !== id) shareState(message.id);
+      return type === 'sync';
+    }
     return false;
   }
 
@@ -456,22 +479,22 @@ export function createNetHost(send, onMessage, options) {
     setLeader,
     dispatch(intent) {
       const msg = normalize(intent);
-      if (!actsHere()) {
+      if (!actsHere() && SHARED_INTENTS.has(msg.name)) {
         /* не ведущий: намерение исполняет ведущий, ответ придёт из канала */
         const reqId = id + ':' + (++seq);
         const wait = pendingResult();
         pending.set(reqId, wait);
-        if (transmit) {
-          try {
-            transmit({
+        try {
+          if (!transmit || transmit({
               type: P_INTENT,
               id: reqId,
               from: id,
               name: msg.name,
               payload: msg.payload,
               ...(Object.keys(msg.ctx).length ? { ctx: msg.ctx } : {})
-            });
-          } catch (e) { /* канал закрылся: ответа не будет */ }
+            }) === false) settle({ id: reqId, ok: false, error: 'disconnected' });
+        } catch (e) {
+          settle({ id: reqId, ok: false, error: 'disconnected' });
         }
         return wait.promise;
       }
@@ -489,7 +512,7 @@ export function createNetHost(send, onMessage, options) {
       subs.add(cb);
       return () => subs.delete(cb);
     },
-    dispose() { subs.clear(); pending.clear(); }
+    dispose() { subs.clear(); dropPending('disconnected'); }
   };
 
   if (typeof onMessage === 'function') {

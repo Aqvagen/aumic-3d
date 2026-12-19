@@ -6,6 +6,34 @@
     "envMapIntensity": 1.0,
     "fallbackColor": "#808080"
   },
+  "architecture": {
+    "metal": { "roughness": 0.46, "metalness": 0.64 },
+    "finish": { "px": 256, "tileM": 0.78, "grain": 0.14, "brush": 0.16, "wear": 0.46, "seed": 287 },
+    "steel": "#71787b", "lip": "#b7b6ae", "seal": "#111619",
+    "plate": "#555452", "paint": "#ee9a35", "lamp": "#ffae47",
+    "lampIntensity": 1.75, "bevelM": 0.012,
+    "housingM": 0.21, "railM": 0.056, "capDepthM": 0.018,
+    "panelPitchM": 1.35, "boltM": 0.029,
+    "jointM": 0.008, "cornerM": 0.075,
+    "shell": {
+      "service": {
+        "duct": "#233136", "clad": "#b4ad97", "copper": "#b97541",
+        "feed": "#668486", "guard": "#e3a250", "latch": "#cfd0bf",
+        "runM": 0.24, "pipeM": 0.058, "flangeM": 0.093, "apronM": 0.41,
+        "cornerM": 0.135, "grilleM": 0.074, "clipM": 0.086,
+        "locker": { "x": 0.56, "z": -0.18, "top": 1.9, "width": 0.96, "depth": 0.68 }
+      },
+      "alloy": "#a4a79c", "ceramic": "#c9c9ba", "anodized": "#39484a", "ochre": "#d38032",
+      "postM": 0.154, "skirtM": 0.31, "lintelM": 0.19, "finM": 0.037,
+      "bayM": 2.85, "insetM": 0.038, "shoeM": 0.114, "leafM": 0.083,
+      "glass": { "color": "#508a93", "roughness": 0.145, "metalness": 0.26, "transparent": true, "opacity": 0.23, "depthWrite": false },
+      "machines": {
+        "arrival-checkpoint-kiosk.glb": { "width": 1.24, "depth": 1.18, "y": 0.07, "z": 0.06, "deck": 0.88 },
+        "supply-dispenser-animated.glb": { "width": 0.98, "depth": 0.68, "y": 0.09, "z": 0, "deck": 1.745 },
+        "bioring-a1-unit.glb": { "width": 1.5, "depth": 0.86, "y": 0.11, "z": 0, "deck": 2.01 }
+      }
+    }
+  },
   "loading": {
     "watchdogMs": 45000
   },

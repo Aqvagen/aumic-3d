@@ -5,7 +5,7 @@
       "_comment": "Заглушка модуля root.",
       "id": "loc_root_hub",
       "module": "root",
-      "name": "Корень · узел",
+      "name": "room.loc_root_hub.name",
       "rect": {
         "x": 32,
         "z": 32,

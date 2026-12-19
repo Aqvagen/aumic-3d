@@ -30,11 +30,13 @@ import {
   loadWorld, getRoom, getPalette, getSpawn, deckY,
   ensureRoom, ensureExits, loadedModules, onRoomsChange
 } from './loader.js';
-import { isSharedResource } from './fabrics/materials.js';
+import { disposeModel } from './fabrics/materials.js';
 import { buildRoom } from './builder.js';
 import { buildGrid, findPath } from './nav.js';
 import { setupLighting3 } from './lighting3.js';
+import { createDeckReflection } from './environment.js';
 import { setupTransitions } from './transitions.js';
+import { keyOf } from './contracts.js';
 
 /* ── World: общий объект движка и рендера ─────────────────────────────────
    Актуальное содержимое кладёт fillWorld() при каждой сборке комнаты.
@@ -57,7 +59,7 @@ onRoomsChange(syncNodes);
 export const World = {
   nodes: NODES, rects: RECTS,
   colliders: [], floors: [], interactiveRoots: [], interactives: {},
-  doors: {}, doorList: [], nav: null
+  doors: {}, doorList: [], nav: null, updateCutaway: null
 };
 
 /* комната нового рендера: id из assets/data/room.json. Стартовая комната —
@@ -142,6 +144,107 @@ function collectWalls(group) {
     });
   });
   return out;
+}
+
+/* Срез для камеры не трогает ни геометрию, ни материал, ни физику.
+   Плинтусы и пороги сохраняют контур комнаты и точку клика двери.
+   Маска слоя скрывает высокие детали также от луча указателя. */
+export function createCutaway(room, built, scene) {
+  const { edgeTolerance, keepHeight, revealMargin } = CONFIG.camera.cutaway;
+  const { x, z, w, d } = room.rect;
+  const deck = built.group.position.y;
+  const parts = [];
+  function add(root, isDoor = false) {
+    const box = new THREE.Box3().setFromObject(root);
+    if (box.isEmpty()) return;
+    const p = isDoor ? root.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+    const dz = Math.abs(Math.abs(p.z - z) - d / 2);
+    const dx = Math.abs(Math.abs(p.x - x) - w / 2);
+    const axis = Math.min(dx, dz) <= edgeTolerance ? (dz < dx ? 'z' : 'x')
+      : (box.max.x - box.min.x > box.max.z - box.min.z ? 'z' : 'x');
+    const center = axis === 'z' ? z : x;
+    const half = (axis === 'z' ? d : w) / 2;
+    const offset = p[axis] - center;
+    const side = Math.abs(offset) >= half - edgeTolerance ? Math.sign(offset) : 0;
+    const masks = new Map();
+    const bounds = new THREE.Box3();
+    root.traverse(mesh => {
+      if (!mesh.isMesh || mesh.name === 'door-threshold') return;
+      if (bounds.setFromObject(mesh).max.y > deck + keepHeight) masks.set(mesh, mesh.layers.mask);
+    });
+    const bodyBox = box.clone().expandByVector(new THREE.Vector3(HERO_RADIUS, 0, HERO_RADIUS));
+    const revealBox = bodyBox.clone().expandByScalar(revealMargin);
+    parts.push({ root, box, bodyBox, revealBox, axis, side, plane: p[axis], masks, hidden: false });
+  }
+  for (const node of built.group.children) {
+    if (node.name.startsWith(WALL_PREFIX)) add(node);
+  }
+  /* У кода и .glb полотно появляется позже. builder успевает слить меши
+     или заменить ошибочный вид штатным. Берём итоговый узел из props. */
+  room.objects?.forEach((obj, i) => {
+    if (!['door', 'airlock', 'lift'].includes(obj?.type)) return;
+    const tag = keyOf(obj, i);
+    const data = built.props[tag]?.userData;
+    const ready = data?.glb?.ready || data?.code?.ready;
+    const attach = () => {
+      const door = built.props[tag];
+      if (door?.parent === built.group) add(door, true);
+    };
+    if (ready) ready.then(attach, attach);
+    else attach();
+  });
+  for (const node of scene.children) {
+    if (node.isMesh && node.name.startsWith('strip:') && node.name.endsWith(':top')) add(node);
+  }
+  const toward = new THREE.Vector3();
+  const ray = new THREE.Ray();
+  const hit = new THREE.Vector3();
+  const head = deck + CONFIG.camera.battleFrame.actorHeight;
+  function blocks(box, point, y, camera) {
+    ray.origin.set(point.x, y, point.z);
+    if (camera.isOrthographicCamera) {
+      ray.direction.copy(toward);
+      return ray.intersectsBox(box);
+    }
+    ray.direction.subVectors(camera.position, ray.origin).normalize();
+    return box.containsPoint(ray.origin) || (ray.intersectBox(box, hit) !== null &&
+      ray.origin.distanceToSquared(hit) < ray.origin.distanceToSquared(camera.position));
+  }
+  return function update(camera, actors, interaction) {
+    camera.getWorldDirection(toward).negate();
+    for (const part of parts) {
+      const facing = camera.isOrthographicCamera
+        ? toward[part.axis] : camera.position[part.axis] - part.plane;
+      // Уже срезанную стену возвращаем, когда луч отошёл от её кромки.
+      const margin = part.hidden && part.side ? revealMargin : 0;
+      let hidden = part.side * facing > -margin;
+      if (!hidden && (!part.side || camera.isPerspectiveCamera)) {
+        const { box, axis } = part;
+        for (const actor of actors) {
+          /* Радиус героя даёт запас по краям, но не за спиной камеры
+             и не на стене, от которой смотрим в комнату. */
+          const dir = camera.isOrthographicCamera ? toward[axis] : camera.position[axis] - actor[axis];
+          if ((actor[axis] <= box.min[axis] && dir <= 0) ||
+              (actor[axis] >= box.max[axis] && dir >= 0)) continue;
+          if (camera.isPerspectiveCamera && (Math.max(actor[axis], camera.position[axis]) < box.min[axis] ||
+              Math.min(actor[axis], camera.position[axis]) > box.max[axis])) continue;
+          const body = part.hidden ? part.revealBox : part.bodyBox;
+          if (blocks(body, actor, deck, camera) || blocks(body, actor, head, camera)) {
+            hidden = true;
+            break;
+          }
+        }
+        /* Луч к порогу не должен скрывать собственное полотно двери. */
+        if (!hidden && interaction && interaction !== part.root) {
+          hidden = blocks(box, interaction.position, deck, camera);
+        }
+      }
+      if (hidden === part.hidden) continue;
+      part.hidden = hidden;
+      if (World.deckReflection) World.deckReflection.shadowDirty = true;
+      for (const [mesh, mask] of part.masks) mesh.layers.mask = hidden ? 0 : mask;
+    }
+  };
 }
 
 /* ── твёрдые объекты ───────────────────────────────────────────────────── */
@@ -230,11 +333,13 @@ function collectColliders(built) {
    Без этого мебель, нарисованная моделью, осталась бы проходимой. */
 function refreshColliders() {
   const built = session.built;
-  if (!built || !Array.isArray(built.colliders)) return;
+  if (!built || !Array.isArray(built.colliders)) return false;
   const source = built.colliders;
-  if (session.colliderRead >= source.length) return;
+  if (session.colliderRead >= source.length) return false;
+  const count = World.colliders.length;
   for (let i = session.colliderRead; i < source.length; i++) addSolidCollider(source[i]);
   session.colliderRead = source.length;
+  return count !== World.colliders.length;
 }
 
 /* ── полы ──────────────────────────────────────────────────────────────── */
@@ -317,10 +422,9 @@ function collectInteractives(group, roots) {
    collectWalls, твёрдые объекты — collectColliders, см. выше).
    Маршрут ищется по сетке проходимости (./nav.js): комната один раз
    раскладывается в клетки nav.cellSize, препятствие расширяется на радиус
-   героя, A* обходит мебель и перегородки. Коллайдеры для сетки берутся в
-   момент сборки комнаты (fillWorld: collectColliders → makeNav); хвост,
-   дописанный позже моделями .glb (refreshColliders), в сетку не попадает —
-   resolve такие препятствия по-прежнему держит, а маршрут обходит их прямо. */
+   героя, A* обходит мебель и перегородки. Сетка строится при сборке комнаты,
+   затем обновляется при смене состояния дверей и добавлении поздних
+   коллайдеров моделей .glb и кода (World.update). */
 
 /* Радиус героя, м — assets/data/config.json, movement.heroRadius. В ходьбе
    герой — круг этого радиуса, а не точка: препятствие расширяется на радиус,
@@ -429,6 +533,7 @@ function makeNav(room, roomId) {
     ? buildGrid({ x: cx, z: cz, w, d }, World.colliders, NAV_CELL)
     : null;
   return {
+    rect: { x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd },
     nodeAt(x, z) { return inside(x, z) ? id : null; },
     nearestNode(x, z) { return inside(x, z) ? { id, x, z } : null; },
     locationAt(x, z) { return inside(x, z) ? id : null; },
@@ -613,10 +718,11 @@ function fillWorld(built, room, roomId) {
      nightT/alarmBoost старого мира в новой схеме не меняется. Ошибка в чужом
      коде кадр не валит: она ловится и пишется в консоль один раз. */
   World.update = function (dt) {
-    refreshColliders();   /* коллайдеры моделей .glb приходят после сборки */
+    const added = refreshColliders();
     /* состояние двери меняет и нажатие E (запись общая с узлом): коллайдеры
        дверей идут за состоянием здесь */
-    syncDoorColliders();
+    /* Сетка — снимок. Двери и поздние модели попадают в него одной пачкой. */
+    if (syncDoorColliders(false) || added) World.nav = makeNav(room, roomId);
     const ticks = session.updatables;
     if (Array.isArray(ticks)) {
       for (const tick of ticks) {
@@ -713,46 +819,15 @@ function aimCamera(camera, controls, room) {
    (markShared) и не освобождаются, иначе следующая комната осталась бы с
    пустыми текстурами. Карта окружения (envMap) принадлежит движку — она
    тоже не трогается. Свет снимает свой dispose из lighting3. */
-const TEXTURE_FIELDS = [
-  'map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
-  'alphaMap', 'aoMap', 'displacementMap', 'lightMap', 'specularMap',
-  'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap',
-  'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap',
-  'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap',
-  'specularColorMap', 'specularIntensityMap'
-];
-
-function disposeTexture(texture) {
-  if (!texture || typeof texture.dispose !== 'function') return;
-  if (isSharedResource(texture)) return;
-  texture.dispose();
-}
-
-function disposeMaterial(material) {
-  if (!material || isSharedResource(material)) return;
-  for (const field of TEXTURE_FIELDS) disposeTexture(material[field]);
-  if (typeof material.dispose === 'function') material.dispose();
-}
-
-/* ресурсы одного узла комнаты: геометрия меша и его материалы (или массив) */
-function disposeNode(node) {
-  if (!node) return;
-  const geometry = node.geometry;
-  if (geometry && typeof geometry.dispose === 'function' && !isSharedResource(geometry)) {
-    geometry.dispose();
-  }
-  const material = node.material;
-  if (Array.isArray(material)) { for (const one of material) disposeMaterial(one); }
-  else disposeMaterial(material);
-}
-
 function disposeRoom() {
+  World.deckReflection?.dispose();
+  World.deckReflection = null;
   const built = session.built;
   const lighting = session.lighting;
   if (lighting && typeof lighting.dispose === 'function') lighting.dispose();
   if (built && built.group) {
     if (session.scene && typeof session.scene.remove === 'function') session.scene.remove(built.group);
-    built.group.traverse(disposeNode);
+    disposeModel(built.group);
   }
   /* светильники комнаты (./builder.js: lights) уходят вместе с группой, но их
      карты теней — отдельные render target: без dispose они утекут */
@@ -766,6 +841,7 @@ function disposeRoom() {
     built.lights.length = 0;
   }
   session.built = null;
+  World.updateCutaway = null;
   session.lighting = null;
   session.transitions = null;
   session.updatables = [];
@@ -841,9 +917,11 @@ function buildInto(world, roomId) {
   const transitions = setupTransitions(world, built, requestEnterRoom);
   for (const text of transitions.warnings) built.warnings.push(text);
 
-  aimCamera(session.camera, session.controls, room);
+  aimCamera(session.controls?.object || session.camera, session.controls, room);
 
   fillWorld(built, room, roomId);
+  World.updateCutaway = createCutaway(room, built, session.scene);
+  World.deckReflection = createDeckReflection(room, built, ownLights, lighting.strips);
 
   session.built = built;
   session.lighting = lighting;
@@ -948,8 +1026,8 @@ export async function enterRoom(target) {
 export async function reloadRoom() {
   if (!session.scene || !session.roomId || session.entering) return null;
   const roomId = session.roomId;
-  const camera = session.camera;
   const controls = session.controls;
+  const camera = controls?.object || session.camera;
   /* камера запоминается целиком, что buildInto может изменить: положение,
      цель облёта и зум ортокамеры */
   const keep = camera && camera.position

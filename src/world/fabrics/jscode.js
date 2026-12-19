@@ -214,11 +214,31 @@ function normalize(result) {
   };
 }
 
+/* Имя файла кода: та же маска, что CODE_NAME на сервере (serve.py). Проверяется
+   до сборки пути из данных — никаких «../» в адрес попасть не может. */
+const CODE_FILE_NAME = /^[A-Za-z0-9_-]+$/;
+
 async function fetchCode(name) {
   const url = CODE_API + '?id=' + encodeURIComponent(name);
-  const res = await fetch(url, { cache: 'no-store' });
+  let apiError;
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.ok) return res.text();
+    apiError = url + ' → HTTP ' + res.status;
+  } catch (err) {
+    apiError = url + ' → ' + (err && err.message ? err.message : String(err));
+  }
+  /* /__code отдаёт только serve.py: на статике (GitHub Pages) тот же файл
+     читается напрямую из assets/props-code. Это фолбэк, серверный путь выше
+     остаётся первым и его поведение не меняется. */
+  if (!CODE_FILE_NAME.test(name)) {
+    throw new Error('текст кода не прочитан: ' + apiError);
+  }
+  const file = new URL('../../../assets/props-code/' + name + '.js', import.meta.url);
+  const res = await fetch(file.href, { cache: 'no-store' });
   if (!res.ok) {
-    throw new Error('текст кода не прочитан: ' + url + ' → HTTP ' + res.status);
+    throw new Error('текст кода не прочитан: ' + apiError +
+      '; ' + file.pathname + ' → HTTP ' + res.status);
   }
   return res.text();
 }

@@ -143,7 +143,7 @@
 
 import { createFloor } from './fabrics/floor.js';
 import { createWall } from './fabrics/wall.js';
-import { createBlock, createCrate, createDoor, createLocker, createTerminal } from './fabrics/props.js';
+import { createBlock, createCrate, createDoor, createLocker, createTerminal, groupFaces, fitWallProfiles, fitEquipment } from './fabrics/props.js';
 import { createPrimitive } from './fabrics/primitives.js';
 import { createGlb } from './fabrics/glb.js';
 /* модель грузит одна точка на все форматы: .glb и .fbx (fabrics/model.js) */
@@ -410,7 +410,9 @@ function addWalls(group, geo, palette, openingsBySide, colliders, warn) {
       /* огрызок короче толщины стены не построить: фабрика требует w > 0 и смысла в нём нет */
       if (len <= thickness) continue;
       const mid = (a + b) / 2;
-      const wall = createWall({ w: len, h, palette, axis: info.axis });
+      const face = side === 'n' || side === 'w' ? 1 : -1;
+      const wall = createWall({ w: len, h, palette, axis: info.axis, recessed: geo.detailed });
+      fitWallProfiles(wall, len, h, info.axis, geo.detailed, face);
       if (info.axis === 'x') wall.position.set(cx + mid, 0, cz + info.fixed);
       else wall.position.set(cx + info.fixed, 0, cz + mid);
       wall.name = 'wall:' + side;
@@ -471,8 +473,9 @@ function makeInnerWall(object, geo, palette, tag, warn) {
 
   const pose = wallPose(object.rotation);
   const style = wallStyleOf(object, tag, warn);
-  const node = createWall({ w, h, palette, axis: pose.axis, style });
+  const node = createWall({ w, h, palette, axis: pose.axis, style, recessed: geo.detailed });
   if (!node) { warn('стена «' + tag + '»: фабрика вернула пусто'); return null; }
+  fitWallProfiles(node, w, h, pose.axis, geo.detailed);
 
   const position = object.position && typeof object.position === 'object' ? object.position : {};
   node.position.set(num(position.x, geo.cx), 0, num(position.z, geo.cz));
@@ -1940,6 +1943,7 @@ export function buildRoom(room, palette, THREE) {
 
   const rect = room.rect && typeof room.rect === 'object' ? room.rect : {};
   const geo = {
+    detailed: room.id === 'loc_main',
     w: num(rect.w, 0),
     d: num(rect.d, 0),
     h: num(room.h, 0),
@@ -2046,7 +2050,7 @@ export function buildRoom(room, palette, THREE) {
   function swapDoorLeaf(item) {
     const spec = doorSpecs.find(function (s) { return s.tag === item.tag; });
     if (!spec) return;
-    const leaf = createDoor({ palette, w: spec.width, h: spec.height });
+    const leaf = createDoor({ palette, w: spec.width, h: spec.height, wallHeight: spec.interior ? 0 : geo.h, detailed: geo.detailed });
     if (!leaf) return;
     placeLeaf(leaf, spec, geo);
     if (item.node && item.node.parent === group) group.remove(item.node);
@@ -2073,7 +2077,7 @@ export function buildRoom(room, palette, THREE) {
 
   /* пол */
   if (geo.w > 0 && geo.d > 0) {
-    const floor = createFloor({ w: geo.w, d: geo.d, palette });
+    const floor = createFloor({ w: geo.w, d: geo.d, palette, detailed: geo.detailed });
     floor.position.set(geo.cx, 0, geo.cz);
     /* пол не сливается: ./index.js берёт его меши по имени узла (луч клика,
        тени только принимает — ./index.js: collectFloors) */
@@ -2144,7 +2148,7 @@ export function buildRoom(room, palette, THREE) {
       }
       /* не собралась — makeVisualNode уже предупредил, ниже встроенное полотно */
     }
-    door = createDoor({ palette, w: spec.width, h: spec.height });
+    door = createDoor({ palette, w: spec.width, h: spec.height, wallHeight: spec.interior ? 0 : geo.h, detailed: geo.detailed });
     if (!door) { warn('дверь «' + spec.tag + '»: фабрика вернула пусто'); continue; }
     placeLeaf(door, spec, geo);
     group.add(door);
@@ -2320,6 +2324,7 @@ export function buildRoom(room, palette, THREE) {
   for (const item of solids) {
     const node = item.node;
     const box = colliderOfObject(node, item.object, THREE);
+    if (geo.detailed && !item.door) fitEquipment(node, item.object);
     /* дверь с состоянием: прямоугольник нужен и открытой двери — ./index.js
        включает по нему препятствие, когда дверь закроют. В built.colliders он
        не идёт: дверь ведёт запись World.doors, а не общий список комнаты.
@@ -2371,6 +2376,7 @@ export function buildRoom(room, palette, THREE) {
          слияния не меняется (запекается та же поза). Узлы, которые двигает
          анимация модели (треки клипов), mergeStatic оставляет как есть — см.
          ./fabrics/merge.js. */
+      if (geo.detailed && !item.code) fitEquipment(item.node, item.object);
       mergeStatic(item.node);
     }, function (err) {
       warn('объект «' + item.tag + '» (' + item.what + '): '
@@ -2403,6 +2409,9 @@ export function buildRoom(room, palette, THREE) {
      пола не меняются. Счётчик слияния пополняется дельтой по узлу. */
   const inner = [];
   group.traverse(function (node) {
+    // У стены шесть граней, но две поверхности. Сохраняем отдельный
+    // меш секции для среза и исходные индексы материалов для редактора.
+    if (node.isMesh && node.name === 'wall-body') groupFaces(node.geometry, node.material);
     if (!node.userData || node.userData.noMerge !== true) return;
     if (typeof node.name !== 'string') return;
     if (node.name.indexOf(WALL_NAME_PREFIX) !== 0 && node.name !== FLOOR_NAME) return;

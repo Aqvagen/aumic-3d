@@ -147,7 +147,11 @@ function blocksSubtree(node, animated) {
 function blocksRoot(node) {
   const u = node && node.userData ? node.userData : null;
   if (!u) return false;
-  if (u.pressAnim || u.action || u.code) return true;
+  if (u.action || u.code) return true;
+  /* Нажатие у готовой модели запускает клип, а не произвольный код.
+     Корень остаётся целью луча и держит микшер. Поддеревья из треков
+     исключаются отдельно в blocksSubtree, в том числе у спящих клипов. */
+  if (u.pressAnim && !(u.glb?.loaded && u.glb.group === node && Array.isArray(u.glb.clips))) return true;
   if (u.isEnemy) return true;
   /* запрет выбора: у слитого меша пометки нет, и луч движка (src/engine.js)
      начал бы цеплять то, что цеплять не должен */
@@ -250,18 +254,28 @@ export function mergeStatic(root, options) {
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   /* узлы, которые двигает анимация моделей этого поддерева */
   const animated = animatedNamesOf(root);
+  const model = root.userData?.glb;
   const groups = new Map();
 
   /* корень не проверяется на noMerge: если его позвали сливать изнутри, то
      внутри сливать можно (так сливаются стены и пол — они помечены noMerge,
      чтобы не уехать в общий меш комнаты, но внутри себя сливаются свободно) */
   function collect(node, blocked) {
+    // При переносе к корню нельзя потерять видимость родителя или порядок группы.
+    if (model && node !== root && (!node.visible || (node.isGroup && node.renderOrder !== 0))) return;
     const blockedHere = node === root ? false : (blocked || blocksSubtree(node, animated));
     const kids = Array.isArray(node.children) ? node.children : [];
     for (const kid of kids) collect(kid, blockedHere);
     if (node === root || blockedHere) return;
     const material = candidateOf(node, protect);
     if (!material) return;
+    if (model) {
+      // Сохраняем родителя дочерних узлов, сортировку стекла и ориентацию
+      // зеркальных деталей. У запечённого меша матрица единичная.
+      if (node.children.length || material.transparent || material.transmission > 0
+        || node.layers.mask !== 1 || !node.frustumCulled
+        || node.matrixWorld.determinant() * toRoot.determinant() <= 0) return;
+    }
     const key = signatureOf(node, material);
     let entry = groups.get(key);
     if (!entry) {
@@ -287,10 +301,10 @@ export function mergeStatic(root, options) {
       baked.push(geometry);
     }
     const merged = mergeGeometries(baked, false);
+    for (const geometry of baked) geometry.dispose();
     if (!merged) {
       /* разные наборы атрибутов не дали геометрию — части остаются как были:
          вид важнее числа вызовов, о такой группе говорит вызывающий */
-      for (const geometry of baked) geometry.dispose();
       continue;
     }
     const node = new THREE.Mesh(merged, entry.material);

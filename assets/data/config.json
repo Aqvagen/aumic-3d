@@ -3,6 +3,8 @@
   "saveKey": "echo7_save_v3",
   "settingsKey": "echo7_settings_v3",
 
+  "characterContact": { "widthM": 1.08, "depthM": 0.88, "liftM": 0.009, "opacity": 0.82 },
+
   "player": {
     "name": "НОА МЕРРИК",
     "hero": "noa",
@@ -11,7 +13,7 @@
     "energy": 100,
     "credits": 25,
     "attrs": { "body": 2, "reflex": 2, "tech": 2, "mind": 2 },
-    "spawn": { "x": 0, "z": 3.6, "location": "loc_main", "facing": 3.14 },
+    "spawn": { "x": 0, "z": 0.8, "location": "loc_main", "facing": 3.14 },
     "xpPerLevel": 100,
     "hpPerLevel": 10,
     "startInvComment": "тестовый набор, перед релизом урезать",
@@ -58,26 +60,35 @@
   },
 
   "camera": {
-    "minZoom": 0.5,
-    "maxZoom": 2.0,
+    "minZoom": 1,
+    "maxZoom": 4,
     "minDistance": 4.0,
-    "maxDistance": 26.0,
-    "minPolarDeg": 15.0,
+    "maxDistance": 30.0,
+    "minPolarDeg": 18.0,
+    "gameFov": 30,
     "maxPolarDeg": 90.0,
     "rotateSpeed": 0.5,
     "zoomSpeed": 0.9,
     "panSpeed": 1.0,
     "keyPanSpeed": 6.0,
     "wheelStep": 0.15,
-    "followLerp": 2.5,
-    "followHeight": 1.2,
+    "wheelPixels": 110,
+    "wheelLines": 3,
+    "zoomLerp": 19,
+    "followLerp": 8,
+    "lookAheadSeconds": 0.17,
+    "returnSeconds": 0.36,
+    "followHeight": 1.35,
+    "interactionBottomPx": 180,
+    "battleFrame": { "width": 0.79, "height": 0.61, "actorHeight": 2.1, "margin": 0.75 },
+    "cutaway": { "edgeTolerance": 0.32, "keepHeight": 0.21, "revealMargin": 0.035 },
     "dampingFactor": 0.0,
     "keyRotateDeg": 30.0,
-    "keyRotateSpeed": 10.0,
+    "keyRotateSeconds": 0.26,
     "touchRotateDegPerPx": 0.25,
     "touchPanSlopPx": 4.0,
-    "aimOffset": { "x": 11.0, "y": 9.0, "z": 11.0 },
-    "aimZoom": 2.15
+    "aimOffset": { "x": -8, "y": 11, "z": 15 },
+    "aimZoom": 1.82
   },
 
   "marker": {
@@ -114,17 +125,22 @@
     },
     "postfx": {
       "_comment": "Постобработка кадра: ShaderPass между bloom и OutputPass (src/engine.js) — виньетка, зерно, цветовой баланс. Считается в линейном HDR до ACES. CSS-слои .fx-vignette/.fx-grain сняты: эффект один. bloom.threshold/radius — тем же проходом; сила bloom — ползунок config.defaults.bloom, дешевизна на слабом профиле — graphics.<профиль>.bloom (доля разрешения, 0 — bloom выключен).",
-      "vignette": 0.26,
-      "grain": 0.05,
-      "lift": { "r": -0.002, "g": 0.001, "b": 0.006 },
-      "gain": { "r": 1.02, "g": 1.0, "b": 0.98 },
-      "saturation": 1.05,
+      "vignette": 0.16,
+      "grain": 0.024,
+      "lift": { "r": 0.0005, "g": 0.0015, "b": 0.003 },
+      "gain": { "r": 1.01, "g": 1.0, "b": 0.99 },
+      "saturation": 1.045,
+      "contact": 0.51,
+      "aoRadius": 0.38,
+      "aoStrength": 0.82,
+      "scatter": 0.014,
+      "fxaaContrast": 0.135,
       "fogColor": "#0a1018",
-      "bloom": { "radius": 0.5, "threshold": 0.82 }
+      "bloom": { "radius": 0.33, "threshold": 1.08 }
     },
     "potato": { "pr": 0.75, "shadow": 0, "every": 999, "bloom": 0, "dust": 60, "stars": 500, "ships": 2, "fxaa": false },
-    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true },
-    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true },
+    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true, "ao": 0.5, "air": 1 },
+    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true, "ao": 1, "air": 2 },
     "merge": {
       "_comment": "Слияние статической геометрии комнаты (src/world/fabrics/merge.js): неподвижные меши склеиваются в один на материал, вызовов отрисовки становится меньше. enabled: false — слияние выключено целиком. minMeshes — сколько мешей в группе уже повод сливать (1 сливать нечего); числа нет — слияния нет.",
       "enabled": true,
@@ -194,7 +210,11 @@
       "fadeMs": 120
     },
     "classOf": { "noa": "marksman", "test_mate": "engineer" },
-    "grid": { "color": "#8cc8ff", "opacity": 0.16, "lift": 0.012 },
+    "grid": {
+      "color": "#9acada", "opacity": 0.095, "lift": 0.012,
+      "edgeM": 0.034, "edgeOpacity": 0.82, "fadeM": 0.15, "fadeOpacity": 0.23,
+      "insetM": 0.085, "cornerM": 0.21
+    },
     "bars": {
       "heightM": 2.05,
       "widthM": 0.9,
@@ -212,11 +232,12 @@
       "renderOrder": 6
     },
     "cells": {
-      "move": { "color": "#37e6ff", "opacity": 0.20, "lift": 0.014 },
-      "cover": { "color": "#2f7bff", "opacity": 0.26, "lift": 0.020 },
-      "target": { "color": "#ff6a4a", "opacity": 0.34, "lift": 0.028 },
-      "blocked": { "color": "#ff2d14", "opacity": 0.44, "lift": 0.034 },
-      "charge": { "color": "#ffb457", "opacity": 0.30, "lift": 0.032 }
+      "move": { "color": "#60d5ee", "opacity": 0.062, "lift": 0.014 },
+      "cover": { "color": "#74adff", "opacity": 0.68, "lift": 0.020, "radiusM": 0.104 },
+      "turn": { "color": "#ffbb58", "opacity": 1, "lift": 0.042, "radiusM": 0.49, "armM": 0.145 },
+      "target": { "color": "#ff6b48", "opacity": 0.99, "lift": 0.028 },
+      "blocked": { "color": "#ff4531", "opacity": 0.99, "lift": 0.034 },
+      "charge": { "color": "#ffb457", "opacity": 0.085, "lift": 0.032 }
     },
     "fx": {
       "_comment": "эффект выстрела: трассер из ствола, вспышка, искры. Сроки — мс, размеры — м, скорость искр — м/с",
@@ -234,17 +255,21 @@
       "maxActive": 8
     },
     "pathLine": {
-      "_comment": "пунктир пути под курсором: по центрам клеток, на высоте пола + lift, вне выбора цели",
-      "color": "#37e6ff",
-      "dashSize": 0.25,
-      "gapSize": 0.15,
-      "width": 1,
+      "_comment": "Стрелки до клетки под курсором. Если цель вне области хода, маршрут становится янтарным.",
+      "color": "#bcf5ff",
+      "exhaustedColor": "#ffa055",
+      "opacity": 0.96,
+      "headAt": 0.68,
+      "headM": 0.13,
+      "widthM": 0.036,
       "lift": 0.04
     },
     "aimLine": {
       "_comment": "линия выстрела по врагу: зелёная при прямой видимости, красная за стеной; линия врага при его атаке живёт enemyMs",
-      "color": "#4dff9a",
-      "blockedColor": "#ff4d4d",
+      "color": "#8dffae",
+      "blockedColor": "#ff5949",
+      "pitchM": 0.32,
+      "duty": 0.58,
       "width": 2,
       "enemyMs": 600
     }

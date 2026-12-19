@@ -11,6 +11,11 @@
     "coverFull": 5,
     "flankBonus": 2,
     "flankOnlyIfCovered": true,
+    "rearArcDegrees": 90,
+    "overwatchArcDegrees": 45,
+    "overwatchAcc": 2,
+    "rearMultiplier": 1.5,
+    "pointBlankMod": -2,
     "losBlocksAttack": true,
     "losMeleeCellsPardon": 2,
     "minDamage": 1,
@@ -27,11 +32,34 @@
     "durationRule": "debuff длится до конца следующего хода цели; buff на себя — до конца следующего хода атакующего",
     "resistRule": "урон = round(база × resist цели[type] × resist брони[type]), база — кости + бонус − dr, не ниже minDamage; нет записи типа — множитель 1; effect.damageType способности главнее weapon.damageType, иначе defaultDamageType"
   },
+  "barks": {
+    "_comment": "Реплики боя: события и приоритеты. Тексты - lang/ru/combat.json -> combat.bark.<voice>.<event>[.<n>]; голос юнита - type врага или id героя, запасной - common. cooldownRounds - пауза между репликами одного юнита, раунды; в одном ходу событие с большим priority перебивает меньшее.",
+    "cooldownRounds": 2,
+    "events": {
+      "hurt": { "priority": 1, "minDamage": 3 },
+      "kill": { "priority": 2 },
+      "cover": { "priority": 3 },
+      "overwatch": { "priority": 4 },
+      "low": { "priority": 5, "hpPct": 30 },
+      "surrounded": { "priority": 6, "enemiesNear": 2 },
+      "retreat": { "priority": 7 },
+      "allyDown": { "priority": 8 }
+    }
+  },
+  "ai": {
+    "_comment": "Профили ИИ: веса решений (aggression, caution, focus), порог отступления и идеальная дистанция. Тактики врагов остаются в enemies.<type>.tactic; код решений - src/combat/ai.js.",
+    "defaultProfile": "normal",
+    "profiles": {
+      "easy": { "aggression": 0.8, "caution": 0.8, "focus": 0.7, "retreatHpPct": 20, "mistakeChance": 0.2, "idealRange": 4 },
+      "normal": { "aggression": 1, "caution": 1, "focus": 1, "retreatHpPct": 30, "mistakeChance": 0, "idealRange": 3 },
+      "hard": { "aggression": 1.2, "caution": 1.2, "focus": 1.3, "retreatHpPct": 40, "mistakeChance": 0, "idealRange": 3 }
+    }
+  },
   "progression": {
     "levelsInAct1": 8,
-    "abilitiesAtStart": 3,
+    "abilitiesAtStart": 5,
     "abilitiesPerAct": 0,
-    "_note": "в акте 1 все три способности класса выдаются сразу; уровни дают HP и характеристики; новые способности — со второго акта"
+    "_note": "в акте 1 все способности класса выдаются сразу (сейчас до четырёх); уровни дают HP и характеристики; новые способности — со второго акта"
   },
   "hero": {
     "_comment": "здоровье и инициатива героя скалируются от характеристик",
@@ -55,7 +83,13 @@
     "exposed": { "name": "t.combat.status.exposed", "effect": "−2 к защите цели", "duration": "один ход", "turns": 1, "def": -2, "stack": "refresh" },
     "disoriented": { "name": "t.combat.status.disoriented", "effect": "−2 к попаданию", "duration": "один ход", "turns": 1, "acc": -2, "move": true, "stack": "refresh" },
     "overloaded": { "name": "t.combat.status.overloaded", "effect": "−1 AP на ход", "duration": "один ход", "turns": 1, "targetClass": "mechanical", "ap": -1, "stack": "refresh" },
-    "overwatch": { "name": "t.combat.status.overwatch", "effect": "заряд выстрела по движущемуся врагу в зоне видимости и дальности оружия", "duration": "до конца следующего своего хода", "turns": 1, "reaction": "enemyMove" }
+    "overwatch": { "name": "t.combat.status.overwatch", "effect": "заряд выстрела по движущемуся врагу в зоне видимости и дальности оружия", "duration": "до конца следующего своего хода", "turns": 1, "reaction": "enemyMove" },
+    "provoked": { "name": "t.combat.status.provoked", "effect": "обязан атаковать источник провокации, иначе −2 к попаданию", "duration": "один ход", "turns": 1 },
+    "feared": { "name": "t.combat.status.feared", "effect": "−2 к попаданию, нельзя приближаться к источнику", "duration": "до конца следующего хода цели", "turns": 2, "acc": -2 },
+    "adrenaline": { "name": "t.combat.status.adrenaline", "effect": "сразу +2 ОД, в следующем раунде −2 ОД", "duration": "один ход", "turns": 1, "apNow": 2, "apNext": -2 },
+    "projection": { "name": "t.combat.status.projection", "effect": "голографическая проекция: +5 к DC", "duration": "2 хода", "turns": 2, "def": 5 },
+    "hacked": { "name": "t.combat.status.hacked", "effect": "воюет на стороне взломщика", "duration": "2 хода", "turns": 2 },
+    "suppressed": { "name": "t.combat.status.suppressed", "effect": "−2 к попаданию; действие провоцирует реакцию наблюдателя", "duration": "до начала следующего хода цели", "turns": 1, "acc": -2 }
   },
   "weapons": {
     "cfsting": {
@@ -419,6 +453,16 @@
     }
   },
   "abilities": {
+    "shove": {
+      "attr": "body",
+      "name": "t.combat.shove.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "enemy",
+      "range": 1,
+      "effect": { "acc": 0, "damage": "1d4", "damageAttr": "body", "push": 2, "pushDamage": "1d4", "duration": 1 },
+      "desc": "t.combat.shove.desc"
+    },
     "assault_charge": {
       "class": "assault",
       "attr": "body",
@@ -438,7 +482,7 @@
       "cooldown": 2,
       "target": "enemy",
       "range": 8,
-      "effect": { "acc": -2, "pinned": true, "duration": 1 },
+      "effect": { "acc": -2, "status": "suppressed", "duration": 1 },
       "desc": "t.combat.assault.suppress.desc"
     },
     "assault_melee": {
@@ -467,11 +511,11 @@
       "class": "marksman",
       "attr": "reflex",
       "name": "t.combat.marksman.overwatch.name",
-      "ap": 2,
+      "ap": 3,
       "cooldown": 0,
       "target": "self",
       "range": 0,
-      "effect": { "reaction": "enemyMove", "duration": 1 },
+      "effect": { "reaction": "enemyMove", "duration": 1, "charges": 2 },
       "desc": "t.combat.marksman.overwatch.desc"
     },
     "marksman_mark": {
@@ -484,6 +528,17 @@
       "range": 12,
       "effect": { "mark": 2, "duration": 2 },
       "desc": "t.combat.marksman.mark.desc"
+    },
+    "marksman_adrenaline": {
+      "class": "marksman",
+      "attr": "reflex",
+      "name": "t.combat.marksman.adrenaline.name",
+      "ap": 0,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": { "status": "adrenaline", "duration": 1 },
+      "desc": "t.combat.marksman.adrenaline.desc"
     },
     "engineer_scout": {
       "class": "engineer",
@@ -505,7 +560,7 @@
       "cooldown": 2,
       "target": "enemy",
       "range": 6,
-      "effect": { "dc": 12, "removeCover": true, "duration": 1 },
+      "effect": { "dc": 12, "removeCover": true, "duration": 1, "hack": { "duration": 2 } },
       "desc": "t.combat.engineer.hack.desc"
     },
     "engineer_emp": {
@@ -518,6 +573,28 @@
       "range": 8,
       "effect": { "area": 2, "damage": "2d6", "damageType": "tech", "enemiesOnly": true, "stunClass": "mechanical", "duration": 1 },
       "desc": "t.combat.engineer.emp.desc"
+    },
+    "engineer_holo": {
+      "class": "engineer",
+      "attr": "tech",
+      "name": "t.combat.engineer.holo.name",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": { "decoy": { "hp": 8, "def": 5, "duration": 2 }, "pickCell": true },
+      "desc": "t.combat.engineer.holo.desc"
+    },
+    "engineer_barricade": {
+      "class": "engineer",
+      "attr": "tech",
+      "name": "t.combat.engineer.barricade.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "self",
+      "range": 0,
+      "effect": { "portableCover": { "hp": 12, "dr": 2, "w": 1, "d": 1 }, "pickCell": true },
+      "desc": "t.combat.engineer.barricade.desc"
     },
     "medic_heal": {
       "class": "medic",

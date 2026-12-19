@@ -21,6 +21,7 @@ import { createFromCode } from './fabrics/jscode.js';
 /* клон скелетной модели — общий для героя и объектов комнаты: ./skinned.js
    (у копии свой скелет и кости, geometry/material общие с шаблоном) */
 import { cloneSkinned } from './skinned.js';
+import { disposeModel, markGlbTemplate, markShared, propBlobMaterial } from './fabrics/materials.js';
 import MATS from '../../assets/data/materials.json' with { type: 'json' };
 
 const clamp = THREE.MathUtils.clamp;
@@ -69,7 +70,7 @@ function mat(name, extra) {
   if (d.transparent) { m.transparent = true; m.opacity = d.opacity; m.depthWrite = d.depthWrite !== false; }
   if (d.side === 'double') m.side = THREE.DoubleSide;
   if (extra?.map) m.map = extra.map;
-  if (!extra) matCache.set(name, m);
+  if (!extra) matCache.set(name, markShared(m));
   return m;
 }
 
@@ -479,9 +480,10 @@ function attachHandWeapon(findBone, def, model, onAttached) {
      один catch ниже */
   const source = WEAPON_FILE.test(path)
     ? loadModel(path).then(loaded => (loaded && loaded.group
-      ? mergeWeaponMeshes(loaded.group.clone(true)) : null))
+      ? mergeWeaponMeshes(markGlbTemplate(loaded.group).clone(true)) : null))
     : createFromCode(weaponCodeOf(path), { THREE: THREE }).then(built => (built && built.group ? built.group : null));
   source.then(g => {
+    if (!model.parent) { if (g) disposeModel(g); return; }
     if (!g) {
       console.warn('[world/player] ' + def.id + ': винтовка «' + path + '» не собралась');
       return;
@@ -615,7 +617,9 @@ function characterAssets(def, manager) {
   if (!templateCache.has(modelUrl)) {
     templateCache.set(modelUrl, loadModel(modelUrl, { manager })
       .then(loaded => prepareTemplate(cloneSkinned(loaded.group), def))
-      .then(tpl => applyModelTextures(tpl, def)));
+      .then(tpl => applyModelTextures(tpl, def))
+      .then(tpl => { markGlbTemplate(tpl.model); return tpl; })
+      .catch(err => { templateCache.delete(modelUrl); throw err; }));
   }
   const keys = Object.keys(def.anims || {});
   const clips = keys.map(k => {
@@ -675,7 +679,8 @@ function loadFBXCharacter(ctl, def, onProgress) {
   const fallback = () => {
     if (stale()) return;
     const h = proceduralHumanoid(def.tint);
-    ctl.root.add(h.group); ctl.model = h.group; ctl.impl = h; ctl.ready = true; ctl.kind = 'humanoid'; ctl.onReady?.(true);
+    ctl.root.add(h.group); ctl.model = h.group; ctl.impl = h; ctl.ready = true;
+    ctl.contact.visible = true; ctl.kind = 'humanoid'; ctl.onReady?.(true);
   };
   const watchdog = setTimeout(() => {
     if (settled || stale()) return;
@@ -852,7 +857,7 @@ function loadFBXCharacter(ctl, def, onProgress) {
         }
       }
     };
-    ctl.kind = 'fbx'; ctl.ready = true;
+    ctl.kind = 'fbx'; ctl.ready = true; ctl.contact.visible = true;
     /* бой начался до готовности модели — стойка aim применяется сейчас */
     if (ctl.combatOn === true) ctl.impl.setCombat(true);
     mixer.update(0); model.updateMatrixWorld(true);
@@ -870,11 +875,26 @@ function loadFBXCharacter(ctl, def, onProgress) {
   });
 }
 
-/* кольцо под ногами: свой материал, модель приходит из models.
-   Возвращает ручку: кольцо — знак управляемого героя, при переключении группы
-   его гасят у спутника и зажигают у нового активного (createPlayer.setMark).
-   Мягкая тень (blob) здесь не создаётся: её никто не включал, узел висел
-   невидимым — второй маркер героя не нужен, знак один — кольцо. */
+/* Контакт с палубой в координатах персонажа, ниже кольца и боевой разметки.
+   Общая карта пропсов остаётся в кеше, материал и плоскость снимает disposeModel. */
+function createContact(root) {
+  const { widthM, depthM, liftM, opacity } = CONFIG.characterContact;
+  const material = propBlobMaterial().clone();
+  material.opacity = opacity;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(widthM, depthM), material);
+  mesh.name = 'character-contact';
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = liftM;
+  mesh.renderOrder = -1;
+  mesh.visible = false;
+  mesh.raycast = () => {};
+  mesh.boundingBox = new THREE.Box3(); // декаль не расширяет габариты персонажа
+  root.add(mesh);
+  return mesh;
+}
+
+/* Кольцо — знак управляемого героя. При переключении группы
+   его гасят у спутника и зажигают у нового активного (createPlayer.setMark). */
 function footMarks(root) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .66, 32), basicMat('playerRing'));
   ring.name = 'markRing';
@@ -909,9 +929,14 @@ export function createPlayer(opts = {}) {
        lookId — надетый облик (null — базовый), его помнит контроллер. */
     setLook(def2, lookId) {
       if (!def2 || !def2.model || typeof def2.model.url !== 'string') return false;
-      if (this.model) { this.root.remove(this.model); this.model = null; }
+      if (this.model) {
+        this.root.remove(this.model);
+        disposeModel(this.model);
+        this.model = null;
+      }
       this.impl = null;
       this.ready = false;
+      this.contact.visible = false;
       this.kind = def2.kind || this.kind;
       this.def = def2;
       this.lookId = typeof lookId === 'string' && lookId ? lookId : null;
@@ -927,6 +952,7 @@ export function createPlayer(opts = {}) {
     reset() { this.combatOn = false; this.impl?.reset?.(); },
     setMark(on) { if (this.marks) this.marks.ring.visible = !!on; },
     update(dt, ctx) { this.impl?.update?.(dt, ctx); } };
+  ctl.contact = createContact(ctl.root);
   loadFBXCharacter(ctl, def, opts.onProgress);
   if (def.spawn) { ctl.root.position.set(def.spawn.x, 0, def.spawn.z); ctl.root.rotation.y = def.spawn.facing || 0; }
   ctl.marks = opts.marks === false ? null : footMarks(ctl.root);
@@ -940,15 +966,24 @@ export function createPlayer(opts = {}) {
    FBX, что у героя, дорожки перенацелены на кости шаблона. У копии свой
    AnimationMixer: позу ей задаёт сеть, анимацию — флаг moving из пакета позы.
    Скелет копируется, поэтому копия не замирает в T-позе.
-   opts.marks === false — без кольца и мягкой тени под ногами: тем же
+   opts.marks === false — без кольца под ногами: тем же
    createPartner строит NPC (src/world/builder.js), а кольцо фокуса — знак
    управляемого героя, не персонажа. */
 export function createPartner(opts = {}) {
   const def = CHARACTERS.noa;
   const ctl = { def, root: new THREE.Group(), ready: false, kind: def.kind, impl: null,
     mixer: null, clips: [],
+    dispose() {
+      this.disposed = true;
+      this.mixer?.stopAllAction();
+      disposeModel(this.root);
+      this.root.clear();
+      this.ready = false;
+      this.mixer = this.impl = null;
+    },
     setLocomotion(n) { this.impl?.setLocomotion?.(n); },
     update(dt, ctx) { this.impl?.update?.(dt, ctx); } };
+  ctl.contact = createContact(ctl.root);
   loadPartner(ctl, opts.onProgress);
   if (opts.marks !== false) footMarks(ctl.root);
   return ctl;
@@ -964,13 +999,14 @@ function loadPartner(ctl, onProgress) {
      без модели — по таймауту материалов в консоль идёт предупреждение. */
   let settled = false;
   const watchdog = setTimeout(() => {
-    if (settled) return;
+    if (settled || ctl.disposed) return;
     settled = true;
     console.warn('[world/player] копия партнёра: загрузка не уложилась в '
       + MATS.loading.watchdogMs + ' мс — копия не поставлена');
   }, MATS.loading.watchdogMs);
   characterAssets(def, manager).then(({ tpl, rig }) => {
     if (settled) return; settled = true; clearTimeout(watchdog);
+    if (ctl.disposed) return;
     const model = cloneSkinned(tpl.model);
     ctl.root.add(model);
     const mixer = new THREE.AnimationMixer(model);
@@ -996,7 +1032,7 @@ function loadPartner(ctl, onProgress) {
         mixer.update(dt);
       }
     };
-    ctl.ready = true;
+    ctl.ready = true; ctl.contact.visible = true;
     /* поза Idle применяется сразу и ноги ставятся на пол так же, как у героя:
        без этого копия на мгновение висит над полом и стоит в T-позе */
     mixer.update(0); model.updateMatrixWorld(true);

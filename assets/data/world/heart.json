@@ -5,7 +5,7 @@
       "_comment": "Заглушка модуля heart.",
       "id": "loc_heart_hub",
       "module": "heart",
-      "name": "Сердце · узел",
+      "name": "room.loc_heart_hub.name",
       "rect": {
         "x": 0,
         "z": 32,

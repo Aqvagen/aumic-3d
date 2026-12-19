@@ -6,6 +6,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 import * as THREE from 'three';
+import MATS from '../../../assets/data/materials.json' with { type: 'json' };
 import {
   FABRICS, paletteKey, wallStyleMaterial, wallStyleDef, hasWallStyle,
   wallEdgeMaterial, wallTrimMaterial, wallPlinthMaterial
@@ -31,7 +32,7 @@ function positive(v, dflt) {
  * @param {{ w: number, h: number, palette: { metal: string, panel: string, accent: string, light: string, grime: string }, axis?: 'x' | 'z', style?: string }} spec
  * @returns {THREE.Group}
  */
-export function createWall({ w, h, palette, axis, style }) {
+export function createWall({ w, h, palette, axis, style, recessed = false }) {
   const along = axis === undefined ? 'x' : axis;
   if (along !== 'x' && along !== 'z') throw new Error('[wall] axis: ожидается «x» или «z», получено «' + along + '»');
   if (!(w > 0) || !(h > 0)) throw new Error('[wall] w и h должны быть больше нуля');
@@ -62,13 +63,17 @@ export function createWall({ w, h, palette, axis, style }) {
   /* полотно: панели на обе широкие грани, торцы — сталью; у прозрачного иначе */
   const bodyGeo = box(w, h, t);
   scaleUV(bodyGeo, w / W.tileM[0], h / W.tileM[1]);
-  const face = wallStyleMaterial(palette, style);
+  const face = wallStyleMaterial(palette, style, recessed);
   const leafMats = function () {
     if (clear) return face;
     const edge = wallEdgeMaterial(palette);
     return alongX ? [edge, edge, edge, edge, face, face] : [face, face, edge, edge, edge, edge];
   };
   const body = new THREE.Mesh(bodyGeo, leafMats());
+  if (recessed && !clear) {
+    const inset = Math.min(t / 4, MATS.architecture.shell.insetM);
+    body.scale[alongX ? 'z' : 'x'] = 1 - 2 * inset / t;
+  }
   body.position.y = h / 2;
   body.castShadow = cast;
   body.receiveShadow = true;
@@ -102,14 +107,18 @@ export function createWall({ w, h, palette, axis, style }) {
   );
   cap.position.y = h;
   cap.castShadow = true;
+  cap.receiveShadow = recessed;
   group.add(cap);
 
   /* плинтус */
   const plinth = new THREE.Mesh(
     box(w + W.plinth.overhangM * 2, W.plinth.heightM, t + W.plinth.overhangM * 2),
-    wallPlinthMaterial(palette)
+    recessed ? cap.material : wallPlinthMaterial(palette)
   );
   plinth.position.y = W.plinth.heightM / 2;
+  // В loc_main обе окантовки из одного сплава. mergeStatic собирает
+  // их внутри отдельной секции вместе с её силовыми рёбрами.
+  plinth.castShadow = recessed;
   plinth.receiveShadow = true;
   group.add(plinth);
 

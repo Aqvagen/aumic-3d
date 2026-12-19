@@ -1,0 +1,13 @@
+{
+  "npc.cross.name": "ИТАН КРОСС",
+  "npc.cross.role": "Регистрационная служба",
+  "npc.mira.name": "МИРА ВАН",
+  "npc.mira.role": "Накладные и распределение",
+  "npc.test_mate.name": "ТЕСТОВЫЙ НАПАРНИК",
+  "npc.test_mate.role": "проверка пати",
+  "npc.guard.name": "ОХРАННИК ПЕРИМЕТРА",
+  "npc.guard.role": "GrailTech Security",
+  "hero.noa.name": "НОА МЕРРИК",
+  "hero.noa.role": "Астрофизик · внешний контур",
+  "hero.noa.brief": "Читает станцию по трубам и контурам. Замечает, где экономия стала риском."
+}

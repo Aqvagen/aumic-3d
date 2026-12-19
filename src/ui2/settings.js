@@ -104,6 +104,18 @@ export function mountSettings(host, ctx = {}) {
   iso.id = 'setIso';
   rows.appendChild(row('settings.iso', iso));
 
+  /* ── бой ── */
+  rows.appendChild(group('settings.group_battle'));
+  const ai = el('select');
+  ai.id = 'setAi';
+  [['easy', 'settings.ai_easy'], ['normal', 'settings.ai_normal'], ['hard', 'settings.ai_hard']]
+    .forEach(([v, key]) => {
+      const o = el('option', null, t(key));
+      o.value = v;
+      ai.appendChild(o);
+    });
+  rows.appendChild(row('settings.ai_difficulty', ai));
+
   /* ── интерфейс ── */
   rows.appendChild(group('settings.group_ui'));
   const bigFont = el('input');
@@ -308,6 +320,7 @@ export function mountSettings(host, ctx = {}) {
       profile.value = params.profile || FALLBACK_PROFILE;
       fps.value = String(params.fps ?? FALLBACK_FPS);
       iso.checked = !!params.iso;
+      ai.value = params.aiProfile || 'normal';
     }
     volVal.textContent = vol.value;
     bigFont.checked = !!VIEW.font;
@@ -325,6 +338,7 @@ export function mountSettings(host, ctx = {}) {
   profile.addEventListener('change', () => ctx.api()?.setParam('profile', profile.value));
   fps.addEventListener('change', () => ctx.api()?.setParam('fps', +fps.value));
   iso.addEventListener('change', () => ctx.api()?.setParam('iso', iso.checked));
+  ai.addEventListener('change', () => ctx.api()?.setParam('aiProfile', ai.value));
   bigFont.addEventListener('change', () => { VIEW.font = bigFont.checked; applyView(); saveView(); });
   scan.addEventListener('change', () => { VIEW.scan = scan.checked; applyView(); saveView(); });
   closeBtn.addEventListener('click', () => close());

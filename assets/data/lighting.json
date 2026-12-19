@@ -88,6 +88,28 @@
       "y": 0.5,
       "bulbColor": "#ffe2bb",
       "bulbIntensity": 2.2
+    },
+    "loc_medbay": {
+      "layout": "inset",
+      "grid": [
+        3,
+        3
+      ],
+      "inset": [
+        6,
+        5
+      ],
+      "trim": [
+        6,
+        5
+      ],
+      "color": "#dff4ff",
+      "intensity": 9,
+      "distance": 9,
+      "decay": 1.8,
+      "y": 0.5,
+      "bulbColor": "#ffffff",
+      "bulbIntensity": 0.9
     }
   },
   "ceilingLamp": {
@@ -136,30 +158,104 @@
     }
   },
   "environment": {
+    "fixtures": [
+      { "azimuthDeg": -90, "elevationDeg": 8, "width": 86, "height": 2.1, "color": "#bee6ff", "intensity": 3.8 },
+      { "azimuthDeg": 180, "elevationDeg": 5, "width": 67, "height": 1.8, "color": "#9ce2ff", "intensity": 3.1 },
+      { "azimuthDeg": -90, "elevationDeg": -2, "width": 9, "height": 5, "color": "#38dfff", "intensity": 2.7 },
+      { "azimuthDeg": 98, "elevationDeg": 12, "width": 16, "height": 4, "color": "#ffac63", "intensity": 2.9 }
+    ],
     "_note": "Отражения сцены: своя карта окружения вместо белой студии RoomEnvironment. Строит src/world/environment.js — равнопромежуточная карта (v: 0 низ … 1 верх, u: азимут от +x к +z) из этих чисел, дальше PMREMGenerator.fromEquirectangular. Ни файлов, ни геометрии: тёмное помещение станции, янтарный свет сверху-сбоку, холодный прибор напротив, полоса у горизонта. base — база (очень тёмный серо-синий; groundDim — насколько низ темнее верха, 1 — как верх); warm и cold — источники (color, intensity, azimuthDeg и elevationDeg — направление: азимут от +x к +z, наклон над горизонтом; spreadDeg — полуугол конуса, falloff — мягкость края); horizon — полоса по горизонту (heightDeg — её полуширина). Направление warm повторяет key из lighting3: отражения и тени приходят с одной стороны.",
-    "size": { "width": 512, "height": 256 },
-    "base": { "color": "#243040", "intensity": 1, "groundDim": 0.45 },
-    "warm": { "color": "#ffb066", "intensity": 3, "azimuthDeg": 36, "elevationDeg": 46, "spreadDeg": 42, "falloff": 2 },
-    "cold": { "color": "#5f8dab", "intensity": 1.8, "azimuthDeg": -144, "elevationDeg": 10, "spreadDeg": 10, "falloff": 3 },
-    "horizon": { "color": "#9fb8d6", "intensity": 0.55, "heightDeg": 5 }
+    "size": {
+      "width": 512,
+      "height": 256
+    },
+    "base": {
+      "color": "#536373",
+      "intensity": 1.17,
+      "groundDim": 0.71
+    },
+    "warm": {
+      "color": "#ffcf92",
+      "intensity": 2.4,
+      "azimuthDeg": 42,
+      "elevationDeg": 43,
+      "spreadDeg": 38,
+      "falloff": 2
+    },
+    "cold": {
+      "color": "#67bcdc",
+      "intensity": 4.25,
+      "azimuthDeg": -138,
+      "elevationDeg": 17,
+      "spreadDeg": 26,
+      "falloff": 3
+    },
+    "horizon": {
+      "color": "#9fb8d6",
+      "intensity": 0.82,
+      "heightDeg": 4
+    }
+  },
+  "deckReflection": {
+    "environment": {
+      "base": { "color": "#61696b", "intensity": 1.04, "groundDim": 0.61 },
+      "warm": { "color": "#ffdfb6", "intensity": 2.28, "azimuthDeg": 37, "elevationDeg": 51, "spreadDeg": 42, "falloff": 2 },
+      "cold": { "color": "#b1d7de", "intensity": 2.68, "azimuthDeg": -138, "elevationDeg": 17, "spreadDeg": 31, "falloff": 3 },
+      "horizon": { "color": "#b3babc", "intensity": 0.72, "heightDeg": 5 }
+    },
+    "verticalFixtures": [
+      { "azimuthDeg": 62, "elevationDeg": -28, "width": 8, "height": 28, "color": "#dce9ed", "intensity": 2.55 },
+      { "azimuthDeg": 73, "elevationDeg": -24, "width": 2.8, "height": 20, "color": "#edf1ef", "intensity": 1.25 },
+      { "azimuthDeg": -118, "elevationDeg": -32, "width": 8, "height": 24, "color": "#ffdbb0", "intensity": 2.25 },
+      { "azimuthDeg": -24, "elevationDeg": -17, "width": 5, "height": 26, "color": "#c4dce1", "intensity": 2.2 },
+      { "azimuthDeg": 153, "elevationDeg": -21, "width": 6, "height": 28, "color": "#ffe9c9", "intensity": 1.6 }
+    ],
+    "actors": { "max": true },
+    "actorColor": "#253341",
+    "actorParts": [
+      [0, 1.68, 0.15, 0.18, 0.16], [0, 1.15, 0.33, 0.5, 0.21],
+      [-0.14, 0.42, 0.13, 0.45, 0.14], [0.14, 0.42, 0.13, 0.45, 0.14]
+    ],
+    "probeDensity": 16,
+    "contactHeight": 0.48,
+    "bounce": 0.42,
+    "floorAlbedo": "#99a6ae",
+    "wallAlbedo": "#708093",
+    "spreadM": 1.8,
+    "softnessM": 0.23,
+    "stripFlux": 1.25,
+    "idleShadowMs": 185,
+    "minReflectionMs": 42,
+    "room": "loc_main",
+    "width": { "potato": 0, "opt": 384, "max": 640 },
+    "maxTriangles": 17500,
+    "minAreaM2": 0.00115,
+    "tolerancePx": 0.32,
+    "maxMeshTriangles": 12000,
+    "baseTolerance": 0.025,
+    "screenCoverage": 0.16,
+    "strength": 0.58,
+    "body": 0.16,
+    "emission": 0.58,
+    "screen": "#9bd3da"
   },
   "lighting3": {
     "_comment": "Свет из трёх уровней: key — снаружи кадра, strips — встроен в стены, accents — в объектах. Ни одной лампы над полом.",
     "arrival": {
       "ambient": {
-        "_note": "Заливка срезана с 0.35 до 0.08: вместе с hemi она давала 0.8 ровного света поверх key — комната освещена целиком, тёмных провалов не было. В ноль не уходит: чёрные углы читаются как дыра, а не как тень.",
-        "color": "#20242a",
-        "intensity": 0.08
+        "_note": "Слабый рассеянный свет сохраняет детали в тенях стыков и костюмов.",
+        "color": "#a4aab0",
+        "intensity": 0.14
       },
       "hemi": {
-        "sky": "#5a6470",
-        "ground": "#12100e",
-        "intensity": 0.15
+        "sky": "#acc2ce",
+        "ground": "#8c7c6c",
+        "intensity": 0.93
       },
       "key": {
         "_note": "Источник вне кадра, высоко и сбоку: тени объектов ложатся на пол. position и target — НЕ мировые точки, а направление от центра комнаты: цель ставится в центр room.rect, позиция — та же точка плюс смещение (position − target), растянутое, если конус прожектора не накрывает диагональ комнаты; см. keyAnchor в src/world/lighting3.js. decay 0 — физический спад Three (decay 2) гасит источник на 25 м почти в ноль, и теней от него не видно; яркость берётся из intensity как есть. shadowMap/shadowBias — карта теней, shadowMargin/shadowNear/shadowFar — камера теней по room.rect.",
-        "color": "#ffcf9a",
-        "intensity": 2.5,
+        "color": "#fff0df",
+        "intensity": 2.7,
         "position": [
           10,
           18,
@@ -170,22 +266,22 @@
           0,
           0
         ],
-        "angle": 0.9,
-        "penumbra": 0.7,
+        "angle": 0.77,
+        "penumbra": 0.48,
         "decay": 0,
         "castShadow": true,
         "shadowMap": 2048,
         "shadowMargin": 2,
         "shadowNear": 1,
         "shadowFar": 40,
-        "shadowBias": -0.0005,
-        "shadowNormalBias": 0.02
+        "shadowBias": -0.00024,
+        "shadowNormalBias": 0.012
       },
       "strips": {
         "_note": "Полосы — элементы конструкции, а не освещение объёма. Оставлены на двух дальних стенах (n и w — те, что видит изометрия, они же противоположны key): 4 полосы вместо 8. lightScale срезает дистанцию лампы полосы относительно её длины — свечение держится у стены, а не заливает комнату (14 м стена → ~4.5 м дистанции).",
-        "color": "#8fd8ff",
-        "intensity": 1.1,
-        "width": 0.08,
+        "color": "#a5cddd",
+        "intensity": 0.85,
+        "width": 0.05,
         "offsetBottom": 0.25,
         "offsetTop": 2.6,
         "lightScale": 0.32,
@@ -201,14 +297,14 @@
             "id": "workbench",
             "_note": "Потолочный прожектор над рабочими местами: левее и чуть дальше центра, пятно на полу ~2.5 м. Главное пятно кадра — то, что заменило ровную заливку.",
             "kind": "spot",
-            "color": "#ffb066",
-            "intensity": 5.5,
+            "color": "#ffbe78",
+            "intensity": 13,
             "distance": 6,
             "decay": 1.5,
-            "x": -0.28,
-            "z": 0.18,
+            "x": -0.34,
+            "z": -0.13,
             "drop": 0.3,
-            "angle": 0.72,
+            "angle": 0.85,
             "penumbra": 0.6
           },
           {
@@ -216,7 +312,7 @@
             "_note": "Плафон в западном углу у технического отсека: высота ~1.8 м, тёплое пятно на западной стене — второй яркий участок кадра, чтобы центр не был единственным.",
             "kind": "point",
             "color": "#ff9d4d",
-            "intensity": 2.4,
+            "intensity": 6.5,
             "distance": 4.5,
             "decay": 1.8,
             "x": -0.8,
@@ -225,24 +321,37 @@
           },
           {
             "id": "corner_south",
-            "_note": "Плафон у южного входа (ближний угол кадра): подсвечивает угол, который key не накрывает, и держит рамку пятном вместо заливки.",
+            "_note": "Холодный боковой свет со стороны раздачи отделяет костюм от настила и перегородки.",
             "kind": "point",
-            "color": "#ffa24f",
-            "intensity": 2.0,
-            "distance": 4,
+            "color": "#c8efff",
+            "intensity": 9.7,
+            "distance": 4.6,
             "decay": 1.8,
-            "x": 0.74,
-            "z": -0.7,
-            "drop": 1.9
+            "x": 0.36,
+            "z": 0.38,
+            "drop": 0.71
+          },
+          {
+            "id": "access",
+            "kind": "spot",
+            "color": "#ffa756",
+            "intensity": 15,
+            "distance": 5.8,
+            "decay": 1.5,
+            "x": 0,
+            "z": 0.79,
+            "drop": 0.22,
+            "angle": 0.84,
+            "penumbra": 0.78
           }
         ]
       },
       "accents": {
         "_note": "Акценты — свет внутри объектов (уровень 3). terminal усилен с 1.2/3 до 2.4/3.5: четвёртый тёплый источник схемы стоит там же, у экрана терминала.",
         "terminal": {
-          "color": "#37e6ff",
-          "intensity": 2.4,
-          "distance": 3.5
+          "color": "#34e4ff",
+          "intensity": 2.26,
+          "distance": 4.2
         },
         "alarm": {
           "color": "#ff4757",

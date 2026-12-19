@@ -7,6 +7,7 @@
    по умолчанию — пустой сеанс: открыты только записи с discover.always.
    ========================================================= */
 import { t } from '../i18n.js';
+import { host as coreHost } from '../core.js';
 
 const DEFAULT_DATA_URL = new URL('../../assets/data/codex.json', import.meta.url).href;
 const DEFAULT_SCENE = new URL('../../assets/img/bg_arrival.png', import.meta.url).href;
@@ -50,6 +51,14 @@ function fmtTime(sec) {
   const s = Math.floor(sec % 60);
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+
+/* Перевод строки из данных кодекса: ключ -> ru.json, fallback на само значение. */
+function tx(key) {
+  if (key == null || key === '') return key || '';
+  const v = t(key);
+  return v != null ? v : key;
+}
+
 
 export async function loadCodexData(url) {
   const res = await fetch(url || DEFAULT_DATA_URL, { cache: 'no-store' });
@@ -108,7 +117,7 @@ export async function mountCodex(host, opts = {}) {
 
   function levelName(n) {
     const l = levels.filter((x) => x.n === n)[0];
-    return l ? l.name : t('cx2.level_default', { n });
+    return l ? tx(l.name) : t('cx2.level_default', { n });
   }
 
   function hasItem(id) {
@@ -188,11 +197,20 @@ export async function mountCodex(host, opts = {}) {
       if (status === 'hidden') return;
       const en = entries[id];
       if (view.q) {
-        let hay = (en.title + ' ' + (en.tags || []).join(' ')).toLowerCase();
+        let hay = (tx(en.title) + ' ' + (en.tags || []).map(tx).join(' ')).toLowerCase();
         if (status === 'read' || status === 'new') {
-          hay += ' ' + (en.blocks || []).map((b) => (
-            b.text || (b.items || []).join(' ') || (b.transcript || []).join(' ') || ''
-          )).join(' ').toLowerCase();
+          hay += ' ' + (en.blocks || []).map((b) => {
+            const parts = [];
+            if (b.text) parts.push(tx(b.text));
+            if (b.caption) parts.push(tx(b.caption));
+            if (b.title) parts.push(tx(b.title));
+            if (b.by) parts.push(tx(b.by));
+            if (b.reason) parts.push(tx(b.reason));
+            if (Array.isArray(b.items)) parts.push(...b.items.map(tx));
+            if (Array.isArray(b.transcript)) parts.push(...b.transcript.map(tx));
+            if (Array.isArray(b.rows)) b.rows.forEach((r) => { if (Array.isArray(r)) parts.push(...r.map((c) => typeof c === 'string' ? tx(c) : '')); });
+            return parts.join(' ');
+          }).join(' ').toLowerCase();
         }
         if (hay.indexOf(q) < 0) return;
       } else if (en.section !== view.section) {
@@ -208,7 +226,7 @@ export async function mountCodex(host, opts = {}) {
     out.sort((a, b) => {
       const d = STATUS_ORDER[statusOf(a)] - STATUS_ORDER[statusOf(b)];
       if (d) return d;
-      return entries[a].title.localeCompare(entries[b].title, 'ru');
+      return tx(entries[a].title).localeCompare(tx(entries[b].title), 'ru');
     });
     return out;
   }
@@ -302,7 +320,7 @@ export async function mountCodex(host, opts = {}) {
       g.appendChild(name);
       let line = '';
       const rows = [];
-      (sec.desc || '').split(' ').forEach((w) => {
+      tx(sec.desc || '').split(' ').forEach((w) => {
         if ((line + ' ' + w).trim().length > 26) { rows.push(line.trim()); line = w; } else line += ' ' + w;
       });
       if (line.trim()) rows.push(line.trim());
@@ -458,9 +476,9 @@ export async function mountCodex(host, opts = {}) {
         const row = el('div', 'cx-lvl' + (l.n === lv ? ' is-now' : l.n < lv ? ' is-have' : ' is-need'));
         row.appendChild(el('span', 'cx-lvl__n', String(l.n)));
         const m = el('div', 'cx-lvl__m');
-        m.appendChild(el('div', 'cx-lvl__t', l.name));
-        m.appendChild(el('div', 'cx-lvl__d', l.desc));
-        m.appendChild(el('div', 'cx-lvl__h', t('cx2.condition', { text: l.how })));
+        m.appendChild(el('div', 'cx-lvl__t', tx(l.name)));
+        m.appendChild(el('div', 'cx-lvl__d', tx(l.desc)));
+        m.appendChild(el('div', 'cx-lvl__h', t('cx2.condition', { text: tx(l.how) })));
         row.appendChild(m);
         row.appendChild(el('span', 'cx-lvl__s', l.n === lv ? t('cx2.lvl_current') : l.n < lv ? t('cx2.lvl_passed') : t('cx2.lvl_closed')));
         wrap.appendChild(row);
@@ -480,7 +498,7 @@ export async function mountCodex(host, opts = {}) {
     btn.type = 'button';
     top.appendChild(btn);
     const meta = el('div', 'cx-audio__meta');
-    meta.appendChild(el('div', 'cx-audio__t', b.title || t('cx2.audio_default_title')));
+    meta.appendChild(el('div', 'cx-audio__t', b.title ? tx(b.title) : t('cx2.audio_default_title')));
     const note = el('div', 'cx-audio__note', t('cx2.audio_note'));
     meta.appendChild(note);
     top.appendChild(meta);
@@ -494,7 +512,7 @@ export async function mountCodex(host, opts = {}) {
     const trBtn = el('button', 'cx-audio__trbtn', t('cx2.transcript'));
     trBtn.type = 'button';
     const tr = el('div', 'cx-audio__tr');
-    (b.transcript || []).forEach((line) => tr.appendChild(el('p', null, line)));
+    (b.transcript || []).forEach((line) => tr.appendChild(el('p', null, tx(line))));
     trBtn.addEventListener('click', () => tr.classList.toggle('is-open'));
     row.appendChild(trBtn);
     row.appendChild(tr);
@@ -530,25 +548,25 @@ export async function mountCodex(host, opts = {}) {
 
   function renderBlocks(host2, blocks) {
     (blocks || []).forEach((b, bi) => {
-      if (b.t === 'p') host2.appendChild(el('p', 'cx-p', b.text));
-      else if (b.t === 'h') host2.appendChild(el('h3', 'cx-h', b.text));
-      else if (b.t === 'note') host2.appendChild(el('div', 'cx-note', b.text));
-      else if (b.t === 'stamp') host2.appendChild(el('div', 'cx-stamp', b.text));
+      if (b.t === 'p') host2.appendChild(el('p', 'cx-p', tx(b.text)));
+      else if (b.t === 'h') host2.appendChild(el('h3', 'cx-h', tx(b.text)));
+      else if (b.t === 'note') host2.appendChild(el('div', 'cx-note', tx(b.text)));
+      else if (b.t === 'stamp') host2.appendChild(el('div', 'cx-stamp', tx(b.text)));
       else if (b.t === 'quote') {
         const q = el('blockquote', 'cx-quote');
-        q.appendChild(el('p', null, b.text));
-        if (b.by) q.appendChild(el('cite', null, b.by));
+        q.appendChild(el('p', null, tx(b.text)));
+        if (b.by) q.appendChild(el('cite', null, tx(b.by)));
         host2.appendChild(q);
       } else if (b.t === 'list' || b.t === 'num') {
         const list = el(b.t === 'num' ? 'ol' : 'ul', 'cx-list');
-        (b.items || []).forEach((text) => list.appendChild(el('li', null, text)));
+        (b.items || []).forEach((text) => list.appendChild(el('li', null, tx(text))));
         host2.appendChild(list);
       } else if (b.t === 'kv') {
         const kv = el('div', 'cx-kv');
         (b.rows || []).forEach((r) => {
           const row = el('div', 'cx-kv__row');
-          row.appendChild(el('span', 'cx-kv__k', r[0]));
-          row.appendChild(el('b', 'cx-kv__v', r[1]));
+          row.appendChild(el('span', 'cx-kv__k', tx(r[0])));
+          row.appendChild(el('b', 'cx-kv__v', tx(r[1])));
           kv.appendChild(row);
         });
         host2.appendChild(kv);
@@ -557,11 +575,12 @@ export async function mountCodex(host, opts = {}) {
         const box = el('div', 'cx-redact' + (level() >= need ? ' is-open' : ''));
         box.appendChild(el('div', 'cx-redact__bar',
           level() >= need ? t('cx2.redact_open', { n: need }) : t('cx2.redact_closed')));
-        if (level() >= need) box.appendChild(el('p', 'cx-p', b.text));
-        else box.appendChild(el('div', 'cx-redact__why', b.reason || t('cx2.redact_why')));
+        if (level() >= need) box.appendChild(el('p', 'cx-p', tx(b.text)));
+        else box.appendChild(el('div', 'cx-redact__why', b.reason ? tx(b.reason) : t('cx2.redact_why')));
         host2.appendChild(box);
       } else if (b.t === 'link') {
-        const lb = el('button', 'cx-link', '→ ' + (b.text || (entries[b.to] && entries[b.to].title) || b.to));
+        const linkText = b.text ? tx(b.text) : (entries[b.to] ? tx(entries[b.to].title) : b.to);
+        const lb = el('button', 'cx-link', '→ ' + linkText);
         lb.type = 'button';
         lb.addEventListener('click', () => select(b.to));
         host2.appendChild(lb);
@@ -569,21 +588,21 @@ export async function mountCodex(host, opts = {}) {
         const fig = el('figure', 'cx-fig');
         const img = document.createElement('img');
         img.className = 'cx-fig__img';
-        img.alt = b.caption || '';
+        img.alt = b.caption ? tx(b.caption) : '';
         img.src = b.src || '';
-        img.addEventListener('click', () => { if (b.src) openLightbox(b.src, b.caption); });
+        img.addEventListener('click', () => { if (b.src) openLightbox(b.src, b.caption ? tx(b.caption) : ''); });
         img.addEventListener('error', () => {
           fig.classList.add('is-broken');
           if (!fig.querySelector('.cx-fig__miss')) fig.appendChild(el('div', 'cx-fig__miss', t('cx2.image_missing')));
         });
         fig.appendChild(img);
-        if (b.caption) fig.appendChild(el('figcaption', 'cx-fig__cap', b.caption));
+        if (b.caption) fig.appendChild(el('figcaption', 'cx-fig__cap', tx(b.caption)));
         host2.appendChild(fig);
       } else if (b.t === 'svg') {
         const draw = DRAW[b.draw];
         if (draw) {
           const node = draw();
-          if (b.caption) node.appendChild(el('div', 'cx-fig__cap', b.caption));
+          if (b.caption) node.appendChild(el('div', 'cx-fig__cap', tx(b.caption)));
           host2.appendChild(node);
         }
       } else if (b.t === 'audio') {
@@ -668,8 +687,8 @@ export async function mountCodex(host, opts = {}) {
       b.type = 'button';
       b.setAttribute('data-test', 'cxsec_' + sec.id);
       const m = el('div', 'cx-nav__m');
-      m.appendChild(el('div', 'cx-nav__t', sec.title));
-      m.appendChild(el('div', 'cx-nav__h', sec.hint));
+      m.appendChild(el('div', 'cx-nav__t', tx(sec.title)));
+      m.appendChild(el('div', 'cx-nav__h', tx(sec.hint)));
       b.appendChild(m);
       b.appendChild(el('span', 'cx-nav__c', got + '/' + vis.length));
       b.addEventListener('click', () => {
@@ -702,7 +721,7 @@ export async function mountCodex(host, opts = {}) {
       row.setAttribute('data-test', 'cxrow_' + id);
       row.appendChild(el('span', 'cx-row__i', KIND_ICON[en.kind] || '▤'));
       const m = el('div', 'cx-row__m');
-      m.appendChild(el('div', 'cx-row__t', status === 'missing' ? t('cx2.redacted_title') : en.title));
+      m.appendChild(el('div', 'cx-row__t', status === 'missing' ? t('cx2.redacted_title') : tx(en.title)));
       let sub;
       if (status === 'missing') sub = t('cx2.missing_row', { source: sourceLabel(en) });
       else if (status === 'locked') sub = t('cx2.locked_row', { n: en.access, name: levelName(en.access) });
@@ -731,8 +750,8 @@ export async function mountCodex(host, opts = {}) {
     const sec = sectionOf(id);
 
     const head = el('div', 'cx-read__head');
-    head.appendChild(el('div', 'cx-read__kick', sec.kicker || ''));
-    head.appendChild(el('h2', 'cx-read__title', status === 'missing' ? t('cx2.not_found') : en.title));
+    head.appendChild(el('div', 'cx-read__kick', tx(sec.kicker || '')));
+    head.appendChild(el('h2', 'cx-read__title', status === 'missing' ? t('cx2.not_found') : tx(en.title)));
     const meta = el('div', 'cx-read__meta');
     [
       t(KIND_KEY[en.kind] || 'cx2.kind_text'),
@@ -756,7 +775,7 @@ export async function mountCodex(host, opts = {}) {
       lock.appendChild(el('div', 'cx-lock__t', t('cx2.locked_title')));
       lock.appendChild(el('p', 'cx-p', t('cx2.locked_text', { n: en.access, name: levelName(en.access) })));
       const lv = levels.filter((l) => l.n === en.access)[0];
-      if (lv) lock.appendChild(el('div', 'cx-lock__how', t('cx2.condition', { text: lv.how })));
+      if (lv) lock.appendChild(el('div', 'cx-lock__how', t('cx2.condition', { text: tx(lv.how) })));
       const toAccess = el('button', 'cx-link', t('cx2.to_levels'));
       toAccess.type = 'button';
       toAccess.addEventListener('click', () => select('cx_access'));
@@ -776,7 +795,7 @@ export async function mountCodex(host, opts = {}) {
     if (react && react.length) {
       const r = el('div', 'cx-react');
       r.appendChild(el('div', 'cx-react__t', t('cx2.react', { name: nameOf('heroes', st.hero).toUpperCase() })));
-      react.forEach((line) => r.appendChild(el('p', null, line)));
+      react.forEach((line) => r.appendChild(el('p', null, tx(line))));
       box.appendChild(r);
     }
 
@@ -789,7 +808,7 @@ export async function mountCodex(host, opts = {}) {
         const rst = statusOf(rid);
         if (rst === 'hidden') return;
         const b = el('button', 'cx-rel__i' + (rst === 'missing' ? ' is-miss' : rst === 'locked' ? ' is-lock' : ''),
-          rst === 'missing' ? t('cx2.redacted_related') : entries[rid].title);
+          rst === 'missing' ? t('cx2.redacted_related') : tx(entries[rid].title));
         b.type = 'button';
         b.addEventListener('click', () => select(rid));
         row.appendChild(b);
@@ -868,7 +887,8 @@ export async function mountCodex(host, opts = {}) {
   function markRead(id) {
     const en = entries[id];
     if (!en || !isOpen(id) || st.read[id]) return;
-    st.read[id] = Date.now();
+    /* запись открыта: флаг read:<id> ставится намерением setFact */
+    coreHost().dispatch({ name: 'setFact', payload: { id: 'read:' + id, silent: true } });
     refreshList();
   }
 
@@ -947,6 +967,8 @@ export async function mountCodex(host, opts = {}) {
   host.appendChild(root);
   render();
   document.addEventListener('keydown', onKey, true);
+  const onI18nReload = () => { if (!destroyed) render(); };
+  document.addEventListener('i18n:reload', onI18nReload);
 
   return {
     root,
@@ -962,6 +984,7 @@ export async function mountCodex(host, opts = {}) {
     destroy() {
       destroyed = true;
       document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('i18n:reload', onI18nReload);
       stopAudio();
       closeLightbox();
       if (root.parentNode) root.parentNode.removeChild(root);

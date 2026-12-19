@@ -1,8 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    src/world/fabrics/materials.js · материалы и текстуры фабрик геометрии.
-   Рецепт настила, стены и пропсов перенесён из эталона tools/style-stand.html.
-   Цвета — только из палитры модуля и из assets/data/materials.json,
-   числа — из assets/data/textures.json → fabrics. В коде ни чисел, ни цветов.
+   Панели станции читаются из локальных WebP, служебные карты получаем
+   в момент загрузки. Настройки материалов — assets/data/textures.json.
    Материалы и текстуры кешируются по палитре: на палитру ровно один экземпляр.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -33,6 +32,34 @@ export function markShared(resource) {
 /** Ресурс общий (из кеша) — освобождать при смене комнаты нельзя. */
 export function isSharedResource(resource) {
   return !!resource && SHARED.has(resource);
+}
+
+const TEXTURE_FIELDS = [
+  'map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
+  'alphaMap', 'aoMap', 'displacementMap', 'lightMap', 'specularMap',
+  'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap',
+  'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap',
+  'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap',
+  'specularColorMap', 'specularIntensityMap'
+];
+
+/* У каждого экземпляра свой Skeleton с boneTexture. Геометрия, материалы
+   и карты шаблонов переживают удаление клонов. Ресурс может встречаться
+   на нескольких мешах, поэтому освобождаем его один раз за обход. */
+export function disposeModel(root) {
+  const seen = new Set();
+  function release(resource) {
+    if (!resource || seen.has(resource) || isSharedResource(resource)) return;
+    seen.add(resource);
+    if (resource.isMaterial) for (const field of TEXTURE_FIELDS) release(resource[field]);
+    resource.dispose?.();
+  }
+  root.traverse(node => {
+    release(node.skeleton);
+    release(node.geometry);
+    if (Array.isArray(node.material)) node.material.forEach(release);
+    else release(node.material);
+  });
 }
 
 /** Забыть общие ресурсы вместе с кешами. Без вызова пометки и кеши живут до
@@ -172,246 +199,316 @@ function texture(canvas, srgb) {
   return markShared(t);
 }
 
-/* ── настил ───────────────────────────────────────────────────────────── */
-function floorTextures(pal) {
-  const T = FABRICS.floor;
-  const S = T.size;
-  const pxm = S / T.tileM;
-  const map = canvasOf(S, S), g = map.getContext('2d');
-  const wear = canvasOf(S, S), wg = wear.getContext('2d');
-  const next = random(T.seed);
-  const shadow = FABRICS.overlay.shadow;
-  const colorOf = function (name) { return name === 'rust' ? (RUST || pal.grime) : pal[name]; };
-
-  /* прорезиненный настил */
-  g.fillStyle = shade(pal[T.base.color], T.base.shade);
-  g.fillRect(0, 0, S, S);
-  wg.fillStyle = T.wearCanvas.base;
-  wg.fillRect(0, 0, S, S);
-  speckle(g, S, S, T.speckle.base, colorOf, next);
-
-  /* рифление: тень, блик, тонкая кромка */
-  const R = T.ribs;
-  for (let y = 0; y < S; y += R.px + R.gapPx) {
-    g.fillStyle = rgba(shadow, R.shadowAlpha);
-    g.fillRect(0, y, S, R.px * R.shadowHeight);
-    g.fillStyle = rgba(pal.metal, R.hiAlpha);
-    g.fillRect(0, y + R.px * R.shadowHeight, S, R.hiPx);
-  }
-  for (let x = 0; x < S; x += R.px + R.gapPx) {
-    g.fillStyle = rgba(shadow, R.sideAlpha);
-    g.fillRect(x, 0, R.px * R.sideWidth, S);
-  }
-
-  /* металлические полосы-стыки плит настила */
-  const PL = T.plates;
-  const step = PL.stepM * pxm, band = PL.bandM * pxm;
-  const strip = function (x, y, sw, sh) {
-    g.fillStyle = tone(pal.metal, PL.shade, PL.alpha);
-    g.fillRect(x, y, sw, sh);
-    g.fillStyle = tone(pal.metal, PL.hiShade, PL.hiAlpha);
-    g.fillRect(x, y, sw, PL.hiPx);
-    wg.fillStyle = T.wearCanvas.strip;
-    wg.fillRect(x, y, sw, sh);
-  };
-  for (let x = step; x < S - 1; x += step) strip(x - band / 2, 0, band, S);
-  for (let y = step; y < S - 1; y += step) strip(0, y - band / 2, S, band);
-
-  /* заклёпки по полосам */
-  const RV = PL.rivets;
-  for (let x = step; x < S - 1; x += step) {
-    for (let y = band * RV.startBand; y < S; y += band * RV.bandStep) {
-      const r = band * RV.rBand;
-      g.fillStyle = tone(pal.metal, RV.hiShade, RV.hiAlpha);
-      dot(g, x, y, r);
-      g.fillStyle = rgba(shadow, RV.shadowAlpha);
-      dot(g, x + RV.shadowOffset, y + RV.shadowOffset, r);
-      g.fillStyle = tone(pal.metal, RV.coreShade, RV.coreAlpha);
-      dot(g, x, y, r * RV.coreR);
+/* Участок чистой обшивки из того же листа подменяет отдельные детали.
+   Растушёвка по краям оставляет швы и градиент освещения самого листа. */
+function wallStrip(image, cfg) {
+  const S = Math.min(image.width, 1024);
+  const strip = canvasOf(S * cfg.variants.length, S), ctx = strip.getContext('2d');
+  const blank = cfg.blank;
+  const patch = canvasOf(S, S), g = patch.getContext('2d');
+  function cover(left, [x, y, w, h]) {
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(image, ...blank.source.map(n => n * image.width), 0, 0, S, S);
+    g.globalCompositeOperation = 'destination-in';
+    for (const horizontal of [true, false]) {
+      const fade = g.createLinearGradient(0, 0, horizontal ? S : 0, horizontal ? 0 : S);
+      const edge = blank.feather / (horizontal ? w : h);
+      fade.addColorStop(0, 'transparent');
+      fade.addColorStop(edge, 'black');
+      fade.addColorStop(1 - edge, 'black');
+      fade.addColorStop(1, 'transparent');
+      g.fillStyle = fade;
+      g.fillRect(0, 0, S, S);
     }
+    ctx.drawImage(patch, left + x * S, y * S, w * S, h * S);
   }
-
-  /* трафареты отсеков на полу */
-  for (const st of T.stencils) {
-    stamp(g, S * st.xFrac, S * st.yFrac, st.text, colorOf(st.color), S * st.sizeFrac, st.alpha,
-      next, FABRICS.stencilWear, pal.grime);
-  }
-
-  /* затёртости, грязь, потёки */
-  const SC = T.scuffs;
-  for (let i = 0; i < SC.count; i++) {
-    const x = next() * S, y = next() * S, l = SC.lenMin + next() * (SC.lenMax - SC.lenMin);
-    g.save();
-    g.translate(x, y);
-    g.rotate(next() * Math.PI);
-    g.fillStyle = rgba(colorOf(SC.colors[(next() * SC.colors.length) | 0]), SC.aMin + next() * (SC.aMax - SC.aMin));
-    g.fillRect(0, 0, l, SC.hMin + next() * (SC.hMax - SC.hMin));
-    g.restore();
-  }
-  speckle(g, S, S, T.speckle.wear, colorOf, next);
-  speckle(g, S, S, T.speckle.rust, colorOf, next);
-
-  return { map: texture(map), wear: texture(wear, false) };
+  cfg.variants.forEach((variant, i) => {
+    ctx.drawImage(image, i * S, 0, S, S);
+    if (variant !== 'service') for (const rect of blank.handles) cover(i * S, rect);
+    if (variant === 'plain') cover(i * S, blank.vent);
+  });
+  return strip;
 }
 
-/* ── стена ────────────────────────────────────────────────────────────── */
-function wallTextures(pal) {
-  const T = FABRICS.wall;
-  const W = T.sizeW, H = T.sizeH;
-  const map = canvasOf(W, H), g = map.getContext('2d');
-  const bump = canvasOf(W, H), bg = bump.getContext('2d');
-  const rough = canvasOf(W, H), rg = rough.getContext('2d');
-  const next = random(T.seed);
-  const shadow = FABRICS.overlay.shadow;
-  const colorOf = function (name) { return name === 'rust' ? (RUST || pal.grime) : pal[name]; };
-
-  g.fillStyle = pal[T.base.color];
-  g.fillRect(0, 0, W, H);
-  bg.fillStyle = T.canvases.bumpBase;
-  bg.fillRect(0, 0, W, H);
-  rg.fillStyle = T.canvases.roughBase;
-  rg.fillRect(0, 0, W, H);
-  speckle(g, W, H, T.speckle, colorOf, next);
-
-  /* панели: сетка + фаска */
-  const P = T.panels;
-  const cw = W / P.cols, ch = H / P.rows;
-  for (let i = 0; i < P.cols; i++) {
-    for (let j = 0; j < P.rows; j++) {
-      const x = i * cw, y = j * ch;
-      const fill = P.fills[(i + j) % P.fills.length];
-      g.fillStyle = rgba(pal[fill.color], fill.alpha);
-      g.fillRect(x + P.insetPx, y + P.insetPx, cw - P.insetPx * 2, ch - P.insetPx * 2);
-      g.strokeStyle = tone(pal.metal, P.bevel.hiShade, P.bevel.hiAlpha);
-      g.lineWidth = P.bevel.hiWidth;
-      g.beginPath();
-      g.moveTo(x + P.bevel.insetPx, y + ch - P.bevel.insetPx);
-      g.lineTo(x + P.bevel.insetPx, y + P.bevel.insetPx);
-      g.lineTo(x + cw - P.bevel.insetPx, y + P.bevel.insetPx);
-      g.stroke();
-      g.strokeStyle = rgba(pal.grime, P.shadeEdge.darkAlpha);
-      g.lineWidth = P.shadeEdge.darkWidth;
-      g.beginPath();
-      g.moveTo(x + cw - P.bevel.insetPx, y + P.bevel.insetPx);
-      g.lineTo(x + cw - P.bevel.insetPx, y + ch - P.bevel.insetPx);
-      g.lineTo(x + P.bevel.insetPx, y + ch - P.bevel.insetPx);
-      g.stroke();
-      rg.fillStyle = rgba(shadow, P.roughInset.alpha);
-      rg.fillRect(x + P.roughInset.px, y + P.roughInset.px, cw - P.roughInset.px * 2, ch - P.roughInset.px * 2);
+/* В одной линейной текстуре R задаёт высоту, G шероховатость, B металл.
+   Два холста получают одни контуры в метрах. Потёртости краски и пятна
+   не участвуют в расчёте рельефа. */
+// Общая раскладка для тиснения и выступающих граней решётки.
+export function deckLayout() {
+  const D = FABRICS.floor.surface.deck, next = random(D.seed);
+  const span = FABRICS.floor.tileM * D.tiles, bays = [];
+  let left = 0;
+  for (const [i, width] of D.bandsM.entries()) {
+    const rack = D.grates.includes(i);
+    const x = left + D.runnerM, w = width - D.runnerM;
+    for (let y = 0; y < span;) {
+      const len = D.lengthsM[Math.floor(next() * D.lengthsM.length)];
+      const h = span - y < len + 1 ? span - y : len;
+      const grate = rack && next() > 0.18;
+      const tint = grate ? 0 : next(), stripe = rack && next() > 0.58;
+      const bars = [];
+      if (grate) {
+        const count = Math.round((w - 0.14) / D.pitchM), pitch = (w - 0.14) / count;
+        for (let j = 0; j < count; j++) {
+          bars.push({ x: x + 0.07 + (j + (1 - D.barFraction) / 2) * pitch,
+            y: y + 0.074, w: pitch * D.barFraction, h: h - 0.148 });
+        }
+      }
+      bays.push({ left, x, y, w, h, tint, stripe, bars });
+      y += h;
     }
+    left += width;
   }
+  return bays;
+}
 
-  /* сварные стыки по сетке: горелая кайма, канавка, капли-валики */
-  const WD = T.weld;
-  const weld = function (x1, y1, x2, y2) {
-    g.lineCap = 'round';
-    g.strokeStyle = rgba(RUST || pal.grime, WD.scorchAlpha);
-    g.lineWidth = WD.width * WD.scorchWidth;
-    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-    g.strokeStyle = rgba(pal.grime, WD.darkAlpha);
-    g.lineWidth = WD.width;
-    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-    bg.strokeStyle = WD.bump;
-    bg.lineWidth = WD.width;
-    bg.beginPath(); bg.moveTo(x1, y1); bg.lineTo(x2, y2); bg.stroke();
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const n = Math.max(WD.minBeads, Math.round(len / WD.step));
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
-      const r = WD.beadR * (WD.beadScaleMin + next() * (WD.beadScaleMax - WD.beadScaleMin));
-      g.fillStyle = tone(pal.metal, WD.beadShade, WD.beadAlphaMin + next() * (WD.beadAlphaMax - WD.beadAlphaMin));
-      dot(g, x, y, r);
-      bg.fillStyle = WD.beadBump;
-      dot(bg, x, y, r);
-      rg.fillStyle = WD.beadRough;
-      dot(rg, x, y, r * WD.beadRoughR);
-    }
-  };
-  for (let i = 1; i < P.cols; i++) weld(i * cw, 0, i * cw, H);
-  for (let j = 1; j < P.rows; j++) weld(0, j * ch, W, j * ch);
-
-  /* заклёпки вдоль стыков */
-  const RV = T.rivets;
-  const rivet = function (x, y) {
-    const r = WD.width * RV.rFactor;
-    g.fillStyle = rgba(shadow, RV.shadowAlpha);
-    dot(g, x + RV.offsetPx, y + RV.offsetPx, r);
-    g.fillStyle = tone(pal.metal, RV.hiShade, RV.hiAlpha);
-    dot(g, x, y, r);
-    g.fillStyle = tone(pal.metal, RV.loShade, RV.loAlpha);
-    dot(g, x + r * RV.loOffset, y + r * RV.loOffset, r * RV.loR);
-    bg.fillStyle = RV.bump;
-    dot(bg, x, y, r * RV.bumpR);
-  };
-  for (let i = 1; i < P.cols; i++) for (let y = RV.stepPx; y < H; y += RV.stepPx) rivet(i * cw, y);
-  for (let j = 1; j < P.rows; j++) for (let x = RV.stepPx; x < W; x += RV.stepPx) rivet(x, j * ch);
-
-  /* кант сверху, плинтус снизу, кабель-канал */
-  const B = T.bands;
-  g.fillStyle = rgba(pal.panel, B.top.alpha);
-  g.fillRect(0, 0, W, H * B.top.heightFrac);
-  g.fillStyle = tone(pal.metal, B.top.hiShade, B.top.hiAlpha);
-  g.fillRect(0, H * B.top.heightFrac, W, B.top.hiPx);
-  g.fillStyle = rgba(pal.grime, B.plinth.alpha);
-  g.fillRect(0, H * B.plinth.topFrac, W, H * B.plinth.heightFrac);
-  g.fillStyle = tone(pal.metal, B.plinth.hiShade, B.plinth.hiAlpha);
-  g.fillRect(0, H * B.plinth.topFrac, W, B.plinth.hiPx);
-  g.fillStyle = rgba(pal.grime, B.channel.alpha);
-  g.fillRect(0, H * B.channel.topFrac, W, H * B.channel.heightFrac);
-  g.fillStyle = tone(pal.metal, B.channel.hiShade, B.channel.hiAlpha);
-  g.fillRect(0, H * B.channel.topFrac + B.channel.hiPx, W, B.channel.hiPx);
-  const CL = B.clamps;
-  for (let x = W * CL.startFrac; x < W; x += W * CL.stepFrac) {
-    g.fillStyle = rgba(pal.metal, CL.alpha);
-    g.fillRect(x, H * CL.topFrac, CL.widthPx, H * CL.heightFrac);
-    g.fillStyle = rgba(shadow, CL.shadowAlpha);
-    g.fillRect(x + CL.shadowOffsetPx, H * CL.topFrac, CL.shadowWidthPx, H * CL.heightFrac);
-  }
-
-  /* нумерация отсека и трафареты */
-  for (const st of T.stencils) {
-    stamp(g, W * st.xFrac, H * st.yFrac, st.text, colorOf(st.color), H * st.sizeFrac, st.alpha,
-      next, FABRICS.stencilWear, pal.grime);
-  }
-
-  /* табличка */
-  const PT = T.plate;
-  g.fillStyle = rgba(shadow, PT.bgAlpha);
-  g.fillRect(W * PT.xFrac, H * PT.yFrac, W * PT.wFrac, H * PT.hFrac);
-  g.strokeStyle = rgba(pal.metal, PT.borderAlpha);
-  g.lineWidth = PT.borderWidth;
-  g.strokeRect(W * PT.xFrac, H * PT.yFrac, W * PT.wFrac, H * PT.hFrac);
-  const LN = PT.lines;
-  for (let i = 0; i < LN.count; i++) {
-    g.fillStyle = rgba(pal.metal, LN.alpha);
-    g.fillRect(W * LN.xFrac, H * LN.yFrac + i * H * LN.dyFrac,
-      W * (LN.wMinFrac + next() * (LN.wMaxFrac - LN.wMinFrac)), LN.heightPx);
-  }
-
-  /* ржавчина, потёки, царапины */
-  speckle(g, W, H, T.wear.rust, colorOf, next);
-  const ST = T.wear.streaks;
-  for (let i = 0; i < ST.count; i++) {
-    const x = next() * W, y = next() * H * ST.yMaxFrac, l = ST.lenMin + next() * (ST.lenMax - ST.lenMin);
-    const grad = g.createLinearGradient(x, y, x, y + l);
-    grad.addColorStop(0, rgba(pal.grime, ST.aMin + next() * (ST.aMax - ST.aMin)));
-    grad.addColorStop(1, rgba(pal.grime, ST.aEnd));
-    g.fillStyle = grad;
-    g.fillRect(x, y, ST.wMin + next() * (ST.wMax - ST.wMin), l);
-  }
-  const SK = T.wear.scratches;
-  for (let i = 0; i < SK.count; i++) {
-    const x = next() * W, y = next() * H, l = SK.lenMin + next() * (SK.lenMax - SK.lenMin);
+function deckArt(color, mask, cfg, detailed) {
+  const pbr = FABRICS.pbr;
+  const D = detailed ? { ...cfg.deck, wear: { ...cfg.deck.wear, ...pbr.wear } } : cfg.deck;
+  const span = FABRICS.floor.tileM * D.tiles, density = cfg.maskSize / span;
+  const contexts = [color, mask];
+  const wear = random(D.wear.seed);
+  const mill = random(D.seed);
+  for (const g of contexts) {
     g.save();
-    g.translate(x, y);
-    g.rotate((next() - 0.5) * SK.angleSpread);
-    g.fillStyle = tone(pal.metal, SK.shade, SK.aMin + next() * (SK.aMax - SK.aMin));
-    g.fillRect(0, 0, l, SK.hMin + next() * (SK.hMax - SK.hMin));
-    g.restore();
+    g.scale(density, density);
   }
+  function rect(kind, x, y, w, h) {
+    const finish = D.finishes[kind];
+    for (let i = 0; i < 2; i++) {
+      contexts[i].fillStyle = detailed && kind === 'lock' && !i ? pbr.lock : finish[i];
+      contexts[i].fillRect(x, y, w, h);
+    }
+  }
+  function bolt(x, y) {
+    for (let i = 0; i < 2; i++) {
+      const g = contexts[i];
+      g.fillStyle = D.finishes.joint[i];
+      dot(g, x, y, 0.024);
+      g.fillStyle = D.finishes.stud[i];
+      dot(g, x, y, 0.016);
+      g.fillStyle = D.finishes.rubber[i];
+      dot(g, x, y, 0.007);
+    }
+  }
+  // Короткие швы на несъёмном стрингере. Окалина и выступы совпадают
+  // в альбедо и в упакованных каналах рельефа, шероховатости и металла.
+  function stitch(x, y) {
+    const { weldLengthM, weldPitchM } = D.wear;
+    rect('socket', x, y, 0.043, weldLengthM);
+    for (let t = 0; t < weldLengthM; t += weldPitchM) {
+      rect('weld', x + 0.004 + mill() * 0.006, y + t, 0.031, weldPitchM * 0.72);
+    }
+  }
+  function latch(x, y, marked) {
+    rect('socket', x - 0.058, y - 0.204, 0.116, 0.408);
+    rect('lip', x - 0.058, y + 0.193, 0.116, 0.011);
+    rect('joint', x - 0.042, y - 0.134, 0.084, 0.268);
+    rect('rail', x - 0.023, y - 0.117, 0.046, 0.234);
+    rect('lip', x - 0.023, y - 0.117, 0.011, 0.234);
+    if (marked) rect('lock', x - 0.023, y - 0.069, 0.046, 0.138);
+    bolt(x, y - 0.166);
+    bolt(x, y + 0.166);
+  }
+  function brushedPlate(x, y, w, h, tint) {
+    color.fillStyle = D.plateTones[Math.floor(tint * D.plateTones.length)];
+    color.fillRect(x, y, w, h);
+    // Матовая окалина по краям и две нерегулярно заполированные колеи.
+    const track = mask.createLinearGradient(x, y, x + w, y);
+    for (const [u, value] of D.wear.track) {
+      track.addColorStop(u, value);
+    }
+    mask.fillStyle = track;
+    mask.fillRect(x, y, w, h);
+    // Листы с разной степенью полировки. Риски проката вытянуты вдоль
+    // прохода и затухают с мипами атласа, без шума в экранных координатах.
+    mask.fillStyle = '#a5d095';
+    mask.globalAlpha = tint * tint * 0.65;
+    mask.fillRect(x, y, w, h);
+    mask.globalAlpha = 1;
+    for (let i = 0; i < w * D.wear.brushPerM; i++) {
+      const u = x + (w - 1 / density) * mill();
+      const length = h * (0.12 + mill() * 0.86);
+      const v = y + (h - length) * mill();
+      const bright = mill() > 0.5;
+      color.fillStyle = bright ? 'rgba(246,245,232,.089)' : 'rgba(18,27,32,.10)';
+      mask.fillStyle = bright ? 'rgba(166,97,199,.24)' : 'rgba(164,202,159,.21)';
+      for (const g of contexts) g.fillRect(u, v, 1 / density, length);
+    }
+    for (const horizontal of [true, false]) {
+      const axis = horizontal ? w : h;
+      const fade = color.createLinearGradient(x, y, x + (horizontal ? w : 0), y + (horizontal ? 0 : h));
+      fade.addColorStop(0, 'rgba(19,24,28,.39)');
+      fade.addColorStop(0.054 / axis, 'rgba(19,24,28,0)');
+      fade.addColorStop(1 - 0.12 / axis, 'rgba(28,30,28,0)');
+      fade.addColorStop(1, 'rgba(28,30,28,.25)');
+      color.fillStyle = fade;
+      color.fillRect(x, y, w, h);
+    }
+    // Независимый генератор не смещает кассеты при изменении плотности штрихов.
+    const strokes = Math.floor(w * h * D.wear.strokesPerM2);
+    const total = strokes + Math.floor((w + h) * D.wear.edgeStrokesPerM);
+    for (let i = 0; i < total; i++) {
+      const edge = i >= strokes;
+      const length = 0.013 + wear() ** 2 * (edge ? 0.12 : 0.34);
+      const width = (0.5 + wear() * 0.94) / density;
+      const offset = wear() ** 3 * 0.035;
+      const side = wear() > 0.5;
+      const bright = edge || wear() > 0.5;
+      color.fillStyle = edge ? 'rgba(234,222,184,.48)'
+        : bright ? 'rgba(232,229,211,.21)' : 'rgba(38,34,29,.22)';
+      mask.fillStyle = edge ? '#b172ed' : bright ? '#aa94cb' : '#9bc488';
+      if (edge && i % 2) {
+        const start = x + wear() * (w - length);
+        for (const g of contexts) g.fillRect(start, y + (side ? offset : h - offset - width), length, width);
+      } else {
+        const u = edge ? (side ? offset : w - offset - width) : wear() * (w - width);
+        const start = y + wear() * (h - length);
+        for (const g of contexts) g.fillRect(x + u, start, width, length);
+      }
+    }
+  }
+  function bay({ x, y, w, h, bars, tint }) {
+    rect('rubber', x, y, w, h);
+    rect('rail', x + 0.009, y + 0.009, w - 0.018, h - 0.018);
+    rect('lip', x + 0.014, y + 0.014, w - 0.028, 0.009);
+    rect('joint', x + 0.058, y + 0.058, w - 0.116, h - 0.116);
+    if (bars.length) {
+      // Поперечные перемычки под ламелями, опора посередине кассеты.
+      for (let t = 0.21; t < h - 0.12; t += 0.27) {
+        rect('rubber', x + 0.06, y + t, w - 0.12, 0.032);
+      }
+      for (const bar of bars) {
+        rect('grate', bar.x, bar.y, bar.w, bar.h);
+        rect('lip', bar.x, bar.y, 0.009, bar.h);
+      }
+      rect('rail', x + 0.054, y + h / 2 - 0.026, w - 0.108, 0.052);
+    } else {
+      rect('plate', x + 0.077, y + 0.077, w - 0.154, h - 0.154);
+      rect('lip', x + 0.077, y + 0.077, 0.012, h - 0.154);
+      brushedPlate(x + 0.089, y + 0.089, w - 0.178, h - 0.178, tint);
+      for (const edge of [x + 0.166, x + w - 0.166]) {
+        for (const pos of [y + 0.15, y + h - 0.15]) {
+          rect('socket', edge - 0.069, pos - 0.046, 0.138, 0.092);
+          rect('rail', edge - 0.056, pos - 0.036, 0.112, 0.072);
+          bolt(edge, pos);
+        }
+        if (tint < (detailed ? pbr.latchChance : 0.68)) latch(edge, y + h / 2, tint < 0.38);
+      }
+    }
+    for (const edge of [x + 0.032, x + w - 0.032]) {
+      bolt(edge, y + 0.082);
+      bolt(edge, y + h - 0.082);
+    }
+  }
+  rect('joint', 0, 0, span, span);
+  for (const part of deckLayout()) {
+    const { left, y, stripe } = part;
+    if (!y) {
+      rect('rail', left + 0.018, 0, D.runnerM - 0.036, span);
+      rect('lip', left + 0.022, 0, 0.01, span);
+    }
+    bay(part);
+    stitch(left + D.runnerM / 2 - 0.019, y + part.h - 0.27);
+    if (part.bars.length) {
+      // Съёмная решётка крепится к поперечине двумя барашками.
+      for (const edge of [part.x + 0.115, part.x + part.w - 0.115]) {
+        rect('socket', edge - 0.052, y + part.h / 2 - 0.053, 0.104, 0.106);
+        bolt(edge, y + part.h / 2);
+      }
+    }
+    if (stripe) for (let k = 0; k < 3; k++) rect('paint', left + 0.037, y + 0.14 + k * 0.1, 0.054, 0.057);
+  }
+  for (const g of contexts) g.restore();
+}
 
-  return { map: texture(map), bump: texture(bump, false), rough: texture(rough, false) };
+function wallChannels(ctx, cfg) {
+  const S = cfg.maskSize;
+  const wear = random(FABRICS.floor.surface.deck.wear.seed);
+  ctx.save();
+  ctx.scale(S, S);
+  for (const variant of cfg.variants) {
+    function strip(color, x, y, w, h) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+    strip(variant === 'service' ? '#a9b665' : variant === 'plain' ? '#a9bf3e' : '#a9ab81', 0, 0, 1, 1);
+    // Тонкая пыль у цоколя и затёртая краска на выступах.
+    const dust = ctx.createLinearGradient(0, 0.69, 0, 0.86);
+    dust.addColorStop(0, 'rgba(169,218,57,0)');
+    dust.addColorStop(1, '#a9da39');
+    strip(dust, 0, 0.69, 1, 0.17);
+    for (const y of [0.14, 0.85]) {
+      strip('#60e534', 0, y - 0.016, 1, 0.032);
+      strip('#c790d4', 0, y + 0.017, 1, 0.008);
+      for (let i = 0; i < 80; i++) strip('#c977ed', wear() * 0.965, y + 0.016 + wear() * 0.008, wear() * 0.035, 0.002);
+    }
+    for (const x of [0, 0.455, 0.878]) {
+      strip('#75e235', x, 0.203, 0.007, 0.595);
+      strip('#b9a2b5', x + 0.007, 0.203, 0.004, 0.595);
+    }
+    if (variant !== 'plain') {
+      for (const x of [0.5, 0.641]) {
+        strip('#50f122', x, 0.265, 0.123, 0.111);
+        for (let k = 0; k < 9; k++) strip('#ac8bcf', x, 0.269 + k * 0.012, 0.123, 0.006);
+      }
+    }
+    if (variant === 'service') {
+      for (const x of [0.04, 0.894]) strip('#c983d9', x, 0.464, 0.014, 0.089);
+    }
+    ctx.translate(1, 0);
+  }
+  ctx.restore();
+}
+
+function surfaceMaps(section, detailed = false) {
+  const cfg = FABRICS[section].surface;
+  return textureSet(cfg.image + (detailed && cfg.deck ? ':pbr' : ''), () => {
+    const count = cfg.variants?.length || 1;
+    const canvas = typeof document === 'undefined' ? null : canvasOf(cfg.maskSize * count, cfg.maskSize);
+    const ctx = canvas?.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = cfg.neutral;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    const packed = canvas ? texture(canvas, false) : markShared(new THREE.Texture());
+    const map = markShared(new THREE.Texture());
+    map.repeat.x = packed.repeat.x = 1 / count;
+    if (cfg.deck) {
+      map.repeat.setScalar(1 / cfg.deck.tiles);
+      packed.repeat.copy(map.repeat);
+    }
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = FABRICS.anisotropy;
+    const url = new URL('../../../assets/img/' + cfg.image, import.meta.url);
+    map.name = cfg.image;
+    if (ctx && cfg.deck) {
+      map.image = canvasOf(cfg.maskSize, cfg.maskSize);
+      deckArt(map.image.getContext('2d'), ctx, cfg, detailed);
+      map.needsUpdate = true;
+      packed.needsUpdate = true;
+    } else if (ctx && typeof Image !== 'undefined') {
+      const image = new Image();
+      image.onload = function () {
+        map.image = wallStrip(image, cfg);
+        wallChannels(ctx, cfg);
+        map.needsUpdate = true;
+        packed.needsUpdate = true;
+      };
+      image.onerror = function () {
+        console.error('[fabrics] ' + url.href);
+        const base = canvasOf(1, 1);
+        const fill = base.getContext('2d');
+        fill.fillStyle = cfg.fallback;
+        fill.fillRect(0, 0, 1, 1);
+        map.image = base;
+        map.needsUpdate = true;
+      };
+      image.src = url.href;
+    }
+    return { map, bumpMap: packed, roughnessMap: packed, metalnessMap: packed };
+  });
 }
 
 /* ── кеши: одна текстура и один материал на палитру ───────────────────── */
@@ -429,31 +526,208 @@ function materialOf(id, make) {
   return m;
 }
 
-export function floorMaterial(palette) {
-  const key = paletteKey(palette);
-  const id = 'floor:' + key;
-  return materialOf(id, function () {
+// Периодическая интерполяция: последняя ячейка переходит в первую без шва.
+function variationLayer(next, cells) {
+  const grid = Float32Array.from({ length: cells * cells }, next);
+  return (u, v) => {
+    const x = u * cells, y = v * cells;
+    const i = Math.floor(x), j = Math.floor(y);
+    const a = THREE.MathUtils.smoothstep(x - i, 0, 1);
+    const b = THREE.MathUtils.smoothstep(y - j, 0, 1);
+    const row = j * cells, below = ((j + 1) % cells) * cells, right = (i + 1) % cells;
+    return (1 - b) * ((1 - a) * grid[row + i] + a * grid[row + right])
+      + b * ((1 - a) * grid[below + i] + a * grid[below + right]);
+  };
+}
+
+function variationMap() {
+  const { size, seed, tiles, platesPerTile, layers } = FABRICS.floor.surface.variation;
+  const next = random(seed);
+  const noise = layers.map(([cells]) => variationLayer(next, cells));
+  const tone = variationLayer(next, tiles * 2);
+  const count = tiles * platesPerTile;
+  const plates = Float32Array.from({ length: count * count }, next);
+  const bytes = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = (x + 0.5) / size, v = (y + 0.5) / size;
+      const i = (y * size + x) * 4;
+      let wet = 0;
+      for (let k = 0; k < noise.length; k++) wet += layers[k][1] * noise[k](u, v);
+      bytes[i] = 255 * wet;
+      bytes[i + 1] = 255 * tone(u, v);
+      bytes[i + 2] = 255 * plates[Math.floor(v * count) * count + Math.floor(u * count)];
+      bytes[i + 3] = 255 * next();
+    }
+  }
+  const map = new THREE.DataTexture(new Uint8Array(bytes.buffer), size, size);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return markShared(map);
+}
+
+function finishTexture(id, repeat = 1) {
+  return textureSet('finish:' + id, () => {
+    const url = new URL('../../../assets/img/r7-' + id + '.webp', import.meta.url);
+    const t = markShared(new THREE.TextureLoader().load(url.href));
+    t.name = id;
+    if (id.endsWith('-color')) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.setScalar(repeat);
+    t.anisotropy = FABRICS.anisotropy;
+    return t;
+  });
+}
+
+export function profileFinish(kind) {
+  if (typeof document === 'undefined' || !document.createElementNS) return {};
+  const spec = FABRICS.pbr[kind];
+  const repeat = MATS.architecture.finish.tileM / spec.tileM;
+  const arm = finishTexture(kind + '-arm', repeat);
+  return {
+    map: finishTexture(kind + '-color', repeat),
+    normalMap: finishTexture(kind + '-normal', repeat),
+    normalScale: new THREE.Vector2(spec.normal, spec.normal),
+    roughness: 1, metalness: 1, roughnessMap: arm, metalnessMap: arm
+  };
+}
+
+function panelMaterial(section, options, detailed = false) {
+  const material = new THREE.MeshStandardMaterial(options);
+  const cfg = FABRICS[section].surface;
+  const floor = section === 'floor';
+  const kind = floor ? 'steel' : 'paint';
+  const scan = detailed && typeof document !== 'undefined' && document.createElementNS && FABRICS.pbr[kind];
+  const maps = scan && {
+    finishColor: finishTexture(kind + '-color'), finishArm: finishTexture(kind + '-arm'),
+    finishNormal: finishTexture(kind + '-normal'), finishHeight: finishTexture(kind + '-height'),
+    finishGrime: finishTexture('grime')
+  };
+  const variation = textureSet('panelVariation', variationMap);
+  const period = FABRICS.floor.surface.variation.tiles;
+  if (floor) material.userData.deckRelief = { value: cfg.deck.recessM / (cfg.deck.tiles * FABRICS.floor.tileM) };
+  material.customProgramCacheKey = () => 'r7-panel-' + section + (scan ? '-pbr' : '');
+  material.onBeforeCompile = shader => {
+    if (scan) {
+      for (const [name, value] of Object.entries(maps)) shader.uniforms[name] = { value };
+      shader.uniforms.finishParams = { value: new THREE.Vector4(
+        scan.normal, scan.reliefM / scan.tileM, scan.heightMid, scan.meanLinear
+      ) };
+    }
+    shader.uniforms.panelVariation = { value: variation };
+    if (floor) shader.uniforms.deckRelief = material.userData.deckRelief;
+    shader.uniforms.panelParams = { value: new THREE.Vector4(
+      cfg.filmHeight, cfg.rimMetal,
+      cfg.wetPolish, cfg.toneRange
+    ) };
+    // У стен UV начинаются заново на каждом отрезке. Проекция на плоскость
+    // стены сохраняет непрерывность плёнки и после объединения геометрии.
+    shader.vertexShader = 'varying vec2 vPanelUv;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>', `#include <project_vertex>
+      vec3 panelPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+      vPanelUv = ${floor ? 'uv' : 'vec2(panelPos.x + panelPos.z, panelPos.y) / ' + FABRICS.wall.tileM[0].toFixed(4)}
+        / ${period.toFixed(4)};`);
+    // Все три служебные карты разделяют RGB и UV. Одна выборка для G/B
+    // оставляет бюджет второй выборки под плёнку. Bump остаётся штатным.
+    shader.fragmentShader = `varying vec2 vPanelUv;
+      ${scan ? 'uniform sampler2D finishColor, finishNormal, finishArm, finishHeight, finishGrime; uniform vec4 finishParams;' : ''}
+      uniform sampler2D panelVariation;
+      ${floor ? 'uniform float deckRelief;' : ''}
+      uniform vec4 panelParams;
+    ` + shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      vec3 coating = texture2D(roughnessMap, vRoughnessMapUv).rgb;
+      vec4 field = texture2D(panelVariation, vPanelUv);
+      float plate = field.g;
+      float flatPaint = smoothstep(panelParams.x * 0.65, panelParams.x, coating.r);
+      ${floor ? `
+      // Смещаем дно канавки под неподвижной губкой. При уменьшении до
+      // субпиксельных размеров остаётся фильтрованное затенение канавки.
+      vec3 deckEye = inverseTransformDirection(isOrthographic ? vec3(0., 0., 1.) : normalize(vViewPosition), viewMatrix);
+      float closeDetail = 1.0 - smoothstep(0.0008, 0.0022, length(fwidth(vRoughnessMapUv)));
+      vec2 recessUv = vRoughnessMapUv - vec2(deckEye.x, -deckEye.z)
+        * deckRelief * closeDetail / max(0.36, deckEye.y);
+      vec3 recess = texture2D(roughnessMap, recessUv).rgb;
+      float cavity = (1.0 - flatPaint) * (0.50 + 0.45 * max(0.0, recess.r - coating.r));
+      diffuseColor.rgb *= 1.0 - cavity;
+      ` : `
+      diffuseColor.rgb *= mix(0.64, 1.0, flatPaint);
+      diffuseColor.rgb *= mix(vec3(0.83,0.78,0.70),vec3(1.0),1.0 - smoothstep(0.70,0.90,coating.g));
+      `}
+      float rim = smoothstep(panelParams.y * 0.88, panelParams.y, coating.b);
+      // На полу плёнка остаётся вдоль заполированных колей. Шум
+      // модулирует толщину, но сам по себе не создаёт луж на сухом металле.
+      float film = ${floor
+        ? `(1.0 - smoothstep(0.41, 0.72, coating.g)) * (0.46 + field.r * 0.54)`
+        : `smoothstep(0.425, 0.625, field.r + (field.a - 0.5) * 0.09)`}
+        * flatPaint * (1.0 - rim);
+      diffuseColor.rgb *= 1.0 + panelParams.w * (plate - 0.5) * flatPaint;
+      diffuseColor.rgb *= mix(vec3(1.0), ${floor ? 'vec3(0.91, 0.94, 0.97)' : 'vec3(0.78, 0.83, 0.86)'}, film);
+      float roughnessFactor = max(0.24, roughness * coating.g - panelParams.z * film);
+      float metalnessFactor = metalness * coating.b;
+      ${scan ? `
+      vec2 metres = vPanelUv * ${((floor ? FABRICS.floor.tileM : FABRICS.wall.tileM[0]) * period).toFixed(4)};
+      vec2 surfaceUv = metres / ${scan.tileM.toFixed(4)};
+      vec2 dxUV = dFdx(surfaceUv), dyUV = dFdy(surfaceUv);
+      vec3 dxP = dFdx(-vViewPosition), dyP = dFdy(-vViewPosition);
+      vec3 N = normalize(cross(dxP, dyP));
+      vec3 A = cross(dyP, N), B = cross(N, dxP);
+      vec3 T = A * dxUV.x + B * dyUV.x;
+      vec3 V = A * dxUV.y + B * dyUV.y;
+      float scaleUV = inversesqrt(max(1e-18, max(dot(T,T), dot(V,V))));
+      T *= scaleUV;
+      V *= scaleUV;
+      // Геометрия канавок и кромок остаётся на месте, смещается только фактура.
+      float relief = 1.0 - smoothstep(0.006, 0.014, length(fwidth(metres)));
+      if (relief > 0.0) {
+        vec3 eyeDir = isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition);
+        float dz = texture2D(finishHeight, surfaceUv).r - finishParams.z;
+        surfaceUv += vec2(dot(T, eyeDir), dot(V, eyeDir)) * dz * finishParams.y
+          * relief * flatPaint / max(0.42, dot(N,eyeDir));
+      }
+      vec3 arm = texture2D(finishArm, surfaceUv).rgb;
+      vec3 base = texture2D(finishColor, surfaceUv).rgb;
+      vec2 micro = texture2D(finishNormal, surfaceUv).xy * 2.0 - 1.0;
+      float dirt = texture2D(finishGrime, metres / ${FABRICS.pbr.grimeM.toFixed(4)}).r;
+      float skin = flatPaint * (1.0 - rim);
+      diffuseColor.rgb *= mix(vec3(1.), clamp(base / finishParams.w, 0.38, 1.9), 0.78 * skin);
+      diffuseColor.rgb *= arm.r * (1.0 - dirt * 0.32);
+      roughnessFactor = mix(roughnessFactor, clamp(arm.g + dirt * 0.23
+        + (coating.g - 0.5) * 0.31 - film * 0.18, 0.20, 0.86), skin * 0.84);
+      // Под порошковым покрытием металл виден только на оголённых кромках.
+      metalnessFactor = mix(metalnessFactor, ${floor ? 'arm.b * 0.84' : '0.0'}, skin) * (1.0 - dirt * 0.50);
+      ` : ''}
+    `).replace('#include <metalnessmap_fragment>', '');
+    if (scan) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      normal = normalize(normal + (T * micro.x + V * micro.y) * finishParams.x * skin);
+    `);
+    if (floor) material.userData.bindFloorReflection?.(shader);
+  };
+  return material;
+}
+
+export function floorMaterial(palette, detailed = false) {
+  const key = paletteKey(palette) + (detailed ? ':pbr' : '');
+  return materialOf('floor:' + key, () => {
     const M = FABRICS.floor.material;
-    const t = textureSet(id, function () { return floorTextures(palette); });
-    return new THREE.MeshStandardMaterial({
-      color: new THREE.Color(M.color),
-      map: t.map, roughnessMap: t.wear, bumpMap: t.wear,
-      roughness: M.roughness, metalness: M.metalness, envMapIntensity: reflectIntensity(M, null, 'floor'),
+    return panelMaterial('floor', {
+      ...M, ...surfaceMaps('floor', detailed),
+      envMapIntensity: reflectIntensity(M, null, 'floor'),
       vertexColors: true
-    });
+    }, detailed);
   });
 }
 
 export function wallMaterial(palette) {
   const key = paletteKey(palette);
-  const id = 'wall:' + key;
-  return materialOf(id, function () {
+  return materialOf('wall:' + key, () => {
     const M = FABRICS.wall.material;
-    const t = textureSet(id, function () { return wallTextures(palette); });
-    return new THREE.MeshStandardMaterial({
-      color: new THREE.Color(M.color),
-      map: t.map, bumpMap: t.bump, roughnessMap: t.rough,
-      roughness: M.roughness, metalness: M.metalness, envMapIntensity: reflectIntensity(M, null, 'wall')
+    return panelMaterial('wall', {
+      ...M, ...surfaceMaps('wall'),
+      envMapIntensity: reflectIntensity(M, null, 'wall')
     });
   });
 }
@@ -563,17 +837,14 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-/* отрисовщики поверхностей стен по полю texture из данных */
-const WALL_PAINTERS = { wall: wallTextures, grate: grateTextures };
-
 /* Поверхность полотна стены по её типу: цвет — литерал данных или запись
  * assets/data/materials.json (source), прочие поля — свойства three.
  * Прозрачный тип (в данных есть opacity) собирается MeshPhysicalMaterial с
  * transparent: true и transmission из данных — у стекла это 0, то есть простая
  * прозрачность без дорогого физического преломления (мобильный кадр).
  * Кеш — на тип и палитру, как у прочих материалов фабрик. */
-export function wallStyleMaterial(palette, style) {
-  const key = paletteKey(palette);
+export function wallStyleMaterial(palette, style, detailed = false) {
+  const key = paletteKey(palette) + (detailed ? ':pbr' : '');
   const def = wallStyleDef(style);
   if (!def) return wallMaterial(palette);
   const id = 'wallStyle:' + def.id + ':' + key;
@@ -587,12 +858,14 @@ export function wallStyleMaterial(palette, style) {
       metalness: firstDefined(spec.metalness, src.metalness, DEFAULTS.metalness),
       envMapIntensity: reflectIntensity(spec, src, 'wall')
     };
-    const paint = def.texture ? WALL_PAINTERS[def.texture] : null;
-    if (paint) {
-      const t = textureSet(id, function () { return paint(palette); });
+    if (def.texture === 'wall') {
+      Object.assign(options, surfaceMaps('wall'));
+      options.bumpScale = spec.bumpScale ?? FABRICS.wall.material.bumpScale;
+    } else if (def.texture === 'grate') {
+      const t = textureSet(id, () => grateTextures(palette));
       options.map = t.map;
-      if (t.bump && spec.bumpScale !== undefined) { options.bumpMap = t.bump; options.bumpScale = spec.bumpScale; }
-      if (t.rough) options.roughnessMap = t.rough;
+      options.bumpMap = t.bump;
+      options.bumpScale = spec.bumpScale;
     }
     if (spec.opacity !== undefined) {
       options.transparent = true;
@@ -601,7 +874,7 @@ export function wallStyleMaterial(palette, style) {
       if (spec.transmission !== undefined) options.transmission = spec.transmission;
       return new THREE.MeshPhysicalMaterial(options);
     }
-    return new THREE.MeshStandardMaterial(options);
+    return def.texture === 'wall' ? panelMaterial('wall', options, detailed) : new THREE.MeshStandardMaterial(options);
   });
 }
 
@@ -665,11 +938,16 @@ export function registerGlb(kind, template) {
    они не освобождаются. */
 export function markGlbTemplate(template) {
   if (!template || typeof template.traverse !== 'function') return template;
+  function keep(material) {
+    if (!material) return;
+    markShared(material);
+    for (const field of TEXTURE_FIELDS) markShared(material[field]);
+  }
   template.traverse(function (node) {
     if (!node || !node.isMesh) return;
     markShared(node.geometry);
-    if (Array.isArray(node.material)) node.material.forEach(markShared);
-    else markShared(node.material);
+    if (Array.isArray(node.material)) node.material.forEach(keep);
+    else keep(node.material);
   });
   return template;
 }
@@ -784,6 +1062,69 @@ function crateSet(palette) {
   return { map: texture(canvas), bump: texture(bumpCanvas, false) };
 }
 
+/* R — рельеф, G — шероховатость. Следы шлифовки меняют только G. */
+function brushedCoat(g, bg, W, H, next) {
+  const T = FABRICS.props.textures.housing.grain;
+  const { light, shadow } = FABRICS.overlay;
+  for (let i = 0; i < T.count; i++) {
+    const x = next() * W, y = next() * H, length = next() * T.length;
+    g.fillStyle = rgba(next() < 0.5 ? light : shadow, next() * T.alpha);
+    g.fillRect(x, y, length, 1);
+    bg.fillStyle = rgba(next() < 0.5 ? T.matte : T.smooth, next());
+    bg.fillRect(next() * W, next() * H, length, 1);
+  }
+}
+
+/* В BoxGeometry каждая грань занимает UV 0..1. На узких ребрах оставляем
+   только кант и шлифовку, на панелях добавляем скобы и прорези. */
+function housingSet(panel) {
+  const T = FABRICS.props.textures.housing;
+  const S = T.size, next = random(T.seed);
+  const canvas = canvasOf(S, S), g = canvas.getContext('2d');
+  const data = canvasOf(S, S), bg = data.getContext('2d');
+  const { shadow, light } = FABRICS.overlay;
+  const { inset, gap, lip } = T.rim;
+  function strip(x, y, w, h, color, surface) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+    bg.fillStyle = surface;
+    bg.fillRect(x, y, w, h);
+  }
+  strip(0, 0, S, S, T.coat, T.surface);
+  brushedCoat(g, bg, S, S, next);
+  for (let side = 0; side < 4; side++) {
+    strip(0, 0, S, lip, rgba(light, T.rim.outerAlpha), T.edge);
+    strip(inset, inset, S - 2 * inset, gap, rgba(shadow, T.rim.gapAlpha), T.recess);
+    strip(inset + gap, inset + gap, S - 2 * (inset + gap), lip, rgba(light, T.rim.lipAlpha), T.edge);
+    const wear = T.wear;
+    for (let i = 0; i < wear.count; i++) {
+      const x = next() * S, y = next() * lip + (i % 2 ? inset - lip : 0);
+      strip(x, y, next() * wear.length, next() * wear.width, rgba(light, next()), T.edge);
+    }
+    if (panel) {
+      const C = T.clips;
+      for (const x of [C.offset, S - C.offset - C.length]) {
+        strip(x, inset, C.length, C.width, rgba(shadow, C.shadowAlpha), T.recess);
+        strip(x + lip, inset - lip, C.length - 2 * lip, C.width, light, T.edge);
+      }
+    }
+    for (const ctx of [g, bg]) {
+      ctx.translate(S, 0);
+      ctx.rotate(Math.PI / 2);
+    }
+  }
+  if (panel) {
+    const V = T.grille;
+    for (let i = 0; i < V.count; i++) {
+      const y = V.y + i * V.gap;
+      strip(V.x, y, V.width, V.slot, rgba(shadow, V.shadowAlpha), T.recess);
+      strip(V.x, y + V.slot, V.width, lip, light, T.edge);
+    }
+  }
+  const bump = texture(data, false);
+  return { map: texture(canvas), bump, rough: bump };
+}
+
 /* ── шкаф: дверь с вентиляцией, ручки, заклёпки, потёки ───────────────── */
 function cabinetSet(palette) {
   const T = FABRICS.props.textures.cabinet;
@@ -802,7 +1143,12 @@ function cabinetSet(palette) {
   speckle(g, W, H, T.speckle, colorOf, next);
 
   /* дверь: рамка со створками */
+  brushedCoat(g, bg, W, H, random(T.seed));
   const F = T.frame;
+  bg.strokeStyle = bg.fillStyle = T.vents.bump;
+  bg.lineWidth = F.widthPx;
+  bg.strokeRect(W * F.xFrac, H * F.yFrac, W * F.wFrac, H * F.hFrac);
+  bg.fillRect(W * T.seam.xFrac, H * F.yFrac, T.seam.wPx, H * F.hFrac);
   g.strokeStyle = rgba(palette.grime, F.alpha);
   g.lineWidth = F.widthPx;
   g.strokeRect(W * F.xFrac, H * F.yFrac, W * F.wFrac, H * F.hFrac);
@@ -869,7 +1215,8 @@ function cabinetSet(palette) {
     g.fillRect(x, y, ST.wMin + next() * (ST.wMax - ST.wMin), l);
   }
 
-  return { map: texture(canvas), bump: texture(bumpCanvas, false) };
+  const bump = texture(bumpCanvas, false);
+  return { map: texture(canvas), bump, rough: bump };
 }
 
 /* ── экран терминала: шапка, строки данных, скан-линии ────────────────── */
@@ -947,7 +1294,10 @@ function blobSet() {
 }
 
 /* ── текстуры пропсов: одна генерация на имя и палитру ────────────────── */
-const PROP_PAINTERS = { crate: crateSet, cabinet: cabinetSet, screen: screenSet, glow: glowSet };
+const PROP_PAINTERS = {
+  crate: crateSet, cabinet: cabinetSet, screen: screenSet, glow: glowSet,
+  housing: () => housingSet(true), rim: () => housingSet(false)
+};
 
 function propTextureSet(name, palette) {
   const paint = PROP_PAINTERS[name];
@@ -985,6 +1335,113 @@ export function propMaterial(role, palette) {
       if (e.map === true) options.emissiveMap = options.map;
     }
     return new THREE.MeshStandardMaterial(options);
+  });
+}
+
+/* Общие для цвета и рельефа контуры, в координатах рисунка створки. */
+function paintDoorLeaf(g, spec, pal, mask, finish, next) {
+  const seal = mask ? finish.gasket : shade(pal.grime, 0.48);
+  const lip = mask ? finish.lip : shade(pal.metal, 1.52);
+  const plate = mask ? finish.plate : pal.metal;
+  const panel = mask ? finish.recess : pal.panel;
+  function cut(points, fill, width) {
+    g.beginPath();
+    for (const [x, y] of points) g.lineTo(x, y);
+    g.closePath();
+    g.lineJoin = 'round';
+    g.strokeStyle = seal;
+    g.lineWidth = width;
+    g.stroke();
+    g.fillStyle = fill;
+    g.fill();
+    g.strokeStyle = lip;
+    g.lineWidth = 2;
+    g.stroke();
+  }
+  cut(spec.plate, plate, 26);
+  const [w, h] = spec.sizePx;
+  for (const sign of [1, -1]) {
+    g.save();
+    if (sign < 0) { g.translate(0, h); g.scale(1, -1); }
+    cut(spec.recess, panel, 16);
+    for (const [x, y] of spec.bolts) {
+      g.fillStyle = seal; dot(g, x, y, 7);
+      g.fillStyle = lip; dot(g, x, y, 5);
+      g.fillStyle = seal; dot(g, x, y, 2);
+    }
+    g.restore();
+  }
+
+  // Метки хода на краске и полированная полоса под запором.
+  g.fillStyle = mask ? finish.paint : spec.paint;
+  for (const [x, y] of spec.marks) {
+    g.fillRect(x, y, 39, 7);
+    g.fillRect(w - x - 39, y, 39, 7);
+  }
+  g.fillStyle = mask ? finish.wear : lip;
+  for (let i = 0; i < spec.scratches / 4; i++) {
+    g.globalAlpha = next() * 0.42;
+    g.fillRect(next() * w, h * (0.44 + next() * 0.12), next() * finish.scratchLengthPx, 1);
+  }
+  // Сток под головками крепежа.
+  for (let i = 0; i < spec.drips; i++) {
+    const [x, y] = spec.bolts[i % spec.bolts.length];
+    g.globalAlpha = next() * 0.14;
+    g.fillStyle = mask ? finish.deposit : pal.grime;
+    g.fillRect(x + (next() - 0.5) * 14, next() > 0.5 ? y : h - y, next() * 5, next() * spec.dripLengthPx);
+  }
+  g.globalAlpha = 1;
+}
+
+function doorMaps(part, pal, spec) {
+  const [w, h] = spec.sizePx;
+  const finish = FABRICS.props.door.finish;
+  const frame = FABRICS.props.materials[spec.mat];
+  const base = frame ? paletteColor(pal, frame.palette, frame.shade) : pal.panel;
+  function layer(mask) {
+    const canvas = canvasOf(w, h), g = canvas.getContext('2d');
+    const next = random(spec.seed);
+    g.fillStyle = mask ? finish.base : shade(base, spec.mat ? 1.55 : 1);
+    g.fillRect(0, 0, w, h);
+    if (part === 'leaf') paintDoorLeaf(g, spec, pal, mask, finish, next);
+    for (let i = 0; i < spec.scratches; i++) {
+      const bright = next() > 0.5;
+      g.fillStyle = mask ? (bright ? finish.wear : finish.deposit) : (bright ? pal.light : pal.grime);
+      g.globalAlpha = next() * 0.34;
+      g.fillRect(next() * w, next() * h, next() * finish.scratchLengthPx, 1);
+    }
+    const pixels = g.getImageData(0, 0, w, h);
+    const data = pixels.data;
+    let brush;
+    for (let i = 0; i < data.length; i += 4) {
+      if (i % (4 * w) === 0) brush = (next() - 0.5) * finish.brush;
+      const grain = (next() - 0.5) * finish.grain;
+      if (mask) {
+        data[i] += grain;
+        data[i + 1] += brush;
+      } else {
+        for (let c = 0; c < 3; c++) data[i + c] += grain + brush;
+      }
+    }
+    g.putImageData(pixels, 0, 0);
+    const map = texture(canvas, !mask);
+    if (part === 'leaf') map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+    return map;
+  }
+  const packed = layer(true);
+  return { map: layer(false), bumpMap: packed, roughnessMap: packed, metalnessMap: packed };
+}
+
+export function doorMaterial(part, palette) {
+  const id = 'door:' + part + ':' + paletteKey(palette);
+  const spec = FABRICS.props.door[part];
+  return materialOf(id, function () {
+    const maps = typeof document === 'undefined' ? { color: palette.metal }
+      : textureSet(id, () => doorMaps(part, palette, spec));
+    return new THREE.MeshStandardMaterial({
+      ...maps, roughness: 1, metalness: 1, bumpScale: spec.bumpScale,
+      envMapIntensity: reflectIntensity(spec, null, 'prop')
+    });
   });
 }
 

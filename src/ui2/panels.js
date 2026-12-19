@@ -5,7 +5,7 @@
    Строки — через t('ключ'); числа — из data.js.
    ========================================================= */
 import {
-  State, Save, Items, Quests, Progress, Combat, log, sfx,
+  State, Items, Quests, Progress, Combat, log, sfx, host as coreHost,
 } from '../core.js';
 import { ITEMS, SECTORS, DIAG_STEPS } from '../data.js';
 import { t } from '../i18n.js';
@@ -168,7 +168,7 @@ export function mountPanels(host, ctx = {}) {
     if (!s) return [];
     if (s.kind === 'weapon') {
       return [
-        [t('inv.damage'), s.dice + (s.bonus ? ' + ' + s.bonus : '')],
+        [t('inv.damage'), Combat.damageLabel(s)],
         [t('combat.range'), t('combat.meters', { n: s.range })],
         [t('combat.acc'), signed(s.acc)],
         [t('combat.hands'), String(s.hands || 1)],
@@ -262,10 +262,10 @@ export function mountPanels(host, ctx = {}) {
 
     const box = (v, l) => '<div class="statbox"><div class="statbox__v">' + v + '</div><div class="statbox__l">' + l + '</div></div>';
     /* в руках может быть две вещи — обе и называются: слот руки стал парным */
-    const wield = ['handR', 'handL'].map((s) => ITEMS[Items.equipped(s)]?.name).filter(Boolean);
+    const wield = Items.weapons().map(id => ITEMS[id].name);
     bagStats.innerHTML = box(Math.round(p.hp) + ' / ' + p.hpMax, t('inv.hp'))
-      + box(String(Items.damage()), t('inv.damage') + ' · ' + (wield.length ? wield.join(' + ') : t('inv.no_weapon')))
-      + box(String(Items.defense()), t('inv.defense') + ' · ' + ((ITEMS[Items.equipped('body')] || {}).name || t('inv.no_armor')))
+      + box(Items.damage(), t('inv.damage') + ' · ' + (wield.length ? wield.join(' / ') : t('inv.no_weapon')))
+      + box(String(Items.defense()), t('inv.base_defense') + ' · ' + ((ITEMS[Items.equipped('body')] || {}).name || t('inv.no_armor')))
       + box(String(p.credits), t('inv.credits'));
 
     const doll = (slot, label, big) => {
@@ -358,16 +358,24 @@ export function mountPanels(host, ctx = {}) {
       bindTip(n, () => ITEMS[Items.equipped(slot)] || null);
     });
     bagPane.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { invFilter = b.dataset.filter; renderInventory(); }));
-    bagPane.querySelectorAll('[data-use]').forEach((b) => b.addEventListener('click', () => { Items.use(b.dataset.use); renderInventory(); Save.auto(); }));
+    bagPane.querySelectorAll('[data-use]').forEach((b) => b.addEventListener('click', () => {
+      const r = coreHost().dispatch({ name: 'useItem', payload: { id: b.dataset.use } });
+      if (r.ok) renderInventory();
+    }));
     bagPane.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { invTab = b.dataset.tab; renderInventory(); }));
-    bagPane.querySelectorAll('[data-spend]').forEach((b) => b.addEventListener('click', () => { Progress.spend(b.dataset.spend); renderInventory(); Save.auto(); }));
+    bagPane.querySelectorAll('[data-spend]').forEach((b) => b.addEventListener('click', () => {
+      const r = coreHost().dispatch({ name: 'spendProgress', payload: { attr: b.dataset.spend } });
+      if (r.ok) renderInventory();
+    }));
     /* рука приходит из data-slot: одноручное кладут в ту, которую выбрали */
     bagPane.querySelectorAll('[data-equip]').forEach((b) => b.addEventListener('click', () => {
-      Items.equip(b.dataset.equip, b.dataset.slot || undefined);
-      renderInventory();
-      Save.auto();
+      const r = coreHost().dispatch({ name: 'itemEquip', payload: { id: b.dataset.equip, slot: b.dataset.slot || undefined } });
+      if (r.ok) renderInventory();
     }));
-    bagPane.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => { Items.remove(b.dataset.drop, 1); renderInventory(); Save.auto(); }));
+    bagPane.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => {
+      const r = coreHost().dispatch({ name: 'itemRemove', payload: { id: b.dataset.drop, n: 1 } });
+      if (r.ok) renderInventory();
+    }));
 
     /* вкладка «Развитие»: атрибуты и очки */
     if (invTab === 'grow') {
@@ -389,15 +397,14 @@ export function mountPanels(host, ctx = {}) {
           + '<div class="sec"><span>' + esc(t('inv.grow_attrs')) + '</span><span>' + esc(t('inv.grow_attrs_hint')) + '</span></div>'
           + rows
           + '<div class="sec"><span>' + esc(t('inv.grow_derived')) + '</span><span></span></div>'
-          + '<div class="grow-der"><div><span>' + esc(t('inv.damage')) + '</span><b>' + Items.damage() + '</b></div>'
-          + '<div><span>' + esc(t('inv.defense')) + '</span><b>' + Items.defense() + '</b></div>'
+          + '<div class="grow-der"><div><span>' + esc(t('inv.damage')) + '</span><b>' + esc(Items.damage()) + '</b></div>'
+          + '<div><span>' + esc(t('inv.base_defense')) + '</span><b>' + Items.defense() + '</b></div>'
           + '<div><span>HP</span><b>' + Math.round(p.hp) + '/' + p.hpMax + '</b></div>'
           + '<div><span>' + esc(t('inv.access')) + '</span><b>' + (p.access || 1) + '</b></div></div></div>';
       }
       bagPane.querySelectorAll('[data-spend]').forEach((b) => b.addEventListener('click', () => {
-        Progress.spend(b.dataset.spend);
-        renderInventory();
-        Save.auto();
+        const r = coreHost().dispatch({ name: 'spendProgress', payload: { attr: b.dataset.spend } });
+        if (r.ok) renderInventory();
       }));
     }
   }
@@ -580,15 +587,18 @@ export function mountPanels(host, ctx = {}) {
   diagBtn.addEventListener('click', runDiagnostics);
   nightInput.addEventListener('change', (e) => ctx.api()?.setNight(e.target.checked));
   alarmBtn.addEventListener('click', () => ctx.api()?.startAlarm());
-  saveBtn.addEventListener('click', () => Save.save(false));
-  loadBtn.addEventListener('click', () => Save.load(false));
+  saveBtn.addEventListener('click', () => { coreHost().dispatch({ name: 'saveGame', payload: {} }); });
+  loadBtn.addEventListener('click', () => { coreHost().dispatch({ name: 'loadGame', payload: {} }); });
   exportBtn.addEventListener('click', () => ctx.api()?.exportSave());
   importBtn.addEventListener('click', () => importFile.click());
   importFile.addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => { Save.importJSON(String(r.result)); renderLog(); renderQuests(); };
+    r.onload = () => {
+      const r2 = coreHost().dispatch({ name: 'importSave', payload: { text: String(r.result) } });
+      if (r2.ok) { renderLog(); renderQuests(); }
+    };
     r.readAsText(f);
     e.target.value = '';
   });

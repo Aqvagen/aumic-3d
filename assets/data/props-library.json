@@ -40,18 +40,6 @@
       ]
     }
   },
-  "table_metal": {
-    "name": "Металлический стол",
-    "tags": [
-      "мебель",
-      "стол"
-    ],
-    "source": {
-      "type": "glb",
-      "url": "assets/models/props/table.glb",
-      "scale": 1
-    }
-  },
   "shelf_json": {
     "name": "Стеллаж",
     "tags": [
@@ -173,14 +161,6 @@
           "color": "#4a4f57"
         }
       ]
-    }
-  },
-  "lift_js": {
-    "name": "Тест лифт",
-    "tags": [],
-    "source": {
-      "type": "js",
-      "file": "lift_js"
     }
   },
   "WallMounted_Medical_Terminal_m": {

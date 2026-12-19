@@ -5,7 +5,7 @@
       "_comment": "Заглушка модуля cocoon — комната без объектов и NPC, чтобы масштаб был виден в данных.",
       "id": "loc_cocoon_hub",
       "module": "cocoon",
-      "name": "Кокон · узел",
+      "name": "room.loc_cocoon_hub.name",
       "rect": {
         "x": 53,
         "z": 27.5,

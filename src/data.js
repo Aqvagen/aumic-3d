@@ -60,6 +60,11 @@ export const SECTORS = {
    assets/data/lang/ru.json: на экран строка попадает только через t(). */
 export const PROPS = {};
 
+export function isCheckTerminal(tag, prop = PROPS[tag]) {
+  return !!(TERMINAL_CHECKS[tag] && prop &&
+    (prop.terminal || (prop.type === 'terminal' && prop.event === 'terminal:' + tag)));
+}
+
 /* Индекс комнат и пропсов из прочитанных модулей: вызывается при импорте
    (пока модулей нет — индексы пустые) и на каждую загрузку модуля.
    Ключ пропса — одно правило с props сборки и интерактивными данными:
@@ -68,7 +73,7 @@ export const PROPS = {};
    не лежал вовсе). */
 function syncRooms() {
   for (const r of ROOMS) {
-    LOCATIONS[r.id] = { ...r, sector: r.sector ?? r.module, props: r.objects || [], npcs: r.npcs || [] };
+    LOCATIONS[r.id] = { ...r, name: t(r.name) || r.name, sector: r.sector ?? r.module, props: r.objects || [], npcs: r.npcs || [] };
   }
   SECTORS.main.desc = LOCATIONS.loc_main?.desc || '';
   for (const loc of Object.values(LOCATIONS)) {
@@ -143,7 +148,11 @@ export const CHARACTERS = {
       fire: './assets/models/security/fire.fbx',
       aim: './assets/models/security/aim.fbx',
       hit: './assets/models/GG_FULL_ANIM2.glb#hit reaction',
-      death: './assets/models/GG_FULL_ANIM2.glb#Death'
+      death: './assets/models/GG_FULL_ANIM2.glb#Death',
+      /* укрытие и присед — из набора охранника, как aim/fire: в GLB героя
+         этих клипов нет, поза переносится retargetClip */
+      cover: './assets/models/security/cover.fbx',
+      crouch: './assets/models/security/crouch.fbx'
     }
   },
   /* тестовый напарник для проверки группы (config.party.members): модель и клипы
@@ -165,7 +174,11 @@ export const CHARACTERS = {
       fire: './assets/models/security/fire.fbx',
       aim: './assets/models/security/aim.fbx',
       hit: './assets/models/GG_FULL_ANIM2.glb#hit reaction',
-      death: './assets/models/GG_FULL_ANIM2.glb#Death'
+      death: './assets/models/GG_FULL_ANIM2.glb#Death',
+      /* укрытие и присед — из набора охранника, как aim/fire: в GLB героя
+         этих клипов нет, поза переносится retargetClip */
+      cover: './assets/models/security/cover.fbx',
+      crouch: './assets/models/security/crouch.fbx'
     },
     tint: '#37e6ff'
   },
@@ -194,7 +207,7 @@ export const CHARACTERS = {
     },
     /* клипы: idle — стойка (играет сразу), walk/run — локомоция без оружия,
        aim/fire — прицел и выстрел, rifleRun/rifleWalk/rifleBack — бег, шаг и
-       возврат с винтовкой, reload — перезарядка, hit/death — реакции,
+       возврат с винтовкой, hit/death — реакции,
        grenade — граната, cover/crouch/crouchIn/crouchOut — укрытие и присед,
        nod/caseIdle — разговор и стойка у терминала. Все в микшере персонажа
        (src/world/player.js: actions[k]): при загрузке играет idle, бой
@@ -211,7 +224,6 @@ export const CHARACTERS = {
       death: './assets/models/security/death.fbx',
       rifleRun: './assets/models/security/rifle_run.fbx',
       rifleWalk: './assets/models/security/rifle_walk.fbx',
-      reload: './assets/models/security/reload.fbx',
       grenade: './assets/models/security/grenade.fbx',
       rifleBack: './assets/models/security/rifle_back.fbx',
       cover: './assets/models/security/cover.fbx',
@@ -246,7 +258,11 @@ export const LOOKS = {
       fire: './assets/models/security/fire.fbx',
       aim: './assets/models/security/aim.fbx',
       hit: './assets/models/characters/soltrans/soltrans_autorig.glb#hit reaction',
-      death: './assets/models/characters/soltrans/soltrans_autorig.glb#Death'
+      death: './assets/models/characters/soltrans/soltrans_autorig.glb#Death',
+      /* укрытие и присед — из набора охранника, как aim/fire: в GLB soltrans
+         этих клипов нет, поза переносится retargetClip */
+      cover: './assets/models/security/cover.fbx',
+      crouch: './assets/models/security/crouch.fbx'
     }
   }
 };
@@ -260,7 +276,7 @@ export const ITEMS = {
   /* Оружие и снаряжение ссылаются на боевые числа полем combat — ключом в
      assets/data/combat.json. Урон, дистанция, точность и защита живут там,
      предмет держит только слот и ссылку: одно число — одно место. */
-  cf_sting: { name: t('item.cf_sting.name'), desc: t('item.cf_sting.desc'), kind: 'weapon', slot: 'handR', combat: 'cfsting', dmg: 3 },
+  cf_sting: { name: t('item.cf_sting.name'), desc: t('item.cf_sting.desc'), kind: 'weapon', slot: 'handR', combat: 'cfsting' },
   shock_needler: { name: t('item.shock_needler.name'), desc: t('item.shock_needler.desc'), kind: 'weapon', slot: 'handR', combat: 'shockneedler' },
   pressure_line: { name: t('item.pressure_line.name'), desc: t('item.pressure_line.desc'), kind: 'weapon', slot: 'handR', combat: 'pressureline' },
   glasshot: { name: t('item.glasshot.name'), desc: t('item.glasshot.desc'), kind: 'weapon', slot: 'handR', combat: 'glasshot' },
@@ -268,7 +284,7 @@ export const ITEMS = {
   ir_lash: { name: t('item.ir_lash.name'), desc: t('item.ir_lash.desc'), kind: 'weapon', slot: 'handR', combat: 'irlash' },
   pulse_rifle: { name: t('item.pulse_rifle.name'), desc: t('item.pulse_rifle.desc'), kind: 'weapon', slot: 'handR', combat: 'pulserifle' },
   scattergun: { name: t('item.scattergun.name'), desc: t('item.scattergun.desc'), kind: 'weapon', slot: 'handR', combat: 'scattergun' },
-  cf_vest:  { name: t('item.cf_vest.name'), desc: t('item.cf_vest.desc'), kind: 'suit', slot: 'body', combat: 'cfvest', def: 2 },
+  cf_vest:  { name: t('item.cf_vest.name'), desc: t('item.cf_vest.desc'), kind: 'suit', slot: 'body', combat: 'cfvest' },
   /* био-костюм — комбез сварщика: надет в сумке → герой меняет облик
      (LOOKS.soltrans, engine.js: applyHeroLook). У прочей брони поля look нет:
      базовый облик героя (CHARACTERS.noa) */

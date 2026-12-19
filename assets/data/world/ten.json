@@ -5,7 +5,7 @@
       "_comment": "Заглушка модуля ten (Б-12).",
       "id": "loc_ten_hub",
       "module": "ten",
-      "name": "Тень · узел / B-12",
+      "name": "room.loc_ten_hub.name",
       "rect": {
         "x": 0,
         "z": 64,

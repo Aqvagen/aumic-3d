@@ -145,6 +145,7 @@ function withRoomLight(cfg, roomLight) {
       const next = Object.assign({}, strips);
       if (typeof stripsIn.color === 'string' && stripsIn.color.trim() !== '') next.color = stripsIn.color.trim();
       if (Number.isFinite(stripsIn.intensity)) next.intensity = stripsIn.intensity;
+      next.baked = stripsIn.baked === true;
       out.strips = next;
     }
   }
@@ -155,9 +156,15 @@ function withRoomLight(cfg, roomLight) {
   const warmIn = isObj(roomLight.warm) ? roomLight.warm : null;
   if (warm && warmIn) {
     if (warmIn.on === false) out.warm = null;
-    else if (Number.isFinite(warmIn.scale)) out.warm = Object.assign({}, warm, { scale: warmIn.scale });
+    else {
+      out.warm = { ...warm };
+      if (Number.isFinite(warmIn.scale)) out.warm.scale = warmIn.scale;
+      if (isObj(warmIn.overrides)) out.warm.fixtures = asArray(warm.fixtures).map(f =>
+        ({ ...f, ...warmIn.overrides[f.id] }));
+    }
   }
 
+  if (isObj(roomLight.accents)) out.accents = { ...cfg.accents, ...roomLight.accents };
   if (Number.isFinite(roomLight.exposure)) out.exposure = roomLight.exposure;
   return out;
 }
@@ -275,12 +282,16 @@ function coverRoom(light, room, key, THREE) {
   /* ближайший и дальний углы комнаты по лучу: считаем по восьми углам
      прямоугольника, всё содержимое комнаты лежит между ними */
   const at = new THREE.Vector3();
+  const axis = light.target.position.clone().sub(light.position).normalize();
+  const ray = new THREE.Vector3();
+  let maxAngle = 0;
   let nearDist = Infinity;
   let farDist = 0;
   for (const x of [cx - w / 2, cx + w / 2]) {
     for (const z of [cz - d / 2, cz + d / 2]) {
       for (const y of [0, h]) {
         const dist = at.set(x, y, z).distanceTo(light.position);
+        maxAngle = Math.max(maxAngle, ray.copy(at).sub(light.position).angleTo(axis));
         if (dist < nearDist) nearDist = dist;
         if (dist > farDist) farDist = dist;
       }
@@ -288,6 +299,10 @@ function coverRoom(light, room, key, THREE) {
   }
   cam.near = Math.max(num(key.shadowNear, 0), nearDist - margin);
   cam.far = Math.max(cam.near, farDist + margin);
+  if (light.isSpotLight && light.angle > 0) {
+    // Меняем только охват карты. Граница светового конуса остаётся прежней.
+    light.shadow.focus = Math.min(1, (maxAngle + Math.atan2(margin, farDist)) / light.angle);
+  }
 }
 
 function configureShadow(light, key, room, THREE) {
@@ -364,10 +379,9 @@ function addStrips(scene, room, strips, THREE, out) {
 
   const color = colorOf(THREE, strips.color);
   const intensity = num(strips.intensity, 0);
-  const material = new THREE.MeshStandardMaterial({
-    emissive: color.clone(),
-    emissiveIntensity: intensity
-  });
+  /* Рассеиватель сам светится. Белый диффузный слой раньше повторно
+     прибавлял свет от собственной лампы и выбеливал центр полосы. */
+  const material = new THREE.MeshBasicMaterial({ color: color.clone().multiplyScalar(intensity) });
   material.name = 'lighting3:strip';
 
   /* верх полосы ограничен высотой стен: выше room.h не строим */
@@ -391,6 +405,10 @@ function addStrips(scene, room, strips, THREE, out) {
       else mesh.position.set(span.fixed, level.y, span.center);
       scene.add(mesh);
       out.created.push(mesh);
+      if (strips.baked) {
+        out.strips.push({ axis: span.axis, position: mesh.position, color, intensity });
+        continue;
+      }
 
       /* слабый источник в центре полосы: дистанция — длина полосы, срезанная
          strips.lightScale, чтобы полоса светила у своей стены, а не заливала
@@ -614,7 +632,7 @@ export function setupLighting3(scene, room, palette, cfg, THREE, baseY, light) {
   const roomLight = isObj(light) ? light : (isObj(room.light) ? room.light : null);
   const config = withRoomLight(cfg, roomLight);
 
-  const out = { lights: [], created: [] };
+  const out = { lights: [], created: [], strips: [] };
 
   addDiffuse(scene, config, THREE, out);
   addKey(scene, room, config.key, THREE, out);
@@ -628,7 +646,7 @@ export function setupLighting3(scene, room, palette, cfg, THREE, baseY, light) {
      стоят на своей палубе вместе с комнатой — второй сдвиг увёл бы свет на
      этаж ниже. */
   const frameCount = out.created.length;
-  addAccents(scene, room, cfg.accents, THREE, out);
+  addAccents(scene, room, config.accents, THREE, out);
 
   const lift = num(baseY, 0);
   if (lift !== 0) for (let i = 0; i < frameCount; i++) out.created[i].position.y += lift;
@@ -642,5 +660,5 @@ export function setupLighting3(scene, room, palette, cfg, THREE, baseY, light) {
     out.lights.length = 0;
   }
 
-  return { lights: out.lights, dispose, exposure: num(config.exposure, null) };
+  return { lights: out.lights, strips: out.strips, dispose, exposure: num(config.exposure, null) };
 }

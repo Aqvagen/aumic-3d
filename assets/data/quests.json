@@ -1,3 +1,13 @@
 {
+  "q_order": {
+    "title": "quest.order.title",
+    "summary": "quest.order.summary",
+    "requires": "f_shift_open",
+    "stages": [
+      { "event": "fact:f_order_taken", "text": "quest.order.mira" },
+      { "event": "any:f_term_ok|f_term_power", "text": "quest.order.terminal" },
+      { "event": "fact:f_order_done", "text": "quest.order.report" }
+    ]
+  },
   "_comment": "Квесты. Стадии засчитываются событиями (event) через Quests.notify. Тексты — ru.json через t()."
 }

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "python serve.py",
-    "shot": "python tools/shot.py"
+    "shot": "python tools/shot.py",
+    "test": "node --test tests/ && node tools/check-world.mjs && node tools/check-layers.mjs"
   }
 }

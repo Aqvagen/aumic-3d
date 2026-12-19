@@ -1,6 +1,5 @@
-﻿{
+{
   "_comment": "Деревья реплик. Условия — cond (см. testCond в src/core.js), одноразовые варианты — c.once, последствия — effect (выполняется при ВХОДЕ в узел или при выборе). Проверки навыка — c.check: {attr, dc, success, fail}. Все видимые строки — ru.json через t().",
-
   "act1.intro": {
     "speaker": "system",
     "text": "dlg.intro.text",
@@ -11,45 +10,190 @@
     "text": "dlg.intro.task",
     "end": true
   },
-
   "cross.hub": {
     "speaker": "cross",
     "text": "dlg.cross.greet",
     "choices": [
-      { "id": "reg", "text": "dlg.cross.opt.reg", "next": "cross.reg", "once": true },
-      { "id": "reg_done", "text": "dlg.cross.opt.reg.done", "next": "cross.reg.done", "once": true, "cond": { "flag": "registered" } },
-      { "id": "work", "text": "dlg.cross.opt.work", "next": "cross.work", "once": true, "cond": { "flag": "registered" } },
-      { "id": "turnin", "text": "dlg.cross.opt.turnin", "next": "cross.turnin", "cond": { "flag": "f_term_ok" } },
-      { "id": "turnin_power", "text": "dlg.cross.opt.turnin", "next": "cross.turnin", "cond": { "flag": "f_term_power" } },
-      { "id": "turnin_no", "text": "dlg.cross.opt.turnin.no", "next": "cross.rework", "cond": { "all": [{ "flag": "!f_term_ok" }, { "flag": "!f_term_power" }] } },
-      { "id": "after", "text": "dlg.cross.opt.after", "next": "cross.after", "cond": { "quest": "done:q_order" } },
-      { "id": "proc", "text": "dlg.cross.opt.proc", "next": "cross.proc", "once": true },
-      { "id": "duty", "text": "dlg.cross.opt.duty", "next": "cross.duty", "once": true },
-      { "id": "where", "text": "dlg.cross.opt.where", "next": "cross.reg.where", "once": true, "cond": { "flag": "registered" } },
-      { "id": "why", "text": "dlg.cross.opt.why", "next": "cross.work.why", "once": true, "cond": { "flag": "registered" } },
-      { "id": "pressure", "text": "dlg.cross.opt.pressure", "next": "cross.pressure", "once": true, "cond": { "flag": "registered" } },
-      { "id": "bye", "text": "dlg.cross.opt.bye", "end": true }
+      {
+        "id": "reg",
+        "text": "dlg.cross.opt.regtopic",
+        "next": "cross.topic_reg"
+      },
+      {
+        "id": "work",
+        "text": "dlg.cross.opt.worktopic",
+        "next": "cross.topic_work",
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "shift",
+        "text": "dlg.cross.opt.shifttopic",
+        "next": "cross.topic_shift"
+      },
+      {
+        "id": "duty",
+        "text": "dlg.cross.opt.duty",
+        "next": "cross.duty",
+        "once": true
+      },
+      {
+        "id": "bye",
+        "text": "dlg.cross.opt.bye",
+        "end": true
+      }
+    ],
+    "fact": "qa_split_test"
+  },
+  "cross.topic_reg": {
+    "speaker": "cross",
+    "text": "dlg.cross.topic_reg.intro",
+    "choices": [
+      {
+        "id": "reg",
+        "text": "dlg.cross.opt.reg",
+        "next": "cross.reg",
+        "once": true
+      },
+      {
+        "id": "reg_done",
+        "text": "dlg.cross.opt.reg.done",
+        "next": "cross.reg.done",
+        "once": true,
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "where",
+        "text": "dlg.cross.opt.where",
+        "next": "cross.reg.where",
+        "once": true,
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "proc",
+        "text": "dlg.cross.opt.proc",
+        "next": "cross.proc",
+        "once": true
+      },
+      {
+        "id": "back",
+        "text": "dlg.cross.opt.back",
+        "next": "cross.hub"
+      }
     ]
   },
-
+  "cross.topic_work": {
+    "speaker": "cross",
+    "text": "dlg.cross.topic_work.intro",
+    "choices": [
+      {
+        "id": "work",
+        "text": "dlg.cross.opt.work",
+        "next": "cross.work",
+        "once": true,
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "why",
+        "text": "dlg.cross.opt.why",
+        "next": "cross.work.why",
+        "once": true,
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "turnin",
+        "text": "dlg.cross.opt.turnin",
+        "next": "cross.turnin",
+        "cond": {
+          "flags": ["f_order_taken", "f_term_ok"],
+          "flag": "!f_order_done"
+        }
+      },
+      {
+        "id": "turnin_power",
+        "text": "dlg.cross.opt.turnin",
+        "next": "cross.turnin",
+        "cond": {
+          "flags": ["f_order_taken", "f_term_power"],
+          "flag": "!f_order_done"
+        }
+      },
+      {
+        "id": "turnin_no",
+        "text": "dlg.cross.opt.turnin.no",
+        "next": "cross.rework",
+        "cond": {
+          "all": [
+            {
+              "flag": "!f_term_ok"
+            },
+            {
+              "flag": "!f_term_power"
+            }
+          ]
+        }
+      },
+      {
+        "id": "after",
+        "text": "dlg.cross.opt.after",
+        "next": "cross.after",
+        "cond": {
+          "quest": "done:q_order"
+        }
+      },
+      {
+        "id": "pressure",
+        "text": "dlg.cross.opt.pressure",
+        "next": "cross.pressure",
+        "once": true,
+        "cond": {
+          "flag": "registered"
+        }
+      },
+      {
+        "id": "back",
+        "text": "dlg.cross.opt.back",
+        "next": "cross.hub"
+      }
+    ]
+  },
   "cross.reg": {
     "speaker": "cross",
     "text": "dlg.cross.reg.done",
-    "effect": { "item": "add:masklink:1", "access": 1, "xp": 15, "flag": "registered" },
+    "effect": {
+      "item": "add:masklink:1",
+      "access": 1,
+      "xp": 15,
+      "flag": "registered"
+    },
     "fact": "f_cross_met",
-    "next": "cross.hub"
+    "next": "cross.topic_reg"
   },
   "cross.reg.done": {
     "speaker": "cross",
     "text": "dlg.cross.reg.done",
-    "effect": { "item": "add:masklink:1", "access": 1, "xp": 15, "flag": "registered" },
+    "effect": {
+      "item": "add:masklink:1",
+      "access": 1,
+      "xp": 15,
+      "flag": "registered"
+    },
     "fact": "f_cross_met",
-    "next": "cross.hub"
+    "next": "cross.topic_reg"
   },
   "cross.reg.where": {
     "speaker": "cross",
     "text": "dlg.cross.reg.where.answer",
-    "next": "cross.hub"
+    "next": "cross.topic_reg"
   },
   "cross.proc": {
     "speaker": "cross",
@@ -59,7 +203,7 @@
   "cross.proc.answer.node": {
     "speaker": "cross",
     "text": "dlg.cross.proc.answer",
-    "next": "cross.hub"
+    "next": "cross.topic_reg"
   },
   "cross.duty": {
     "speaker": "cross",
@@ -71,77 +215,145 @@
     "text": "dlg.cross.duty.answer",
     "next": "cross.hub"
   },
-
   "cross.work": {
     "speaker": "cross",
     "text": "dlg.cross.work",
-    "effect": { "quest": "start:q_order", "flag": "f_shift_open", "xp": 10 },
+    "effect": {
+      "quest": "start:q_order",
+      "flag": "f_shift_open",
+      "xp": 10
+    },
     "fact": "f_cross_met",
-    "next": "cross.hub"
+    "next": "cross.topic_work"
   },
   "cross.work.why": {
     "speaker": "cross",
     "text": "dlg.cross.work.why.answer",
-    "next": "cross.hub"
+    "next": "cross.topic_work"
   },
   "cross.turnin": {
     "speaker": "cross",
     "text": "dlg.cross.turnin",
-    "effect": { "flag": "f_order_done", "fact": "f_order_done", "xp": 40, "credits": 25 },
+    "effect": {
+      "once": "f_order_done",
+      "flag": "f_order_done",
+      "fact": "f_order_done",
+      "xp": 40,
+      "credits": 25
+    },
     "end": true
   },
   "cross.rework": {
     "speaker": "cross",
     "text": "dlg.cross.rework",
-    "effect": { "flag": "f_order_rework" },
-    "next": "cross.hub"
+    "effect": {
+      "flag": "f_order_rework"
+    },
+    "next": "cross.topic_work"
   },
   "cross.after": {
     "speaker": "cross",
     "text": "dlg.cross.after",
-    "next": "cross.hub"
+    "next": "cross.topic_work"
   },
-
   "cross.pressure": {
     "speaker": "cross",
     "text": "dlg.cross.pressure",
     "choices": [
       {
         "text": "dlg.cross.opt.pressure",
-        "check": { "attr": "mind", "dc": 12, "success": "cross.loose", "fail": "cross.wall" }
+        "check": {
+          "attr": "mind",
+          "dc": 12,
+          "success": "cross.loose",
+          "fail": "cross.wall"
+        }
       }
     ]
   },
   "cross.loose": {
     "speaker": "cross",
     "text": "dlg.cross.loose",
-    "effect": { "flag": "f_cross_loose", "xp": 25, "codex": "cx_rec_sign" },
-    "next": "cross.hub"
+    "effect": {
+      "flag": "f_cross_loose",
+      "xp": 25,
+      "codex": "cx_rec_sign"
+    },
+    "next": "cross.topic_work"
   },
   "cross.wall": {
     "speaker": "cross",
     "text": "dlg.cross.wall",
-    "effect": { "flag": "f_pressure_fail" },
-    "next": "cross.hub"
+    "effect": {
+      "flag": "f_pressure_fail"
+    },
+    "next": "cross.topic_work"
   },
-
   "mira.hub": {
     "speaker": "mira",
     "text": "dlg.mira.greet",
     "choices": [
-      { "id": "order", "text": "dlg.mira.opt.order", "next": "mira.order", "once": true, "cond": { "flag": "f_shift_open" } },
-      { "id": "why", "text": "dlg.mira.opt.why", "next": "mira.why", "once": true },
-      { "id": "check", "text": "dlg.mira.opt.check", "next": "mira.check", "once": true, "cond": { "item": "manifest" } },
-      { "id": "after", "text": "dlg.mira.opt.after", "next": "mira.give", "cond": { "flag": "f_order_taken" } },
-      { "id": "stock", "text": "dlg.mira.opt.stock", "next": "mira.stock", "cond": { "quest": "done:q_med" } },
-      { "id": "thanks", "text": "dlg.mira.opt.thanks", "next": "mira.thanks", "cond": { "quest": "done:q_order" } },
-      { "id": "bye", "text": "dlg.mira.opt.bye", "end": true }
+      {
+        "id": "order",
+        "text": "dlg.mira.opt.order",
+        "next": "mira.order",
+        "once": true,
+        "cond": {
+          "flag": "f_shift_open"
+        }
+      },
+      {
+        "id": "why",
+        "text": "dlg.mira.opt.why",
+        "next": "mira.why",
+        "once": true
+      },
+      {
+        "id": "check",
+        "text": "dlg.mira.opt.check",
+        "next": "mira.check",
+        "once": true,
+        "cond": {
+          "item": "manifest"
+        }
+      },
+      {
+        "id": "after",
+        "text": "dlg.mira.opt.after",
+        "next": "mira.give",
+        "cond": {
+          "flag": "f_order_taken"
+        }
+      },
+      {
+        "id": "stock",
+        "text": "dlg.mira.opt.stock",
+        "next": "mira.stock",
+        "cond": {
+          "quest": "done:q_med"
+        }
+      },
+      {
+        "id": "thanks",
+        "text": "dlg.mira.opt.thanks",
+        "next": "mira.thanks",
+        "cond": {
+          "quest": "done:q_order"
+        }
+      },
+      {
+        "id": "bye",
+        "text": "dlg.mira.opt.bye",
+        "end": true
+      }
     ]
   },
   "mira.order": {
     "speaker": "mira",
     "text": "dlg.mira.order",
-    "effect": { "flag": "f_order_taken" },
+    "effect": {
+      "flag": "f_order_taken"
+    },
     "next": "mira.give"
   },
   "mira.give": {
@@ -161,20 +373,31 @@
       {
         "text": "dlg.mira.opt.checkdo",
         "once": true,
-        "check": { "attr": "tech", "dc": 11, "success": "mira.checkok.node", "fail": "mira.checkbad.node" }
+        "check": {
+          "attr": "tech",
+          "dc": 11,
+          "success": "mira.checkok.node",
+          "fail": "mira.checkbad.node"
+        }
       }
     ]
   },
   "mira.checkok.node": {
     "speaker": "mira",
     "text": "dlg.mira.checkok.answer",
-    "effect": { "flag": "f_mira_allies", "xp": 20, "codex": "cx_rec_audit" },
+    "effect": {
+      "flag": "f_mira_allies",
+      "xp": 20,
+      "codex": "cx_rec_audit"
+    },
     "next": "mira.hub"
   },
   "mira.checkbad.node": {
     "speaker": "mira",
     "text": "dlg.mira.checkbad",
-    "effect": { "flag": "f_check_missed" },
+    "effect": {
+      "flag": "f_check_missed"
+    },
     "next": "mira.hub"
   },
   "mira.thanks": {
@@ -185,9 +408,64 @@
   "mira.stock": {
     "speaker": "mira",
     "text": "dlg.mira.stock",
-    "effect": { "flag": "f_med_stock", "event": "fact:f_med_stock", "quest": "complete:q_med" },
+    "effect": {
+      "flag": "f_med_stock",
+      "event": "fact:f_med_stock",
+      "quest": "complete:q_med"
+    },
     "end": true
+  },
+  "mate1.node": {
+    "speaker": "test_mate",
+    "choices": [
+      {
+        "next": "test_mate.reply",
+        "text": "dlg.test_mate.opt_reply"
+      }
+    ],
+    "text": "dlg.test_mate.mate1.node"
+  },
+  "test_mate.reply": {
+    "speaker": "test_mate",
+    "next": "mate1.node",
+    "text": "dlg.test_mate.reply"
+  },
+  "cross.topic_shift": {
+    "speaker": "cross",
+    "text": "dlg.cross.topic_shift.intro",
+    "choices": [
+      {
+        "id": "shift_duties",
+        "text": "dlg.cross.opt.shift_duties",
+        "next": "cross.shift.duties",
+        "once": true
+      },
+      {
+        "id": "shift_why",
+        "text": "dlg.cross.opt.shift_why",
+        "next": "cross.shift.why",
+        "once": true
+      },
+      {
+        "id": "back",
+        "text": "dlg.cross.opt.back",
+        "next": "cross.hub"
+      }
+    ]
+  },
+  "cross.shift.duties": {
+    "speaker": "cross",
+    "text": "dlg.cross.shift.duties",
+    "next": "cross.shift.duties.more"
+  },
+  "cross.shift.duties.more": {
+    "speaker": "cross",
+    "text": "dlg.cross.shift.duties.more",
+    "next": "cross.topic_shift"
+  },
+  "cross.shift.why": {
+    "speaker": "cross",
+    "text": "dlg.cross.shift.why",
+    "next": "cross.topic_shift"
   }
 }
-
-

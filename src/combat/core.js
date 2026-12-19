@@ -15,10 +15,11 @@
    детерминированный генератор, и бой не зависит от рендера и кадра.
 
    Формула попадания (docs/COMBAT.md):
-     d20 + attrs[attr] + weapon.acc + способность + статусы
+     d20 + attrs[attr] + weapon.acc + способность + статусы + pointBlankMod
        против hitBase + def цели + укрытие − фланг.
    Урон: кости оружия + bonus оружия + способность, минус dr брони, не ниже
-   minDamage; крит умножает на critMultiplier; pierce игнорирует укрытие цели.
+   minDamage. Удар в сектор спины умножает урон на rearMultiplier отдельно
+   от фланга. Крит умножает на critMultiplier. Pierce игнорирует укрытие цели.
 
    Строки лога (breakdown и записи log) — технические токены вида
    «d20=14 acc=+4 dc=13 hit»: без текста интерфейса и без своих чисел, подача
@@ -120,6 +121,46 @@ const DICE_RE = /^(\d*)\s*d\s*(\d+)\s*([+-]\s*\d+)?$/i;
 /* ── числа и кости ──────────────────────────────────────────────────────── */
 function num(value, fallback = 0) {
   return Number.isFinite(value) ? value : fallback;
+}
+
+export function isWeaponAbility(ability) {
+  return ability?.target === 'enemy' && Number.isFinite(ability.effect?.acc);
+}
+
+/* Одна классификация для броска и анимации. Удар вплотную остаётся ударом
+   даже с винтовкой в руках. У природного оружия врага нет поля band. */
+export function isMeleeAttack(weapon, ability, cellM) {
+  if (ability && Number.isFinite(ability.range) && ability.range <= cellM + EPS) return true;
+  if (weapon && typeof weapon.band === 'string') return weapon.band === 'melee';
+  return !!weapon && Number.isFinite(weapon.range) && weapon.range <= cellM + EPS;
+}
+
+/* Поворот вокруг Y задаётся как в движке: 0 вдоль +Z, π/2 вдоль +X. */
+function faceTowards(unit, from, to) {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  if (Math.hypot(dx, dz) > EPS) unit.facing = Math.atan2(dx, dz);
+}
+
+/* Сектор за спиной цели не зависит от укрытий и фланга. Неизвестную позу
+   старого снимка нельзя трактовать как поворот на ноль радиан. */
+function fromRear(attacker, target, arcDegrees) {
+  if (!Number.isFinite(target.facing) || !(arcDegrees > 0)) return false;
+  const dx = target.x - attacker.x, dz = target.z - attacker.z;
+  const length = Math.hypot(dx, dz);
+  if (!(length > EPS)) return false;
+  const dot = dx * Math.sin(target.facing) + dz * Math.cos(target.facing);
+  return dot / length + EPS >= Math.cos(arcDegrees * Math.PI / 360);
+}
+
+/* Цель в переднем секторе наблюдателя: тот же расчёт, что у fromRear, но
+   от взгляда наблюдателя. Без известного поворота сектор не режет. */
+function inFrontSector(observer, target, arcDegrees) {
+  if (!Number.isFinite(observer.facing) || !(arcDegrees > 0)) return true;
+  const dx = target.x - observer.x, dz = target.z - observer.z;
+  const length = Math.hypot(dx, dz);
+  if (!(length > EPS)) return true;
+  const dot = dx * Math.sin(observer.facing) + dz * Math.cos(observer.facing);
+  return dot / length + EPS >= Math.cos(arcDegrees * Math.PI / 360);
 }
 
 /* Класс цели («organic», «mechanical») из данных: строка или null. */
@@ -377,12 +418,13 @@ function coverState(grid, target, attacker, rules) {
    выдумываем поведение: вызывающий получает отказ not-implemented. */
 const KNOWN_EFFECTS = new Set([
   'damage', 'heal', 'move', 'acc', 'pinned', 'mark', 'stun', 'scout',
-  'removeCover', 'cleanse', 'ap', 'requiresStill', 'requiresItem', 'status',
+  'removeCover', 'cleanse', 'ap', 'requiresStill', 'requiresItem', 'status', 'decoy', 'hack', 'portableCover',
   /* reaction: опорный огонь — заряд выстрела по движущемуся врагу (overwatch) */
   'reaction'
 ]);
 const NEUTRAL_EFFECTS = new Set([
-  'duration', 'area', 'vision', 'dc', 'damageType', 'hitsAllies', 'enemiesOnly', 'pierce',
+  'duration', 'area', 'vision', 'dc', 'damageType', 'hitsAllies', 'enemiesOnly', 'pierce', 'charges',
+  'damageAttr', 'push', 'pushDamage',
   /* pickCell: рывок целится в клетку, а не в юнита — исполняет dash */
   'pickCell',
   /* stunClass: класс цели, которую урон способности ещё и оглушает (ЭМИ → техника) */
@@ -439,6 +481,7 @@ export function createBattle(options = {}) {
   const abilitiesData = opts.abilities || (combat && combat.abilities) || {};
   const enemyAbilitiesData = opts.enemyAbilities || (combat && combat.enemyAbilities) || {};
   const statusesData = opts.statuses || (combat && combat.statuses) || {};
+  const barksData = opts.barks || (combat && combat.barks) || {};
   const enemyTypes = opts.enemyTypes || (combat && combat.enemies) || {};
   const heroData = opts.hero || (combat && combat.hero) || {};
   const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
@@ -465,10 +508,70 @@ export function createBattle(options = {}) {
   /* занятость клеток юнитами (см. refreshOccupancy): объявлена здесь, потому
      что первый пересчёт идёт сразу после расстановки, до прочих помощников */
   const occupied = new Map();
+  /* реплики: последняя на юнита {round, priority} — анти-спам и перебивание */
+  const barkState = new Map();
+  /* очередь реплик на время атаки: emitBark/flushBarks */
+  let deferredBarks = null;
+  let decoySeq = 0;
+  let coverSeq = 0;
 
   /* ── лог ── */
-  function pushLog(lines) {
-    for (const line of lines) logEntries.push({ round, text: line });
+  function pushLog(lines, modifiers) {
+    for (const line of lines) {
+      const entry = { round, text: line };
+      if (modifiers && line.startsWith('d20=')) Object.assign(entry, modifiers);
+      logEntries.push(entry);
+    }
+  }
+
+  /* Реплика юнита: событие из combat.json → barks.events. Не чаще одной
+     реплики в ход и не чаще cooldownRounds раундов; в одном ходу более
+     важное событие перебивает бытовое. Текст выбирает UI по строке
+     «bark: <unitId> <event>», в ядре текстов нет. */
+  function emitBark(unit, event) {
+    if (!unit || unit.dead) return;
+    const def = barksData && barksData.events ? barksData.events[event] : null;
+    if (!def) return;
+    const priority = num(def.priority);
+    const last = barkState.get(unit.id);
+    if (last) {
+      if (last.round === round) {
+        if (priority <= last.priority) return;
+      } else if (round - last.round < num(barksData.cooldownRounds, 0)) return;
+    }
+    const entry = { round, text: `bark: ${unit.id} ${event}` };
+    /* во время атаки реплика ждёт: иначе она встанет в журнал раньше самой
+       атаки, потому что урон считается до pushLog(breakdown) */
+    if (deferredBarks) deferredBarks.push({ unitId: unit.id, priority, entry });
+    else commitBark(unit.id, priority, entry);
+  }
+
+  /* Реплика в журнал: важное перебивает бытовое в том же ходу, старая строка
+     юнита уходит, чтобы в журнале и ленте осталась одна. */
+  function commitBark(unitId, priority, entry) {
+    const last = barkState.get(unitId);
+    if (last && last.round === entry.round && last.entry) {
+      const at = logEntries.indexOf(last.entry);
+      if (at >= 0) logEntries.splice(at, 1);
+    }
+    logEntries.push(entry);
+    barkState.set(unitId, { round: entry.round, priority, entry });
+  }
+
+  function flushBarks() {
+    if (!deferredBarks) return;
+    const list = deferredBarks;
+    deferredBarks = null;
+    for (const item of list) commitBark(item.unitId, item.priority, item.entry);
+  }
+
+  /* Союзники узнают о падении или гибели товарища. */
+  function barkAlliesDown(fallen) {
+    if (!fallen || fallen.kind === 'decoy') return;
+    for (const other of units) {
+      if (other === fallen || other.dead || other.downed || other.side !== fallen.side) continue;
+      emitBark(other, 'allyDown');
+    }
   }
 
   /* ── юниты ── */
@@ -486,7 +589,7 @@ export function createBattle(options = {}) {
       items: {},
       ap: 0, apMax: num(rules.apPerTurn),
       initiativeBase: 0, initiativeRoll: 0, initiative: 0,
-      x: 0, z: 0,
+      x: 0, z: 0, facing: null,
       downed: false, dead: false, downedTurns: 0,
       statuses: [], cooldowns: {}, usedOnce: [], movedThisTurn: false,
       drop: null, credits: 0, xp: 0, stationary: false, natural: null,
@@ -556,6 +659,7 @@ export function createBattle(options = {}) {
       initiative: initiativeBase + roll,
       x: Number.isFinite(member.x) ? member.x : 0,
       z: Number.isFinite(member.z) ? member.z : 0,
+      facing: num(member.facing, null),
       order: orderIndex()
     });
   }
@@ -593,6 +697,7 @@ export function createBattle(options = {}) {
       initiative: initiativeBase + roll,
       x: Number.isFinite(place.x) ? place.x : 0,
       z: Number.isFinite(place.z) ? place.z : 0,
+      facing: num(place.facing, null),
       natural: {
         id: 'natural',
         dice: stats.dice,
@@ -644,7 +749,7 @@ export function createBattle(options = {}) {
   /* ── занятые клетки ─────────────────────────────────────────────────────
      Юнит занимает свою клетку, но она не стена: непроходима она только для
      других (и в путь, и как цель), соседние и дальние свободны. Список
-     пересобирается после каждого движения (refreshOccupancy). Мёртвые клеток
+     пересобирается после движения и смерти (refreshOccupancy). Мёртвые клеток
      не занимают, лежащий (downed) — занимает: на его клетку не встать. */
   function cellIndex(cell) {
     return cell.j * grid.w + cell.i;
@@ -661,7 +766,7 @@ export function createBattle(options = {}) {
     occupied.clear();
     if (!grid) return;
     for (const other of units) {
-      if (other.dead) continue;
+      if (other.dead || other.kind === 'decoy') continue;
       const cell = cellOf(grid, other.x, other.z);
       const index = cellIndex(cell);
       if (!occupied.has(index)) occupied.set(index, other.id);
@@ -674,6 +779,111 @@ export function createBattle(options = {}) {
     const out = [];
     for (const [index, id] of occupied) out.push({ i: index % grid.w, j: Math.floor(index / grid.w), id });
     return out;
+  }
+
+  /* ── переносное укрытие ─────────────────────────────────────────────────
+     Объект в covers с полями portable/hp/dr. Постановка и разрушение
+     пересобирают сетку: препятствие появляется и исчезает на живом ходу. */
+  function rebuildGrid() {
+    colliders = walls.concat(covers);
+    grid = battleGridOf(rect, walls, covers, cellSize);
+    refreshOccupancy();
+  }
+
+  function deployCover(actor, spec, at) {
+    if (!grid || !at) return null;
+    const cell = cellOf(grid, at.x, at.z);
+    if (grid.blocked[cell.j * grid.w + cell.i]) return null;
+    if (isCellOccupied(cell.i, cell.j)) return null;
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const maxHp = num(s.hp, 12);
+    const cover = {
+      id: 'cover' + (++coverSeq),
+      x: at.x,
+      z: at.z,
+      w: num(s.w, 1),
+      d: num(s.d, 1),
+      cover: 'half',
+      portable: true,
+      hp: maxHp,
+      maxHp,
+      dr: num(s.dr, 2)
+    };
+    covers.push(cover);
+    rebuildGrid();
+    return cover;
+  }
+
+  function damageCover(cover, amount, breakdown) {
+    if (!cover || !cover.portable) return;
+    const dealt = Math.max(0, Math.round(num(amount)) - num(cover.dr, 0));
+    const before = num(cover.hp);
+    cover.hp = Math.max(0, before - dealt);
+    breakdown.push(`${cover.id}: hp ${before} -> ${cover.hp}`);
+    if (cover.hp > 0) return;
+    covers = covers.filter(c => c !== cover);
+    rebuildGrid();
+    breakdown.push(`${cover.id}: destroyed`);
+  }
+
+  /* Площадной урон задевает переносные укрытия в радиусе. */
+  function damageCoversInArea(centre, radius, amount, breakdown) {
+    if (!centre || !(radius > 0) || !(amount > 0)) return;
+    for (const cover of covers.filter(c => c.portable)) {
+      const gap = Math.hypot(cover.x - centre.x, cover.z - centre.z);
+      if (gap <= radius + Math.max(cover.w, cover.d) / 2 + EPS) {
+        damageCover(cover, amount, breakdown);
+      }
+    }
+  }
+
+  /* Голограмма-приманка: отдельная цель на свободной соседней клетке. Клетку
+     не занимает, не ходит и не влияет на победу; живёт duration раундов или
+     до разрушения. */
+  function spawnDecoy(actor, spec, at) {
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const chosen = at && Number.isFinite(at.x) && Number.isFinite(at.z)
+      ? { x: at.x, z: at.z } : null;
+    let place = chosen || { x: actor.x, z: actor.z };
+    if (!chosen && grid) {
+      const foe = nearestHostile(actor);
+      const mine = cellOf(grid, actor.x, actor.z);
+      const cells = [];
+      for (let dj = -1; dj <= 1; dj += 1) {
+        for (let di = -1; di <= 1; di += 1) {
+          if (!di && !dj) continue;
+          const i = mine.i + di, j = mine.j + dj;
+          if (i < 0 || j < 0 || i >= grid.w || j >= grid.h) continue;
+          if (grid.blocked[j * grid.w + i]) continue;
+          if (isCellOccupied(i, j)) continue;
+          const centre = centreOfCell({ i, j });
+          cells.push({ centre, gap: foe ? Math.hypot(centre.x - foe.x, centre.z - foe.z) : 0 });
+        }
+      }
+      cells.sort((a, b) => a.gap - b.gap);
+      if (cells.length) place = cells[0].centre;
+    }
+    const hp = num(s.hp, 8);
+    const duration = Math.max(1, num(s.duration, 2));
+    const decoy = makeUnit({
+      id: 'decoy' + (++decoySeq),
+      name: 'decoy',
+      kind: 'decoy',
+      side: actor.side,
+      hp,
+      maxHp: hp,
+      armorId: 'none',
+      x: place.x,
+      z: place.z,
+      facing: null,
+      ap: 0,
+      apMax: 0,
+      expiresRound: round + duration
+    });
+    decoy.statuses.push({ id: 'projection', turns: duration, value: null });
+    units.push(decoy);
+    byId.set(decoy.id, decoy);
+    return decoy;
   }
 
   /* Копия сетки, где клетки других юнитов помечены занятыми. По ней A* ищет
@@ -755,25 +965,43 @@ export function createBattle(options = {}) {
     return true;
   }
 
-  /* Клетки рывка: в радиусе effect.move, по прямой без стен и юнитов, целевая
-     клетка свободна. Одна функция и на подсветку, и на правило клика. */
+  /* Клетки выбора для способности: рывок — в радиусе effect.move по прямой,
+     голограмма — соседние свободные клетки. Одна функция и на подсветку,
+     и на правило клика. */
   function chargeCellsOf(actorId, abilityId) {
     const actor = unit(actorId);
     if (!actor || !grid) return [];
     const ability = abilityDefinition(abilityId, actor);
     const effect = ability && ability.effect && typeof ability.effect === 'object' ? ability.effect : null;
-    const reach = num(effect && effect.move);
-    if (!(reach > EPS)) return [];
+    if (!effect) return [];
+    const reach = num(effect.move);
+    const decoy = effect.decoy && typeof effect.decoy === 'object' ? effect.decoy : null;
+    const barricade = effect.portableCover && typeof effect.portableCover === 'object'
+      ? effect.portableCover : null;
+    if (!(reach > EPS) && !decoy && !barricade) return [];
     const out = [];
-    for (let j = 0; j < grid.h; j++) {
-      for (let i = 0; i < grid.w; i++) {
-        const cell = { i, j };
-        if (grid.blocked[cellIndex(cell)]) continue;
+    if (decoy || barricade) {
+      const mine = cellOf(grid, actor.x, actor.z);
+      for (const [di, dj] of NEIGHBOURS) {
+        const i = mine.i + di, j = mine.j + dj;
+        if (i < 0 || j < 0 || i >= grid.w || j >= grid.h) continue;
+        if (grid.blocked[j * grid.w + i]) continue;
         if (isCellOccupied(i, j, actor.id)) continue;
-        const centre = centreOfCell(cell);
-        if (dist(actor, centre) > reach + EPS) continue;
-        if (!lineClearFor(actor, actor, centre)) continue;
-        out.push(cell);
+        out.push({ i, j });
+      }
+    }
+    if (reach > EPS) {
+      for (let j = 0; j < grid.h; j++) {
+        for (let i = 0; i < grid.w; i++) {
+          const cell = { i, j };
+          if (out.some(c => c.i === i && c.j === j)) continue;
+          if (grid.blocked[cellIndex(cell)]) continue;
+          if (isCellOccupied(i, j, actor.id)) continue;
+          const centre = centreOfCell(cell);
+          if (dist(actor, centre) > reach + EPS) continue;
+          if (!lineClearFor(actor, actor, centre)) continue;
+          out.push(cell);
+        }
       }
     }
     return out;
@@ -840,6 +1068,14 @@ export function createBattle(options = {}) {
     return target.statuses.find(s => s.id === id) || null;
   }
 
+  /* Снимок действующих статусов для карточек: id и остаток ходов.
+     Истёкшие (turns <= 0) не показываем; порядок наложения сохраняем. */
+  function statusSnapshot(target) {
+    return (Array.isArray(target.statuses) ? target.statuses : [])
+      .filter(status => status && status.id && num(status.turns) > 0)
+      .map(({ id, turns }) => ({ id, turns }));
+  }
+
   function statusTurns(id, effect) {
     if (effect && Number.isFinite(effect.duration) && effect.duration > 0) return effect.duration;
     const data = statusesData[id];
@@ -866,7 +1102,7 @@ export function createBattle(options = {}) {
     return !needed || unitClass(target) === needed;
   }
 
-  function addStatus(target, id, turns, value) {
+  function addStatus(target, id, turns, value, source) {
     if (!statusFits(target, id)) return null;
     const existing = statusOf(target, id);
     /* stack: refresh — статус один на id: повторное наложение поднимает turns
@@ -874,11 +1110,18 @@ export function createBattle(options = {}) {
     if (existing) {
       existing.turns = Math.max(num(existing.turns), num(turns));
       if (Number.isFinite(value)) existing.value = value;
+      if (source && !existing.source) existing.source = source;
       return existing;
     }
     const status = { id, turns: num(turns, 1), value: Number.isFinite(value) ? value : null };
+    if (source) status.source = source;
     if (!Array.isArray(target.statuses)) target.statuses = [];
     target.statuses.push(status);
+    /* немедленная и отложенная цена статуса (адреналин): apNow — сейчас,
+       apNext — долг к началу следующего своего хода */
+    const def = statusesData[id];
+    if (def && Number.isFinite(def.apNow)) target.ap = num(target.ap) + def.apNow;
+    if (def && Number.isFinite(def.apNext)) target.apDebt = num(target.apDebt) + def.apNext;
     return status;
   }
 
@@ -900,6 +1143,130 @@ export function createBattle(options = {}) {
     if (data && typeof data === 'object') return Object.assign({ id }, data);
     if (actor.natural) return Object.assign({}, actor.natural);
     return null;
+  }
+
+  /* Ближнее оружие в руках: им бьёт атака по возможности. */
+  function meleeAttackOf(actor, cellM) {
+    for (const hand of ['handL', 'handR']) {
+      const weapon = weaponOf(actor, hand);
+      if (weapon && isMeleeAttack(weapon, null, cellM)) return { hand, weapon };
+    }
+    return null;
+  }
+
+  /* Соседние клетки по восьми направлениям. */
+  function adjacentTo(a, b) {
+    if (!a || !b) return false;
+    if (!grid) return cellDistance(a, b) <= num(rules.gridCellM, 1) + EPS;
+    const ca = cellOf(grid, a.x, a.z), cb = cellOf(grid, b.x, b.z);
+    return Math.max(Math.abs(ca.i - cb.i), Math.abs(ca.j - cb.j)) <= 1
+      && !(ca.i === cb.i && ca.j === cb.j);
+  }
+
+  /* Реакция по возможности: mode 'leave' — уход из соседства, 'attack' —
+     атака рядом. Одна реакция за раунд на юнита, без траты ОД. */
+  function opportunityAttacks(mover, from, mode, exceptId, options) {
+    if (!mover || mover.dead || mover.downed || isOver()) return [];
+    const events = [];
+    const cellM = grid ? grid.cell : num(rules.gridCellM, 1);
+    for (const watcher of units) {
+      if (!watcher || watcher.dead || watcher.downed || watcher.id === mover.id) continue;
+      if (exceptId && watcher.id === exceptId) continue;
+      if (watcher.side === mover.side) continue;
+      if (num(watcher.reactionRound) === round) continue;
+      if (statusOf(watcher, 'stunned') || statusOf(watcher, 'pinned')) continue;
+      const melee = meleeAttackOf(watcher, cellM);
+      if (!melee) continue;
+      const isNear = adjacentTo(watcher, mover);
+      const wasNear = from ? adjacentTo(watcher, from) : isNear;
+      if (mode === 'leave' ? !(wasNear && !isNear) : !isNear) continue;
+      const shot = resolveAttack(watcher.id, mover.id,
+        {
+          weaponSlot: melee.hand,
+          opportunity: true,
+          ignoreCover: options && options.ignoreCover === true
+        }, true);
+      if (shot.ok) {
+        watcher.reactionRound = round;
+        events.push(Object.assign({}, shot, { watcherId: watcher.id, targetId: mover.id }));
+      }
+      if (mover.dead || mover.downed) break;
+    }
+    return events;
+  }
+
+  /* Подавление: действие подавленного юнита провоцирует ответ наблюдателя.
+     Одна реакция: статус снимается до выстрела. */
+  function suppressedReaction(mover, exceptId, options) {
+    if (!mover || mover.dead || mover.downed || isOver()) return;
+    const status = statusOf(mover, 'suppressed');
+    if (!status || !status.source) return;
+    const source = unit(status.source);
+    mover.statuses = mover.statuses.filter(s => s !== status);
+    if (!source || source.dead || source.downed || source.id === exceptId) return;
+    if (!losAllows(source, mover)) return;
+    let slot = 'handR';
+    let reach = 0;
+    for (const hand of ['handL', 'handR']) {
+      const weapon = weaponOf(source, hand);
+      if (weapon && num(weapon.range) > reach) { reach = num(weapon.range); slot = hand; }
+    }
+    if (!(reach > 0) || cellDistance(source, mover) > reach + EPS) return;
+    resolveAttack(source.id, mover.id, {
+      weaponSlot: slot,
+      opportunity: true,
+      ignoreCover: options && options.ignoreCover === true
+    }, true);
+  }
+
+  /* Толчок: цель отлетает от источника по прямой. Столкновение со стеной,
+     укрытием или юнитом даёт урон обоим; дезориентация только при
+     столкновении. Принудительное движение провоцирует реакции, кроме самого
+     источника толчка. Возвращает { id, from, to, steps, hit } или null. */
+  function pushUnit(target, pusher, maxCells, impactDice, breakdown) {
+    if (!target || target.dead || target.downed || target.kind === 'decoy') return null;
+    if (!grid || !pusher || !(maxCells > 0)) return null;
+    const from = { x: target.x, z: target.z };
+    const start = cellOf(grid, target.x, target.z);
+    const origin = cellOf(grid, pusher.x, pusher.z);
+    const di = Math.sign(start.i - origin.i);
+    const dj = Math.sign(start.j - origin.j);
+    if (!di && !dj) return null;
+    let last = { ...from };
+    let steps = 0;
+    let hit = null;
+    let hitUnit = null;
+    for (let n = 1; n <= maxCells; n += 1) {
+      const i = start.i + di * n, j = start.j + dj * n;
+      if (i < 0 || j < 0 || i >= grid.w || j >= grid.h) { hit = 'wall'; break; }
+      const index = j * grid.w + i;
+      if (grid.blocked[index]) { hit = 'wall'; break; }
+      const otherId = occupied.get(index);
+      if (otherId && otherId !== target.id) { hit = 'unit'; hitUnit = unit(otherId); break; }
+      last = centreOfCell({ i, j });
+      steps += 1;
+    }
+    if (steps > 0) {
+      target.lastFrom = from;
+      target.x = last.x;
+      target.z = last.z;
+      refreshOccupancy();
+      breakdown.push(`${target.id}: pushed ${steps} cell(s)`);
+    } else {
+      breakdown.push(`${target.id}: push blocked`);
+    }
+    if (hit) {
+      const impact = impactDice ? Math.max(0, num(rollSpec(impactDice, rng))) : 0;
+      if (impact > 0) {
+        applyDamage(target, impact, breakdown);
+        if (hitUnit) applyDamage(hitUnit, impact, breakdown);
+      }
+      addStatus(target, 'disoriented', 1);
+      breakdown.push(`${target.id}: hit ${hit}${hitUnit ? ' ' + hitUnit.id : ''}, disoriented`);
+    }
+    opportunityAttacks(target, from, 'leave', pusher.id, { ignoreCover: true });
+    suppressedReaction(target, pusher.id, { ignoreCover: true });
+    return { id: target.id, from, to: { x: target.x, z: target.z }, steps, hit };
   }
 
   /* ── проверки действий ── */
@@ -946,7 +1313,11 @@ export function createBattle(options = {}) {
     for (const status of target.statuses) {
       status.turns = num(status.turns) - 1;
       if (status.turns > 0) keep.push(status);
-      else lines.push(`${target.id}: status ${status.id} ends`);
+      else {
+        /* взлом кончился: юнит возвращается на свою сторону */
+        if (status.id === 'hacked' && status.originalSide) target.side = status.originalSide;
+        lines.push(`${target.id}: status ${status.id} ends`);
+      }
     }
     target.statuses = keep;
     if (lines.length > 0) pushLog(lines);
@@ -970,7 +1341,13 @@ export function createBattle(options = {}) {
 
   function startTurn(target) {
     target.ap = num(target.apMax);
+    /* долг адреналина: −2 ОД в следующем своём ходу */
+    if (Number.isFinite(target.apDebt) && target.apDebt !== 0) {
+      target.ap = Math.max(0, target.ap + target.apDebt);
+      target.apDebt = 0;
+    }
     target.movedThisTurn = false;
+    target.overwatchDone = false;
     /* ap статусов складывается (stim +1, overloaded −1): число наложения —
        value, если оно есть, иначе ap из данных; skipTurn (stunned) забирает
        ход целиком и считается ниже отдельно */
@@ -984,6 +1361,17 @@ export function createBattle(options = {}) {
       target.ap = Math.max(0, num(stunned.value, num(statusesData.stunned.ap)));
     }
     target.ap = Math.max(0, num(target.ap));
+    /* окружён: в начале хода рядом двое и больше противников */
+    const surroundDef = barksData.events && barksData.events.surrounded;
+    if (surroundDef) {
+      let near = 0;
+      const reach = num(rules.gridCellM, 1) * 1.5 + EPS;
+      for (const other of units) {
+        if (other === target || other.dead || other.downed || other.side === target.side) continue;
+        if (Math.hypot(other.x - target.x, other.z - target.z) <= reach) near += 1;
+      }
+      if (near >= num(surroundDef.enemiesNear, 2)) emitBark(target, 'surrounded');
+    }
     const damageLines = [];
     statusTurnDamage(target, damageLines);
     tickCooldowns(target);
@@ -1004,6 +1392,14 @@ export function createBattle(options = {}) {
 
   function nextTurn() {
     if (isOver()) return { ok: false, error: 'over', status: isOver(), round, id: null };
+    /* истёкшие голограммы убираются до ходов */
+    for (const u of units) {
+      if (u.kind !== 'decoy' || u.dead) continue;
+      if (round < num(u.expiresRound, Number.POSITIVE_INFINITY)) continue;
+      u.dead = true;
+      u.hp = 0;
+      pushLog([`${u.id}: decoy ends`]);
+    }
     const outgoing = current();
     if (outgoing) tickStatuses(outgoing);
     for (let step = 0; step < queue.length; step++) {
@@ -1019,6 +1415,7 @@ export function createBattle(options = {}) {
         if (next.downedTurns <= 0) {
           next.dead = true;
           next.downed = false;
+          refreshOccupancy();
           lines.push(`${next.id}: dead`);
         }
         next.ap = 0;
@@ -1126,11 +1523,17 @@ export function createBattle(options = {}) {
        даже если A* увёл цель в соседнюю свободную клетку */
     const last = centreOfCell(cellOf(grid, path[path.length - 1].x, path[path.length - 1].z));
     target.ap -= cost;
+    faceTowards(target, path.at(-2) || target, last);
+    /* откуда ушёл: нужно конусу overwatch поймать и выход из сектора */
+    target.lastFrom = { x: target.x, z: target.z };
     target.x = last.x;
     target.z = last.z;
     target.movedThisTurn = true;
     refreshOccupancy();
     pushLog([`${target.id}: move ${meters.toFixed(1)} m, ap ${apText(target.ap)}`]);
+    /* уход из соседства с ближником провоцирует реакцию */
+    opportunityAttacks(target, target.lastFrom, 'leave');
+    suppressedReaction(target);
     return { ok: true, path, cost, error: null };
   }
 
@@ -1151,6 +1554,8 @@ export function createBattle(options = {}) {
   /* ── атака: расчёт (общий для attack и forecast) ── */
   function attackPlan(attacker, target, options) {
     const opts2 = options && typeof options === 'object' ? options : {};
+    const reaction = opts2.reaction === true;
+    const opportunity = opts2.opportunity === true;
     const abilityId = typeof opts2.ability === 'string' && opts2.ability ? opts2.ability : null;
     const ability = abilityId ? abilityDefinition(abilityId, attacker) : null;
     if (abilityId && !ability) return { ok: false, error: 'no-ability' };
@@ -1164,7 +1569,8 @@ export function createBattle(options = {}) {
       : (ability && typeof ability.attr === 'string' ? ability.attr
         : (weapon.band === 'melee' ? 'body' : 'reflex'));
     const attrMod = num(attacker.attrs && attacker.attrs[attr]);
-    const accMod = num(weapon.acc) + num(effect.acc);
+    const accMod = num(weapon.acc) + num(effect.acc)
+      + (reaction && !opportunity ? num(rules.overwatchAcc) : 0);
 
     /* статусы владельца: def.acc — к его попаданию (pinned −2, toxin −1,
        disoriented −2); aimed хранит бонус заряда в value */
@@ -1184,6 +1590,13 @@ export function createBattle(options = {}) {
     }
 
     const state = coverState(grid, target, attacker, rules);
+    const cellM = grid ? grid.cell : num(rules.gridCellM);
+    const isStrike = !ability || isWeaponAbility(ability);
+    const rearAttack = isStrike && fromRear(attacker, target, num(rules.rearArcDegrees));
+    const inReach = cellDistance(attacker, target) <= cellM + EPS;
+    const pointBlankMod = isStrike && inReach && !rearAttack && !reaction
+      && !isMeleeAttack(weapon, ability, cellM)
+      ? num(rules.pointBlankMod) : 0;
     const armor = armorOf(target);
     /* тип урона и общий множитель сопротивлений (цель × броня) — в план,
        чтобы attack и forecast считали урон одной формулой (damageFrom) */
@@ -1205,21 +1618,32 @@ export function createBattle(options = {}) {
     const scouted = statusOf(attacker, 'scout') !== null
       && statusesData.scout && statusesData.scout.ignoreCover === true;
     const pierce = weapon.pierce === true || effect.pierce === true;
-    if (uncovered || scouted || pierce) dcCover = 0;
+    /* реакция на толчок: цель в полёте/приземлении не успевает встать за укрытие */
+    const ignoreCover = opts2.ignoreCover === true;
+    if (uncovered || scouted || pierce || ignoreCover) dcCover = 0;
     const dcFlank = state.flanked ? -num(rules.flankBonus) : 0;
 
     /* способность со своими костями заменяет кости оружия; числовой урон
        способности складывается с оружием */
     const abilityDice = typeof effect.damage === 'string' ? effect.damage : null;
     const diceSpec = abilityDice || weapon.dice;
-    const flat = abilityDice ? 0 : num(weapon.bonus) + (Number.isFinite(effect.damage) ? effect.damage : 0);
+    const damageAttr = typeof effect.damageAttr === 'string' ? effect.damageAttr : null;
+    const flat = (abilityDice ? 0
+      : num(weapon.bonus) + (Number.isFinite(effect.damage) ? effect.damage : 0))
+      + (damageAttr ? num(attacker.attrs && attacker.attrs[damageAttr]) : 0);
 
     return {
       ok: true,
       attacker, target, weapon, slot,
       ability, abilityId,
       attr, attrMod, accMod, statusMod,
-      mod: attrMod + accMod + statusMod,
+      mod: attrMod + accMod + statusMod + pointBlankMod,
+      rearAttack, rearMultiplier: rearAttack ? num(rules.rearMultiplier, 1) : 1,
+      pointBlankMod,
+      /* толчок: способность или свойство оружия, исполняется после урона */
+      push: num(effect.push, weapon.push),
+      pushDamage: typeof effect.pushDamage === 'string'
+        ? effect.pushDamage : (weapon.pushDamage || null),
       cover: state.cover, flanked: state.flanked,
       dc: Math.max(0, dcBase + dcArmor + dcCover + dcFlank),
       dcParts: { base: dcBase, armor: dcArmor, cover: dcCover, flank: dcFlank },
@@ -1235,15 +1659,16 @@ export function createBattle(options = {}) {
     };
   }
 
-  /* Урон удара: кости + бонус − dr, не ниже minDamage; множитель resist
-     (сопротивление цели × сопротивление брони, по типу урона) и крит
-     ×critMultiplier — до округления; итог не ниже minDamage, чтобы
+  /* Урон удара: кости + бонус − dr, не ниже minDamage. Множители resist
+     (сопротивление цели × сопротивление брони), rearMultiplier и
+     critMultiplier применяются до округления. Итог не ниже minDamage, чтобы
      сопротивление не съело удар в ноль. */
   function damageFrom(plan, rolled, crit) {
     const min = num(plan.minDamage);
     let damage = num(rolled) + num(plan.flat) - num(plan.dr);
     if (damage < min) damage = min;
     damage *= Number.isFinite(plan.resist) ? plan.resist : 1;
+    damage *= num(plan.rearMultiplier, 1);
     if (crit) damage *= plan.critMultiplier;
     damage = Math.round(damage);
     if (damage < min) damage = min;
@@ -1254,6 +1679,14 @@ export function createBattle(options = {}) {
     const before = target.hp;
     target.hp = Math.max(0, before - Math.max(0, Math.round(num(amount))));
     breakdown.push(`${target.id}: hp ${before} -> ${target.hp}`);
+    const dealt = before - target.hp;
+    if (dealt > 0) {
+      const hurt = barksData.events && barksData.events.hurt;
+      if (dealt >= num(hurt && hurt.minDamage, 1)) emitBark(target, 'hurt');
+      const low = barksData.events && barksData.events.low;
+      if (target.hp > 0 && target.maxHp > 0
+        && (target.hp / target.maxHp) * 100 <= num(low && low.hpPct, 30)) emitBark(target, 'low');
+    }
     if (target.hp > 0) return;
     if (target.kind === 'hero') {
       /* герой не умирает сразу: лежит rules.downedTurns своих ходов и ждёт
@@ -1266,20 +1699,23 @@ export function createBattle(options = {}) {
       target.downed = true;
       target.downedTurns = num(rules.downedTurns);
       target.ap = 0;
+      barkAlliesDown(target);
       breakdown.push(`${target.id}: downed ${target.downedTurns} turns`);
     } else {
       if (target.dead) return;
       target.dead = true;
       target.downed = false;
       target.ap = 0;
+      refreshOccupancy();
       breakdown.push(`${target.id}: dead`);
+      barkAlliesDown(target);
     }
   }
 
   /* effect.status: id статуса из combat.json → statuses + необязательный
      duration (без него — turns из данных). Статус с targetClass не ложится
      на цель чужого класса: отказ строкой в журнал, без наложения. */
-  function applyEffectStatus(target, effect, breakdown) {
+  function applyEffectStatus(target, effect, breakdown, actor) {
     if (!effect || typeof effect.status !== 'string' || !effect.status) return;
     const id = effect.status;
     const def = statusesData[id];
@@ -1291,7 +1727,7 @@ export function createBattle(options = {}) {
       breakdown.push(`${target.id}: status ${id} skipped (class)`);
       return;
     }
-    addStatus(target, id, statusTurns(id, effect));
+    addStatus(target, id, statusTurns(id, effect), null, actor && actor.id);
     breakdown.push(`${target.id}: status ${id}`);
   }
 
@@ -1318,14 +1754,21 @@ export function createBattle(options = {}) {
       addStatus(actor, 'scout', statusTurns('scout', effect), num(effect.vision));
       breakdown.push(`${actor.id}: status scout`);
     }
-    applyEffectStatus(target, effect, breakdown);
+    applyEffectStatus(target, effect, breakdown, actor);
   }
 
   /* Обычная атака — только в свой ход (guardActor). Общая механика вынесена
      в resolveAttack: ею же бьёт реакция наблюдателя (overwatchTrigger), у
      которой свой страж и нет стоимости AP и кулдаунов. */
   function attack(attackerId, targetId, options) {
-    return resolveAttack(attackerId, targetId, options, false);
+    const result = resolveAttack(attackerId, targetId, options, false);
+    const attacker = unit(attackerId);
+    /* атака рядом с ближником провоцирует реакцию */
+    if (result.ok && attacker && !attacker.dead && !attacker.downed) {
+      opportunityAttacks(attacker, { x: attacker.x, z: attacker.z }, 'attack');
+      suppressedReaction(attacker);
+    }
+    return result;
   }
 
   function resolveAttack(attackerId, targetId, options, reaction) {
@@ -1337,7 +1780,8 @@ export function createBattle(options = {}) {
     if (target.dead) return { ok: false, error: 'dead-target', breakdown: [] };
     if (target.id === attacker.id) return { ok: false, error: 'self-target', breakdown: [] };
 
-    const plan = attackPlan(attacker, target, options);
+    const plan = attackPlan(attacker, target, reaction
+      ? { ...(options || {}), reaction: true } : options);
     if (!plan.ok) return { ok: false, error: plan.error, breakdown: [] };
 
     /* requiresStill: целься только с места (marksman_aim, sentinel_aim) */
@@ -1357,11 +1801,15 @@ export function createBattle(options = {}) {
       }
     }
 
-    const reach = Math.max(num(plan.weapon.range), num(plan.ability && plan.ability.range));
+    const reach = isWeaponAbility(plan.ability) ? num(plan.ability.range)
+      : Math.max(num(plan.weapon.range), num(plan.ability && plan.ability.range));
     /* дальность — между центрами клеток: юнит стоит в клетке, и «соседняя
        клетка» должна быть ровно в пределах дальности 1, а не «чуть дальше» */
     const distance = cellDistance(attacker, target);
-    if (distance > reach + EPS) {
+    /* атака по возможности уже проверена на соседство в момент ухода:
+       цель могла отойти, дальность финальной позиции здесь не решает */
+    const opportunity = options && options.opportunity === true;
+    if (!opportunity && distance > reach + EPS) {
       return { ok: false, error: 'range', breakdown: [], distance, range: reach };
     }
     /* видимость: сквозь стену не стреляют, и это не штраф, а запрет —
@@ -1373,6 +1821,7 @@ export function createBattle(options = {}) {
     const breakdown = [];
     const apBefore = attacker.ap;
     attacker.ap -= apCost;
+    faceTowards(attacker, attacker, target);
     if (plan.abilityId) {
       attacker.cooldowns[plan.abilityId] = num(plan.ability.cooldown);
       if (plan.ability.oncePerBattle) attacker.usedOnce.push(plan.abilityId);
@@ -1385,31 +1834,50 @@ export function createBattle(options = {}) {
     const hit = crit || (!fumble && total >= plan.dc);
 
     breakdown.push(`d20=${roll}${fumble ? ' fumble' : ''}${crit ? ' crit' : ''}`);
-    breakdown.push(`acc: ${plan.attr} ${plan.attrMod}, weapon ${num(plan.weapon.acc)}, statuses ${plan.statusMod} -> ${plan.mod}`);
+    breakdown.push(`acc: ${plan.attr} ${plan.attrMod}, weapon ${plan.accMod}, statuses ${plan.statusMod} -> ${plan.mod}`);
     breakdown.push(`dc: hitBase ${plan.dcParts.base} armor ${plan.dcParts.armor} cover ${plan.dcParts.cover} flank ${plan.dcParts.flank} -> ${plan.dc}`);
     breakdown.push(`total=${total} ${hit ? (crit ? 'crit-hit' : 'hit') : (fumble ? 'fumble-miss' : 'miss')}`);
 
     let damage = 0;
+    let pushed = null;
+    deferredBarks = [];
     if (hit) {
+      /* множители урона в разбивке: без них «2d6=7 → 8» выглядит ошибкой,
+         хотя 8 = 7 × сопротивление 0.75 × тыл 1.5 с округлением */
+      const factors = (plan.damageType ? `, type ${plan.damageType}` : '')
+        + (plan.resist !== 1 ? `, resist ${plan.resist}` : '')
+        + (plan.rearMultiplier !== 1 ? `, rear ${plan.rearMultiplier}` : '');
       if (plan.diceSpec !== null) {
         const rolled = num(rollSpec(plan.diceSpec, rng));
         const base = damageFrom(plan, rolled, false);
         damage = crit ? damageFrom(plan, rolled, true) : base;
-        breakdown.push(`dmg: dice ${plan.diceSpec}=${rolled}, flat ${plan.flat}, dr ${plan.dr} -> ${base}`);
+        breakdown.push(`dmg: dice ${plan.diceSpec}=${rolled}, flat ${plan.flat}, dr ${plan.dr}${factors} -> ${base}`);
         if (crit) breakdown.push(`crit x${plan.critMultiplier} -> ${damage}`);
       } else {
         const base = damageFrom(plan, 0, false);
         damage = crit ? damageFrom(plan, 0, true) : base;
-        breakdown.push(`dmg: flat ${plan.flat}, dr ${plan.dr} -> ${base}`);
+        breakdown.push(`dmg: flat ${plan.flat}, dr ${plan.dr}${factors} -> ${base}`);
         if (crit) breakdown.push(`crit x${plan.critMultiplier} -> ${damage}`);
       }
       applyDamage(target, damage, breakdown);
+      /* ближний удар задевает переносное укрытие рядом с целью */
+      if (isMeleeAttack(plan.weapon, plan.ability, grid ? grid.cell : num(rules.gridCellM))) {
+        const cellM = grid ? grid.cell : num(rules.gridCellM, 1);
+        const near = covers.find(c => c.portable
+          && Math.hypot(c.x - target.x, c.z - target.z) <= cellM * 1.5 + EPS);
+        if (near) damageCover(near, damage, breakdown);
+      }
+      if (!attacker.dead && (target.dead || target.downed)) emitBark(attacker, 'kill');
       attackStatusEffects(attacker, target, plan.ability, breakdown);
-    }
-    /* строка ap закрывает пачку атаки в журнале (RE_DROP в ui2/combat.js);
+      if (plan.push > 0) {
+        pushed = pushUnit(target, attacker, plan.push, plan.pushDamage, breakdown);
+      }
+    }    /* строка ap закрывает пачку атаки в журнале (RE_DROP в ui2/combat.js);
        у реакции она нулевая, но нужна, чтобы промах не висел до новой атаки */
     if (apCost !== 0 || reaction) breakdown.push(`ap: ${apText(apBefore)} -> ${apText(attacker.ap)}`);
-    pushLog(breakdown);
+    const { rearAttack, rearMultiplier, pointBlankMod } = plan;
+    pushLog(breakdown, { rearAttack, rearMultiplier, pointBlankMod, targetId: target.id });
+    flushBarks();
 
     return {
       ok: true,
@@ -1422,6 +1890,8 @@ export function createBattle(options = {}) {
       fumble,
       damage,
       targetHp: target.hp,
+      rearAttack, rearMultiplier, pointBlankMod,
+      pushed,
       cover: plan.cover,
       flanked: plan.flanked,
       weapon: plan.weapon.id,
@@ -1447,11 +1917,11 @@ export function createBattle(options = {}) {
     const existing = statusOf(actor, 'overwatch');
     if (existing) {
       existing.turns = Math.max(num(existing.turns), turns);
-      existing.value = num(existing.value) + 1;
+      existing.value = num(existing.value) + num(effect.charges, 1);
       if (typeof abilityId === 'string' && abilityId) existing.source = abilityId;
       return existing;
     }
-    const status = { id: 'overwatch', turns, value: 1 };
+    const status = { id: 'overwatch', turns, value: num(effect.charges, 1) };
     if (typeof abilityId === 'string' && abilityId) status.source = abilityId;
     if (!Array.isArray(actor.statuses)) actor.statuses = [];
     actor.statuses.push(status);
@@ -1469,9 +1939,9 @@ export function createBattle(options = {}) {
    * @returns {Array<Object>} события: поля результата атаки (hit/crit/damage/
    *   targetHp/weapon/breakdown/…) плюс watcherId, targetId, charges, ended
    */
-  function overwatchTrigger(moverId) {
+  function overwatchTrigger(moverId, options) {
     const mover = unit(moverId);
-    if (!mover) return [];
+    if (!mover || mover.overwatchDone) return [];
     const events = [];
     for (const watcher of units) {
       if (!watcher || watcher.dead || watcher.downed) continue;
@@ -1480,29 +1950,49 @@ export function createBattle(options = {}) {
       if (!status || !(num(status.value) > 0)) continue;
       /* цель уже снята предыдущим наблюдателем — остальные не стреляют */
       if (mover.dead || mover.downed || isOver()) break;
-      const weapon = weaponOf(watcher, 'handR');
-      if (!weapon) continue;
-      if (cellDistance(watcher, mover) > num(weapon.range) + EPS) continue;
+      /* дальность сектора — лучшее оружие наблюдателя, им же и стреляем */
+      let slot = 'handR';
+      let reach = 0;
+      for (const hand of ['handL', 'handR']) {
+        const w = weaponOf(watcher, hand);
+        if (w && num(w.range) > reach) { reach = num(w.range); slot = hand; }
+      }
+      if (!(reach > 0)) continue;
+      if (cellDistance(watcher, mover) > reach + EPS) continue;
       if (!losAllows(watcher, mover)) continue;
+      /* конус: вход и выход из сектора оба провоцируют */
+      const arc = num(rules.overwatchArcDegrees, 90);
+      const from = mover.lastFrom;
+      const inside = (x, z) => inFrontSector(watcher, { x, z }, arc);
+      if (!inside(mover.x, mover.z) && !(from && inside(from.x, from.z))) continue;
       /* строка способности перед пачкой атаки: журнал называет стрелка
          реакции, а не движущегося (translateLog берёт actor из неё) */
       const source = typeof status.source === 'string' && status.source ? status.source : '';
       const apNow = apText(watcher.ap);
       pushLog([`${watcher.id}: ability ${source || 'overwatch'} -> ${mover.id} (ap ${apNow} -> ${apNow})`]);
-      const shot = resolveAttack(watcher.id, mover.id, undefined, true);
-      if (!shot.ok) continue;
-      status.value = num(status.value) - 1;
-      const ended = !(status.value > 0);
-      if (ended) watcher.statuses = watcher.statuses.filter(s => s !== status);
-      const charges = Math.max(0, num(status.value));
-      if (ended) pushLog([`${watcher.id}: status overwatch ends`]);
-      events.push(Object.assign({}, shot, {
-        watcherId: watcher.id,
-        targetId: mover.id,
-        charges,
-        ended
-      }));
+      /* за провокацию до двух выстрелов, пока есть заряды */
+      let fired = 0;
+      while (fired < 2 && num(status.value) > 0 && !mover.dead && !mover.downed && !isOver()) {
+        const shot = resolveAttack(watcher.id, mover.id, {
+          weaponSlot: slot,
+          ignoreCover: options && options.ignoreCover === true
+        }, true);
+        if (!shot.ok) break;
+        fired += 1;
+        status.value = num(status.value) - 1;
+        events.push(Object.assign({}, shot, {
+          watcherId: watcher.id,
+          targetId: mover.id,
+          charges: Math.max(0, num(status.value)),
+          ended: !(status.value > 0)
+        }));
+      }
+      if (fired > 0 && !(status.value > 0)) {
+        watcher.statuses = watcher.statuses.filter(s => s !== status);
+        pushLog([`${watcher.id}: status overwatch ends`]);
+      }
     }
+    if (events.length) mover.overwatchDone = true;
     return events;
   }
 
@@ -1554,6 +2044,12 @@ export function createBattle(options = {}) {
       damageMin: hits > 0 ? damageMin : 0,
       damageMax: hits > 0 ? damageMax : 0,
       damageAvg,
+      rearAttack: plan.rearAttack,
+      rearMultiplier: plan.rearMultiplier,
+      pointBlankMod: plan.pointBlankMod,
+      /* статусы цели: карточка противника (и героя, когда цель — герой)
+         показывает их тем же снимком, что и очередь ходов */
+      statuses: statusSnapshot(target),
       cover: plan.cover,
       flanked: plan.flanked,
       dc: plan.dc,
@@ -1609,11 +2105,14 @@ export function createBattle(options = {}) {
       breakdown.push(`${actor.id}: dash skipped (too close)`);
       return 0;
     }
+    faceTowards(actor, actor, reached);
+    actor.lastFrom = { x: actor.x, z: actor.z };
     actor.x = reached.x;
     actor.z = reached.z;
     actor.movedThisTurn = true;
     refreshOccupancy();
     breakdown.push(`${actor.id}: dash ${moved.toFixed(1)} m`);
+    opportunityAttacks(actor, actor.lastFrom, 'leave');
     return moved;
   }
 
@@ -1676,21 +2175,33 @@ export function createBattle(options = {}) {
       return { ok: false, error: 'no-item', breakdown: [] };
     }
 
-    /* рывок с выбором клетки: цель — клетка, а не юнит; проверяем её до списания
-       AP: в стену, в юнита и дальше effect.move сработать не может */
+    /* выбор клетки: рывок или голограмма. Проверяем до списания AP */
     const moves = Number.isFinite(effect.move) && effect.move > 0;
-    const picksCell = moves && effect.pickCell === true;
+    const decoySpec = effect.decoy && typeof effect.decoy === 'object' ? effect.decoy : null;
+    const coverSpec = effect.portableCover && typeof effect.portableCover === 'object'
+      ? effect.portableCover : null;
+    const picksCell = effect.pickCell === true && (moves || decoySpec || coverSpec);
     let destination = opts.destination && Number.isFinite(opts.destination.x) && Number.isFinite(opts.destination.z)
       ? { x: opts.destination.x, z: opts.destination.z }
       : null;
     if (destination) {
-      if (!moves) return { ok: false, error: 'bad-target', breakdown: [] };
-      if (cellDistance(actor, destination) > num(effect.move) + EPS) {
-        return { ok: false, error: 'range', breakdown: [], distance: cellDistance(actor, destination), range: num(effect.move) };
-      }
-      if (!lineClearFor(actor, actor, destination)) return { ok: false, error: 'bad-target', breakdown: [] };
+      if (!picksCell) return { ok: false, error: 'bad-target', breakdown: [] };
       const landing = cellOf(grid, destination.x, destination.z);
-      if (isCellOccupied(landing.i, landing.j, actor.id)) return { ok: false, error: 'occupied', breakdown: [] };
+      if (moves) {
+        if (cellDistance(actor, destination) > num(effect.move) + EPS) {
+          return { ok: false, error: 'range', breakdown: [], distance: cellDistance(actor, destination), range: num(effect.move) };
+        }
+        if (!lineClearFor(actor, actor, destination)) return { ok: false, error: 'bad-target', breakdown: [] };
+      }
+      if (decoySpec || coverSpec) {
+        const mine = cellOf(grid, actor.x, actor.z);
+        const adjacent = Math.max(Math.abs(landing.i - mine.i), Math.abs(landing.j - mine.j)) <= 1
+          && !(landing.i === mine.i && landing.j === mine.j);
+        if (!adjacent) return { ok: false, error: 'bad-target', breakdown: [] };
+      }
+      if (isCellOccupied(landing.i, landing.j, actor.id)) {
+        return { ok: false, error: 'occupied', breakdown: [] };
+      }
     }
 
     const targetKind = typeof ability.target === 'string' ? ability.target : 'self';
@@ -1711,6 +2222,11 @@ export function createBattle(options = {}) {
     const range = num(ability.range);
     if (range > 0 && cellDistance(actor, target) > range + EPS) {
       return { ok: false, error: 'range', breakdown: [], distance: cellDistance(actor, target), range };
+    }
+    /* Прицел, подавление и удар по врагу с модификатором точности — атаки.
+       Бросок, списание ОД, кулдаун и эффекты попадания выполняются один раз. */
+    if (isWeaponAbility(ability)) {
+      return resolveAttack(actorId, target.id, { ability: abilityId }, false);
     }
     /* способность в врага требует видимости, как и удар; на себя, союзника и
        по площади — нет: стена не мешает лечить своего или бить по точке */
@@ -1750,13 +2266,17 @@ export function createBattle(options = {}) {
       };
       if (targetKind === 'area') {
         const radius = num(effect.area);
+        let areaAmount = 0;
         for (const victim of areaTargets(actor, target, radius)) {
           const rolled = rollSpec(damage, rng);
           const amount = amountFor(victim, rolled);
+          if (!areaAmount) areaAmount = amount;
           breakdown.push(`area ${victim.id}: dmg ${amount}`);
           applyDamage(victim, amount, breakdown);
           stunHit(victim);
         }
+        /* то же пламя/ЭМИ достаётся переносным укрытиям в радиусе */
+        if (areaAmount > 0) damageCoversInArea(target, radius, areaAmount, breakdown);
       } else {
         const rolled = rollSpec(damage, rng);
         const amount = amountFor(target, rolled);
@@ -1803,9 +2323,41 @@ export function createBattle(options = {}) {
       addStatus(actor, 'scout', statusTurns('scout', effect), num(effect.vision));
       breakdown.push(`${actor.id}: status scout`);
     }
+    if (effect.decoy) {
+      const decoy = spawnDecoy(actor, effect.decoy, destination);
+      if (decoy) breakdown.push(`${actor.id}: decoy ${decoy.id}`);
+    }
+    if (effect.portableCover) {
+      const cover = deployCover(actor, effect.portableCover, destination);
+      breakdown.push(cover ? `${actor.id}: cover ${cover.id}` : `${actor.id}: cover skipped`);
+    }
     if (effect.removeCover) {
       addStatus(target, 'noCover', statusTurns('noCover', effect));
       breakdown.push(`${target.id}: status noCover`);
+    }
+    /* взлом техники: проверка tech против dc, успех переворачивает сторону
+       на duration ходов; органику не взламываем */
+    if (effect.hack) {
+      const spec = effect.hack && typeof effect.hack === 'object' ? effect.hack : {};
+      if (unitClass(target) !== 'mechanical') {
+        breakdown.push(`${target.id}: hack skipped (not mechanical)`);
+      } else {
+        const dc = num(effect.dc, 12);
+        const attr = typeof ability.attr === 'string' ? ability.attr : 'tech';
+        const bonus = num(actor.attrs && actor.attrs[attr]);
+        const roll = die(rng, ATTACK_DIE);
+        const total = roll + bonus;
+        const success = roll === ATTACK_DIE || (roll !== 1 && total >= dc);
+        breakdown.push(`hack: ${actor.id} d20=${roll} + ${attr} ${bonus} = ${total} vs ${dc} -> ${success ? 'success' : 'fail'}`);
+        if (success) {
+          const status = addStatus(target, 'hacked', Math.max(1, num(spec.duration, 2)), null, actor.id);
+          if (status) {
+            if (!status.originalSide) status.originalSide = target.side;
+            target.side = actor.side;
+            breakdown.push(`${target.id}: status hacked`);
+          }
+        }
+      }
     }
     if (effect.cleanse) {
       const removed = Array.isArray(target.statuses) ? target.statuses.length : 0;
@@ -1823,7 +2375,7 @@ export function createBattle(options = {}) {
       breakdown.push(`${target.id}: status aimed ${effect.acc}`);
     }
     /* effect.status — статус на цель способности (с проверкой targetClass) */
-    applyEffectStatus(target, effect, breakdown);
+    applyEffectStatus(target, effect, breakdown, actor);
     /* reaction: дежурство — заряд выстрела по врагу, который движется; статус
        ложится на самого стрелка (см. addOverwatch / overwatchTrigger) */
     if (effect.reaction === 'enemyMove') {
@@ -1938,7 +2490,15 @@ export function createBattle(options = {}) {
     turnIndex = clampInt(num(data.turnIndex), 0, Math.max(0, queue.length - 1));
     round = Math.max(1, num(data.round, 1));
     logEntries = Array.isArray(data.log)
-      ? data.log.map(entry => ({ round: num(entry && entry.round, round), text: String(entry && entry.text !== undefined ? entry.text : '') }))
+      ? data.log.map(entry => ({
+          round: num(entry && entry.round, round),
+          text: String(entry && entry.text !== undefined ? entry.text : ''),
+          ...(entry?.rearAttack || entry?.pointBlankMod ? {
+            rearAttack: entry.rearAttack === true,
+            rearMultiplier: num(entry.rearMultiplier, 1), pointBlankMod: num(entry.pointBlankMod)
+          } : {}),
+          ...(entry?.targetId ? { targetId: entry.targetId } : {})
+        }))
       : [];
     if (data.rect && typeof data.rect === 'object') {
       rect = data.rect;
@@ -1999,6 +2559,8 @@ export function createBattle(options = {}) {
     moveTo,
     moveCost: moveCostOf,
     isCellOccupied,
+    damageCover,
+    portableCovers: () => covers.filter(c => c.portable),
     occupied: occupiedCells,
     chargeCells: chargeCellsOf,
     attack,

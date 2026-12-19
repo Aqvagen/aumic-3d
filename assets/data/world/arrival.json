@@ -2,11 +2,11 @@
   "_comment": "комнаты модуля arrival",
   "rooms": [
     {
-      "_comment": "loc_main — рабочая комната модуля arrival. Объекты, NPC и спавн сохранены; поле once удалено по PLAN.md §5.",
+      "_comment": "loc_main — общий отсек Прибытия. От входа прямо к терминалу, пост досмотра справа от прохода, хранение и техобслуживание слева.",
       "id": "loc_main",
       "module": "arrival",
       "sector": "main",
-      "name": "Общий отсек",
+      "name": "room.loc_main.name",
       "rect": {
         "x": 0,
         "z": -2,
@@ -91,20 +91,20 @@
           "w": 1.2,
           "h": 2.4,
           "tag": "door_2",
-          "label": "В тест_лок_дверь",
-          "prompt": "В тест_лок_дверь"
+          "label": "prop.door_2.label",
+          "prompt": "prop.door_2.prompt"
         },
         {
           "id": "library_1",
           "type": "library",
           "position": {
-            "x": -11,
-            "z": -9
+            "x": 2.2,
+            "z": -2.65
           },
-          "rotation": 0,
+          "rotation": -0.52,
           "kind": "arrival_checkpoint_kiosk",
-          "label": "Сканер MaskLink",
-          "prompt": "Сканер MaskLink",
+          "label": "prop.library_1.label",
+          "prompt": "prop.library_1.prompt",
           "w": 1.264,
           "d": 1.18,
           "interactive": true,
@@ -131,8 +131,8 @@
           },
           "rotation": 0,
           "kind": "bench_locker_arrival",
-          "label": "Шкаф для скафандров",
-          "prompt": "Шкаф для скафандров",
+          "label": "prop.library_3.label",
+          "prompt": "prop.library_3.prompt",
           "w": 2.2,
           "d": 1.27,
           "model": "assets/models/props/restraint-bench-locker.glb",
@@ -164,8 +164,8 @@
           },
           "rotation": 0,
           "kind": "supply_dispenser",
-          "label": "Диспенсер",
-          "prompt": "Диспенсер припасов",
+          "label": "prop.library_4.label",
+          "prompt": "prop.library_4.prompt",
           "model": "assets/models/props/supply-dispenser-animated.glb",
           "scale": 1,
           "anim": {
@@ -194,8 +194,8 @@
           },
           "rotation": 0,
           "kind": "bioring_a1_unit",
-          "label": "Воздуходув",
-          "prompt": "Воздушный клапан",
+          "label": "prop.library_5.label",
+          "prompt": "prop.library_5.prompt",
           "model": "assets/models/props/root/bioring-a1-unit.glb",
           "scale": 1,
           "anim": {
@@ -203,7 +203,7 @@
               {
                 "name": "act1",
                 "clip": "BioRingA1_Nominal",
-                "mode": "cycle"
+                "mode": "loop"
               },
               {
                 "name": "act2",
@@ -370,15 +370,78 @@
           "prompt": "prop.barrier_1.prompt"
         },
         {
+          "id": "arrival_service",
+          "type": "library",
+          "kind": "grailtool_bench",
+          "position": {
+            "x": -2.75,
+            "z": -8.9
+          },
+          "rotation": 0,
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.145,
+          "label": "prop.arrival_service.label",
+          "prompt": "prop.arrival_service.prompt",
+          "interactive": false
+        },
+        {
+          "id": "arrival_wait",
+          "type": "library",
+          "kind": "tubular-transport-benches",
+          "position": {
+            "x": 5.8,
+            "z": -3.2
+          },
+          "rotation": -1.571,
+          "w": 2.648,
+          "d": 1.59,
+          "h": 1.08,
+          "label": "prop.arrival_wait.label",
+          "prompt": "prop.arrival_wait.prompt",
+          "interactive": false
+        },
+        {
+          "id": "intake_locker",
+          "type": "library",
+          "kind": "bench_locker_arrival",
+          "position": {
+            "x": 5.8,
+            "z": 1.8
+          },
+          "rotation": -1.571,
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.intake_locker.label",
+          "prompt": "prop.intake_locker.prompt",
+          "interactive": true,
+          "anim": {
+            "actions": [
+              {
+                "name": "open",
+                "clip": "Locker_Open",
+                "mode": "once"
+              },
+              {
+                "name": "close",
+                "clip": "Locker_Close",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          }
+        },
+        {
           "id": "wall_7",
           "type": "wall",
           "position": {
             "x": 2.5,
-            "z": 2.7999796938667227
+            "z": 4.12
           },
           "rotation": 1.571,
-          "w": 5.9,
-          "h": 3.2,
+          "w": 3.25,
+          "h": 2.65,
           "label": "prop.wall_7.label",
           "prompt": "prop.wall_7.prompt",
           "style": "grate"
@@ -388,11 +451,11 @@
           "type": "wall",
           "position": {
             "x": -2.5,
-            "z": 2.825
+            "z": 4.12
           },
           "rotation": -1.571,
-          "w": 5.85,
-          "h": 3.2,
+          "w": 3.25,
+          "h": 2.65,
           "label": "prop.wall_6.label",
           "prompt": "prop.wall_6.prompt",
           "style": "bulkhead"
@@ -423,7 +486,60 @@
           "name": "npc.guard.name"
         }
       ],
-      "light": "amber",
+      "light": {
+        "key": {
+          "color": "#faf6ed",
+          "intensity": 1.94,
+          "azimuth": 53,
+          "angle": 51
+        },
+        "strips": {
+          "baked": true,
+          "color": "#c4d5d8",
+          "intensity": 0.66
+        },
+        "accents": {
+          "terminal": {
+            "color": "#99dae3",
+            "intensity": 1.34,
+            "distance": 3.8
+          }
+        },
+        "warm": {
+          "scale": 1.07,
+          "overrides": {
+            "corner_south": {
+              "x": 0.205,
+              "z": 0.423,
+              "drop": 0.64,
+              "intensity": 9.9,
+              "distance": 4.4,
+              "color": "#c3e1eb",
+              "decay": 2
+            },
+            "workbench": {
+              "color": "#ffcb91",
+              "x": -0.335,
+              "z": -0.085,
+              "intensity": 15.8,
+              "angle": 0.98,
+              "penumbra": 0.84,
+              "decay": 1.67
+            },
+            "access": {
+              "intensity": 17.2,
+              "color": "#ffc281",
+              "angle": 0.99,
+              "penumbra": 0.87
+            },
+            "corner_west": {
+              "color": "#ffc085",
+              "intensity": 5.6
+            }
+          }
+        },
+        "exposure": 1.12
+      },
       "access": 0,
       "desc": "Всё, что осталось от станции: один отсек, две смены и журнал, который считает всех."
     },
@@ -432,7 +548,7 @@
       "id": "loc_corridor",
       "module": "arrival",
       "sector": "main",
-      "name": "Коридор отсека",
+      "name": "room.loc_corridor.name",
       "rect": {
         "x": 0,
         "z": 8,
@@ -569,15 +685,21 @@
           "rotation": 3.141592653589793,
           "w": 2.906,
           "h": 2.131,
-          "label": "Тестовый лифт вниз",
-          "prompt": "Тестовый лифт вниз",
+          "label": "prop.lift_1.label",
+          "prompt": "prop.lift_1.prompt",
           "tag": "lift_1",
-          "look": {
-            "type": "library",
-            "kind": "lift_js"
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.31,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
           },
-          "model": "assets/models/props/asset.glb",
-          "scale": 1,
           "d": 2.134
         },
         {
@@ -725,16 +847,7 @@
           "intensity": 0.7
         }
       },
-      "enemies": [
-        {
-          "id": "loc_test_boss_1",
-          "enemy": "boss",
-          "x": 23,
-          "z": -13.5,
-          "rot": 0,
-          "model": "assets/props-code/enemy-boss.js"
-        }
-      ]
+      "enemies": []
     },
     {
       "id": "loc_undeground_test",
@@ -765,16 +878,22 @@
           "rotation": -2.220446049250313e-16,
           "w": 2.906,
           "h": 2.131,
-          "label": "Тестовый лифт вверх",
-          "prompt": "Тестовый лифт вверх",
+          "label": "prop.lift_2.label",
+          "prompt": "prop.lift_2.prompt",
           "tag": "lift_2",
-          "look": {
-            "type": "library",
-            "kind": "lift_js"
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
           },
           "d": 2.134,
-          "model": "assets/models/props/asset.glb",
-          "scale": 1
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.31
         }
       ],
       "npcs": [],
@@ -787,82 +906,26 @@
       "module": "arrival",
       "name": "Тестовая арена",
       "rect": {
-        "x": 44,
-        "z": 5,
-        "w": 16,
-        "d": 10
+        "x": 42,
+        "z": 5.5,
+        "w": 25,
+        "d": 12.5
       },
       "level": 0,
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 38.5,
-        "z": 5,
+        "x": 36.5,
+        "z": 5.5,
         "facing": 1.571
       },
       "objects": [
         {
-          "id": "arena_wall_n",
-          "type": "wall",
-          "position": {
-            "x": 44,
-            "z": 0.1
-          },
-          "rotation": 0,
-          "w": 16,
-          "h": 3.2,
-          "style": "bulkhead",
-          "label": "Стена арены · север",
-          "prompt": "Стена арены"
-        },
-        {
-          "id": "arena_wall_s",
-          "type": "wall",
-          "position": {
-            "x": 44,
-            "z": 9.9
-          },
-          "rotation": 0,
-          "w": 16,
-          "h": 3.2,
-          "style": "bulkhead",
-          "label": "Стена арены · юг",
-          "prompt": "Стена арены"
-        },
-        {
-          "id": "arena_wall_w",
-          "type": "wall",
-          "position": {
-            "x": 36.1,
-            "z": 5
-          },
-          "rotation": 1.5707963267948966,
-          "w": 9.8,
-          "h": 3.2,
-          "style": "grate",
-          "label": "Стена арены · запад",
-          "prompt": "Стена арены"
-        },
-        {
-          "id": "arena_wall_e",
-          "type": "wall",
-          "position": {
-            "x": 51.9,
-            "z": 5
-          },
-          "rotation": 1.5707963267948966,
-          "w": 9.8,
-          "h": 3.2,
-          "style": "grate",
-          "label": "Стена арены · восток",
-          "prompt": "Стена арены"
-        },
-        {
           "id": "arena_partition_2",
           "type": "wall",
           "position": {
-            "x": 44.6,
-            "z": 8.5
+            "x": 46.5,
+            "z": 10
           },
           "rotation": 1.5707963267948966,
           "w": 3,
@@ -875,8 +938,8 @@
           "id": "arena_cover_1",
           "type": "cover",
           "position": {
-            "x": 39.5,
-            "z": 9
+            "x": 34,
+            "z": 10.5
           },
           "rotation": 1.5707963267948966,
           "w": 2,
@@ -889,8 +952,8 @@
           "id": "arena_cover_2",
           "type": "cover",
           "position": {
-            "x": 42.5,
-            "z": 3
+            "x": 39.5,
+            "z": 1.5
           },
           "rotation": 1.5707963267948966,
           "w": 2,
@@ -903,8 +966,8 @@
           "id": "barrier_2",
           "type": "barrier",
           "position": {
-            "x": 40.5,
-            "z": 5
+            "x": 34.8,
+            "z": 3.4
           },
           "rotation": 1.5707963267948966,
           "w": 1.6,
@@ -916,8 +979,8 @@
           "id": "barrier_2_copy",
           "type": "barrier",
           "position": {
-            "x": 42.5,
-            "z": 7
+            "x": 45.4,
+            "z": 4.7
           },
           "rotation": 1.5707963267948966,
           "w": 1.6,
@@ -929,8 +992,8 @@
           "id": "airlock_2",
           "type": "airlock",
           "position": {
-            "x": 37.34,
-            "z": 7
+            "x": 31,
+            "z": 8
           },
           "rotation": -2.220446049250313e-16,
           "w": 2.68,
@@ -957,6 +1020,20 @@
             ],
             "press": "toggle"
           }
+        },
+        {
+          "id": "arena_cover_1_copy",
+          "type": "cover",
+          "position": {
+            "x": 39,
+            "z": 8.6
+          },
+          "rotation": 3.141592653589793,
+          "w": 2,
+          "d": 1,
+          "h": 1.2,
+          "label": "Укрытие арены · запад",
+          "prompt": "Укрытие"
         }
       ],
       "npcs": [],
@@ -964,8 +1041,8 @@
         {
           "id": "loc_arena_guard_1",
           "enemy": "guard",
-          "x": 45.5,
-          "z": 5.5,
+          "x": 39,
+          "z": 5,
           "rot": -1.571,
           "patrol": 1.5,
           "model": "assets/models/security/security.fbx",
@@ -976,46 +1053,851 @@
         {
           "id": "loc_arena_guard_2",
           "enemy": "guard",
-          "x": 43.5,
-          "z": 1.5,
+          "x": 40.7,
+          "z": 1.2,
           "rot": 0,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_guard_3",
           "enemy": "guard",
-          "x": 47.5,
-          "z": 7.9,
-          "rot": 0,
+          "x": 48,
+          "z": 9,
+          "rot": -1.571,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_guard_4",
           "enemy": "guard",
-          "x": 49.5,
-          "z": 1.4,
-          "rot": 0,
+          "x": 46.5,
+          "z": 4.5,
+          "rot": -1.571,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_guard_5",
           "enemy": "guard",
-          "x": 49.5,
-          "z": 8.4,
-          "rot": 0,
+          "x": 44,
+          "z": 1.5,
+          "rot": -1.571,
           "model": "assets/models/security/security.fbx"
         },
         {
           "id": "loc_arena_drone_1",
           "enemy": "drone",
-          "x": 47.5,
-          "z": 1,
+          "x": 52.5,
+          "z": 3.5,
           "rot": 0,
           "model": "assets/props-code/enemy-drone.js"
+        },
+        {
+          "id": "loc_arena_curator_1",
+          "enemy": "curator",
+          "x": 52.5,
+          "z": 5,
+          "rot": 0,
+          "model": "assets/props-code/enemy-revisor.js"
+        },
+        {
+          "id": "loc_arena_turret_1",
+          "enemy": "turret",
+          "x": 51,
+          "z": 1,
+          "rot": 0,
+          "model": "assets/props-code/enemy-turret.js"
         }
       ],
       "light": "amber",
       "access": 0
+    },
+    {
+      "_comment": "loc_medbay — медпункт регистрации на «Прибытии»: приёмная за стеклянной перегородкой, смотровая зона, ожидание. Отдельная комната без переходов (вход по адресу ?room=loc_medbay). Чистая клиника: светлая палитра, холодный ровный свет, один охранник у входа.",
+      "id": "loc_medbay",
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_medbay.name",
+      "rect": {
+        "x": -40,
+        "z": 0,
+        "w": 18,
+        "d": 13
+      },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": {
+        "x": -40,
+        "z": 4.4,
+        "facing": 3.1416
+      },
+      "objects": [
+        {
+          "id": "med_wall_1",
+          "type": "glb",
+          "position": {
+            "x": -46,
+            "z": -2
+          },
+          "rotation": 0,
+          "w": 6,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_wall_2",
+          "type": "glb",
+          "position": {
+            "x": -35,
+            "z": -2
+          },
+          "rotation": 0,
+          "w": 6,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_2.label",
+          "prompt": "prop.med_wall_2.prompt",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_kiosk",
+          "type": "glb",
+          "position": {
+            "x": -44.5,
+            "z": -4.9
+          },
+          "rotation": 0,
+          "w": 1.26,
+          "d": 1.18,
+          "h": 2.06,
+          "label": "prop.med_kiosk.label",
+          "prompt": "prop.med_kiosk.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_reception_desk.glb",
+          "solid": true
+        },
+        {
+          "id": "med_terminal_wall",
+          "type": "library",
+          "position": {
+            "x": -48.29499504117787,
+            "z": -4
+          },
+          "rotation": 1.5708,
+          "kind": "WallMounted_Medical_Terminal_m",
+          "w": 2.7,
+          "d": 1.41,
+          "h": 4.71,
+          "label": "prop.med_terminal_wall.label",
+          "prompt": "prop.med_terminal_wall.prompt",
+          "interactive": false,
+          "model": "assets/models/props/WallMounted_Medical_Terminal.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_arrival_board",
+          "type": "glb",
+          "position": {
+            "x": -38,
+            "z": -6.2
+          },
+          "rotation": 0,
+          "w": 1.52,
+          "d": 0.32,
+          "h": 1.11,
+          "label": "prop.med_arrival_board.label",
+          "prompt": "prop.med_arrival_board.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_screen_bank.glb",
+          "solid": true
+        },
+        {
+          "id": "med_dispenser",
+          "type": "library",
+          "position": {
+            "x": -33.4,
+            "z": -5.4
+          },
+          "rotation": -1.5708,
+          "kind": "supply_dispenser",
+          "w": 0.98,
+          "d": 0.74,
+          "h": 1.75,
+          "label": "prop.med_dispenser.label",
+          "prompt": "prop.med_dispenser.prompt",
+          "interactive": true,
+          "model": "assets/models/props/supply-dispenser-animated.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "Выдать",
+                "clip": "Dispense_Once",
+                "mode": "once"
+              }
+            ],
+            "press": "Выдать",
+            "speed": 1.1
+          }
+        },
+        {
+          "id": "med_cabinet_1",
+          "type": "glb",
+          "position": {
+            "x": -48.35,
+            "z": -0.6
+          },
+          "rotation": 1.5708,
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_cabinet_1.label",
+          "prompt": "prop.med_cabinet_1.prompt",
+          "url": "assets/models/props/medbay/medbay_cabinet.glb",
+          "scale": 1,
+          "solid": true
+        },
+        {
+          "id": "med_cabinet_2",
+          "type": "glb",
+          "position": {
+            "x": -48.35,
+            "z": 0.9
+          },
+          "rotation": 1.5708,
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_cabinet_2.label",
+          "prompt": "prop.med_cabinet_2.prompt",
+          "url": "assets/models/props/medbay/medbay_cabinet.glb",
+          "scale": 1,
+          "solid": true
+        },
+        {
+          "id": "med_air_1",
+          "type": "library",
+          "position": {
+            "x": -48.2,
+            "z": -5.8
+          },
+          "rotation": 0,
+          "kind": "bioring_a1_unit",
+          "w": 1.54,
+          "d": 0.92,
+          "h": 2.29,
+          "label": "prop.med_air_1.label",
+          "prompt": "prop.med_air_1.prompt",
+          "interactive": true,
+          "model": "assets/models/props/root/bioring-a1-unit.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BioRingA1_Nominal",
+                "mode": "loop"
+              },
+              {
+                "name": "act2",
+                "clip": "BioRingA1_Nominal",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          }
+        },
+        {
+          "id": "med_air_2",
+          "type": "library",
+          "position": {
+            "x": -32.4,
+            "z": -1.2
+          },
+          "rotation": 0,
+          "kind": "bioring_a1_unit",
+          "w": 1.54,
+          "d": 0.92,
+          "h": 2.29,
+          "label": "prop.med_air_2.label",
+          "prompt": "prop.med_air_2.prompt",
+          "interactive": true,
+          "model": "assets/models/props/root/bioring-a1-unit.glb",
+          "scale": 1,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BioRingA1_Nominal",
+                "mode": "loop"
+              },
+              {
+                "name": "act2",
+                "clip": "BioRingA1_Nominal",
+                "mode": "once"
+              }
+            ],
+            "press": "toggle"
+          }
+        },
+        {
+          "id": "med_locker",
+          "type": "locker",
+          "position": {
+            "x": -47.9,
+            "z": 1.4
+          },
+          "rotation": 1.5708,
+          "label": "prop.med_locker.label",
+          "prompt": "prop.med_locker.prompt",
+          "event": "item:medkit",
+          "show_if": [],
+          "interactive": true
+        },
+        {
+          "id": "med_exam_bench",
+          "type": "glb",
+          "position": {
+            "x": -45,
+            "z": 2.6
+          },
+          "rotation": 0,
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.med_exam_bench.label",
+          "prompt": "prop.med_exam_bench.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_exam_bed.glb",
+          "solid": true
+        },
+        {
+          "id": "med_work_bench",
+          "type": "library",
+          "position": {
+            "x": -33.2,
+            "z": 1.6
+          },
+          "rotation": -1.5708,
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "label": "prop.med_work_bench.label",
+          "prompt": "prop.med_work_bench.prompt",
+          "interactive": true,
+          "model": "assets/models/props/grailtool-mp2-bench.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_wait_1",
+          "type": "library",
+          "position": {
+            "x": -39.5,
+            "z": 4.9
+          },
+          "rotation": 0,
+          "kind": "tubular-transport-benches",
+          "w": 2.65,
+          "d": 1.59,
+          "h": 1.08,
+          "label": "prop.med_wait_1.label",
+          "prompt": "prop.med_wait_1.prompt",
+          "interactive": false,
+          "model": "assets/models/props/tubular-transport-benches.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_bench_metal",
+          "type": "library",
+          "position": {
+            "x": -47.8,
+            "z": 5.2
+          },
+          "rotation": 0,
+          "kind": "bench_metal",
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_bench_metal.label",
+          "prompt": "prop.med_bench_metal.prompt",
+          "interactive": false
+        },
+        {
+          "id": "med_shelf",
+          "type": "library",
+          "position": {
+            "x": -33.2,
+            "z": 4.6
+          },
+          "rotation": -1.5708,
+          "kind": "shelf_json",
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_shelf.label",
+          "prompt": "prop.med_shelf.prompt",
+          "interactive": false
+        },
+        {
+          "id": "med_light_1",
+          "type": "light",
+          "position": {
+            "x": -46,
+            "z": -4.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": false
+          },
+          "label": "prop.med_light_1.label",
+          "prompt": "prop.med_light_1.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_light_2",
+          "type": "light",
+          "position": {
+            "x": -40,
+            "z": -4.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": true
+          },
+          "label": "prop.med_light_2.label",
+          "prompt": "prop.med_light_2.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_light_3",
+          "type": "light",
+          "position": {
+            "x": -34,
+            "z": -4.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": false
+          },
+          "label": "prop.med_light_3.label",
+          "prompt": "prop.med_light_3.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_light_4",
+          "type": "light",
+          "position": {
+            "x": -46,
+            "z": 2.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": false
+          },
+          "label": "prop.med_light_4.label",
+          "prompt": "prop.med_light_4.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_light_5",
+          "type": "light",
+          "position": {
+            "x": -40,
+            "z": 2.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": true
+          },
+          "label": "prop.med_light_5.label",
+          "prompt": "prop.med_light_5.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_light_6",
+          "type": "light",
+          "position": {
+            "x": -34,
+            "z": 2.5,
+            "y": 3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#eaf8ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": false
+          },
+          "label": "prop.med_light_6.label",
+          "prompt": "prop.med_light_6.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_accent_1",
+          "type": "light",
+          "position": {
+            "x": -47.4,
+            "z": -3,
+            "y": 1.9
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#7fe7ff",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": true
+          },
+          "label": "prop.med_accent_1.label",
+          "prompt": "prop.med_accent_1.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_accent_2",
+          "type": "light",
+          "position": {
+            "x": -44.5,
+            "z": 3.2,
+            "y": 2.3
+          },
+          "rotation": 0,
+          "light": {
+            "color": "#b7ffea",
+            "intensity": 0.9,
+            "distance": 7,
+            "decay": 2,
+            "castShadow": false
+          },
+          "label": "prop.med_accent_2.label",
+          "prompt": "prop.med_accent_2.prompt",
+          "solid": false
+        },
+        {
+          "id": "med_scanner",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_scanner_arch.glb",
+          "position": {
+            "x": -40,
+            "z": 0.6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": true,
+          "label": "prop.med_scanner.label",
+          "prompt": "prop.med_scanner.prompt"
+        },
+        {
+          "id": "med_planter",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_planter.glb",
+          "position": {
+            "x": -32.6,
+            "z": 5.3
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_planter.label",
+          "prompt": "prop.med_planter.prompt"
+        },
+        {
+          "id": "med_partition_1",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -47,
+            "z": -6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_partition_2",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -43,
+            "z": -6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_2.label",
+          "prompt": "prop.med_wall_2.prompt"
+        },
+        {
+          "id": "med_wall_3",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -39.5,
+            "z": -6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_3.label",
+          "prompt": "prop.med_wall_3.prompt"
+        },
+        {
+          "id": "med_wall_4",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -44.5,
+            "z": 5.5
+          },
+          "rotation": 3.1416,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_4.label",
+          "prompt": "prop.med_wall_4.prompt"
+        },
+        {
+          "id": "med_wall_5",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -37.5,
+            "z": 6
+          },
+          "rotation": 3.1416,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_5.label",
+          "prompt": "prop.med_wall_5.prompt"
+        },
+        {
+          "id": "med_wall_6",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -48,
+            "z": 2.5
+          },
+          "rotation": 1.5708,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_6.label",
+          "prompt": "prop.med_wall_6.prompt"
+        },
+        {
+          "id": "med_wall_7",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
+          "position": {
+            "x": -32,
+            "z": 2.5
+          },
+          "rotation": -1.5708,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_wall_7.label",
+          "prompt": "prop.med_wall_7.prompt"
+        },
+        {
+          "id": "med_fixture_1",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -46,
+            "y": 3.1,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_1.label",
+          "prompt": "prop.med_fixture_1.prompt"
+        },
+        {
+          "id": "med_fixture_2",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -40,
+            "y": 3.1,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_2.label",
+          "prompt": "prop.med_fixture_2.prompt"
+        },
+        {
+          "id": "med_fixture_3",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -34,
+            "y": 3.1,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_3.label",
+          "prompt": "prop.med_fixture_3.prompt"
+        },
+        {
+          "id": "med_fixture_4",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -46,
+            "y": 3.1,
+            "z": 2.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_4.label",
+          "prompt": "prop.med_fixture_4.prompt"
+        },
+        {
+          "id": "med_fixture_5",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -40,
+            "y": 3.1,
+            "z": 2.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_5.label",
+          "prompt": "prop.med_fixture_5.prompt"
+        },
+        {
+          "id": "med_fixture_6",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
+          "position": {
+            "x": -34,
+            "y": 3.1,
+            "z": 2.5
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_fixture_6.label",
+          "prompt": "prop.med_fixture_6.prompt"
+        },
+        {
+          "id": "med_decal",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_floor_decal.glb",
+          "position": {
+            "x": -40,
+            "y": 0.005,
+            "z": 2.6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_decal.label",
+          "prompt": "prop.med_decal.prompt"
+        },
+        {
+          "id": "med_sign",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_sign.glb",
+          "position": {
+            "x": -46,
+            "y": 2.45,
+            "z": -6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_sign.label",
+          "prompt": "prop.med_sign.prompt"
+        },
+        {
+          "id": "med_trolley",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_trolley.glb",
+          "position": {
+            "x": -45.6,
+            "y": 0,
+            "z": 1.4
+          },
+          "rotation": 0.4,
+          "scale": 1,
+          "solid": true,
+          "label": "prop.med_trolley.label",
+          "prompt": "prop.med_trolley.prompt"
+        },
+        {
+          "id": "med_iv",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_iv_stand.glb",
+          "position": {
+            "x": -46.4,
+            "y": 0,
+            "z": 3.3
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_iv.label",
+          "prompt": "prop.med_iv.prompt"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "guard",
+          "x": -43.2,
+          "z": -3.4,
+          "rot": 0.25
+        }
+      ],
+      "light": {
+        "color": "#dfeeff",
+        "intensity": 0.8,
+        "ambient": {
+          "intensity": 0.35
+        },
+        "hemi": {
+          "intensity": 0.35
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.4
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.25
+        },
+        "exposure": 0.95
+      },
+      "access": 1
     }
   ]
 }

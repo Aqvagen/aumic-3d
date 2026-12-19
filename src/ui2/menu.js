@@ -161,8 +161,12 @@ function tbtn(item, onAction) {
   b.appendChild(txt);
   b.appendChild(el('span', 'tbtn__edge'));
   b._hint = hint;
-  if (item.disabled) b.disabled = true;
-  else b.addEventListener('click', () => onAction(item.action));
+  /* Наличие сохранения проверяется после монтирования. Обработчик один,
+     а доступность кнопки читается в момент активации. */
+  b.disabled = !!item.disabled;
+  b.addEventListener('click', () => {
+    if (!b.disabled) onAction(item.action);
+  });
   return b;
 }
 
@@ -292,6 +296,27 @@ export function mountMenu(host, opts = {}) {
   host.appendChild(root);
   const dustLoop = startDust(dust);
 
+  /* В открытом меню клавиши навигации не должны попадать в игровой
+     обработчик window, который блокирует Tab и пробел. Нативный button
+     сам превращает Enter и пробел в один click. */
+  function onMenuKey(event) {
+    if (host.hidden || document.body.classList.contains('modal-open') || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target !== document.body && !root.contains(event.target)) return;
+    if (event.code === 'Tab' || event.code === 'Space') {
+      event.stopPropagation();
+      return;
+    }
+    if (event.code !== 'ArrowDown' && event.code !== 'ArrowUp') return;
+    event.stopPropagation();
+    event.preventDefault();
+    const available = Object.values(buttons).filter(button => !button.disabled);
+    const index = available.indexOf(document.activeElement);
+    const next = event.code === 'ArrowDown' ? index + 1 : index <= 0 ? available.length - 1 : index - 1;
+    available[next % available.length]?.focus();
+  }
+  document.addEventListener('keydown', onMenuKey);
+
   return {
     root,
     /** подсказка и доступность пункта «Продолжить»; null — сеанса нет */
@@ -302,6 +327,7 @@ export function mountMenu(host, opts = {}) {
       b.disabled = !hint;
     },
     destroy() {
+      document.removeEventListener('keydown', onMenuKey);
       clearInterval(timer);
       dustLoop.destroy();
       if (root.parentNode) root.parentNode.removeChild(root);

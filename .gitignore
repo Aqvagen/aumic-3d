@@ -4,10 +4,12 @@ dist/
 .vite/
 *.local
 
-# служебное ОС
+# служебное ОС и Python
 Thumbs.db
 desktop.ini
 .DS_Store
+__pycache__/
+*.pyc
 
 # мастера аудио (в репозиторий только перекодированные .ogg/.m4a)
 assets/audio/masters/

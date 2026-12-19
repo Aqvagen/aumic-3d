@@ -193,7 +193,7 @@ export function mountDialogue(host, opts = {}) {
       b.appendChild(kbd);
       b.appendChild(label);
       const why = c.check ? t('attr.' + c.check.attr) + ' d20≥' + c.check.dc
-        : (off ? (c.reason || (viewer ? '' : t('dlg.locked'))) : '');
+        : (off ? (c.reason ? (t(c.reason, c.reasonVars || undefined) || c.reason) : (viewer ? '' : t('dlg.locked'))) : '');
       if (why) b.appendChild(el('span', 'req', why));
       b.addEventListener('click', () => { if (!off) activate(c); });
       choices.appendChild(b);

@@ -195,10 +195,6 @@ export function mountHud(host, actions = {}) {
   [tInteract, tSprint, tCodex, tWave, tPhoto].forEach((b) => touch.appendChild(b));
   root.appendChild(touch);
 
-  /* ── скан-линии: плёнка поверх мира, гасится настройкой (body.no-scan) ── */
-  const scan = el('div', 'fx-scan');
-  root.appendChild(scan);
-
   host.appendChild(root);
 
   /* ── отрисовка данных игрока ── */
@@ -219,7 +215,9 @@ export function mountHud(host, actions = {}) {
     const hero = (HEROES && HEROES[heroId]) || {};
     document.getElementById('h2dHero').textContent = hero.name || '';
     document.getElementById('h2dRole').textContent = hero.role || '';
-    if (faceImg.getAttribute('src') !== './assets/img/' + heroId + '.png') faceImg.src = './assets/img/' + heroId + '.png';
+    const portrait = heroId === 'noa' || heroId === 'test_mate' ? './assets/img/r7-portraits.webp' : './assets/img/' + heroId + '.png';
+    if (faceImg.dataset.hero !== heroId) faceImg.dataset.hero = heroId;
+    if (faceImg.getAttribute('src') !== portrait) faceImg.src = portrait;
     const loc = LOCATIONS[State.player.location];
     const sec = loc ? SECTORS[loc.sector] : null;
     whereText.textContent = loc ? (sec ? '«' + sec.name + '» · ' : '') + loc.name : '—';
@@ -262,9 +260,15 @@ export function mountHud(host, actions = {}) {
   }
 
   /* ── подсказка ── */
+  let lastPrompt = '';
   function setPrompt(text) {
+    if (text === lastPrompt) return;
+    lastPrompt = text;
     if (text) {
-      prompt.textContent = text;
+      const key = t('hint.interact');
+      if (key && text.startsWith(key)) {
+        prompt.replaceChildren(el('kbd', null, key), text.slice(key.length));
+      } else prompt.textContent = text;
       prompt.style.display = 'block';
     } else prompt.style.display = 'none';
   }
@@ -301,7 +305,7 @@ export function mountHud(host, actions = {}) {
     const px = (x) => ox + x * S, pz = (z) => oz + z * S;
     for (const id in ctx.world.nodes) {
       const n = ctx.world.nodes[id], r = ctx.world.rects[id];
-      const col = SECTORS[n.sector]?.color || '#8f86b8';
+      const col = SECTORS[n.sector]?.color || '#92b0bf';
       mm.strokeStyle = col + (n.kind === 'corr' ? '55' : 'cc');
       mm.lineWidth = n.kind === 'corr' ? .8 : 1.2;
       mm.strokeRect(px(r.x0), pz(r.z0), (r.x1 - r.x0) * S, (r.z1 - r.z0) * S);

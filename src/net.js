@@ -11,7 +11,7 @@
    попытки подключения: она печатается всякий раз, иначе переподключение
    каждые reconnectMs было бы невидимым. Строки:
        [coop] connecting ws://host:8000/__ws room=loc_main
-       [coop] open, hello sent
+       [coop] open
        [coop] recv hello from <id> room=loc_main
        [coop] recv pos from <id> (x, z)
        [coop] close 1006 — reconnect in 2000 ms
@@ -21,13 +21,13 @@ import cfg from '../assets/data/config.json' with { type: 'json' };
 
 const COOP = cfg.coop;
 const WS_PATH = '/__ws';
-const HELLO = 'hello';
 const POS = 'pos';
 
 let socket = null;        /* живое соединение либо null */
 let room = '';            /* комната для hello: переподключение шлёт тот же id */
 let receive = null;       /* обработчик сообщений, пришёл из connectRoom */
 let opened = null;        /* обработчик открытия: пришёл из connectRoom */
+let closed = null;        /* отсоединение и сброс ожидающих запросов */
 let retryTimer = 0;       /* запланированное переподключение */
 let attempts = 0;         /* сколько раз открывали сокет: номер в логе */
 
@@ -101,11 +101,7 @@ function open() {
   socket = ws;
   ws.onopen = () => {
     if (ws !== socket) return;
-    let sent = false;
-    try { ws.send(JSON.stringify({ type: HELLO, room })); sent = true; } catch (e) {
-      traceAlways('error: hello не ушёл: ' + ((e && e.message) || e), 'warn');
-    }
-    if (sent) traceAlways('open, hello sent');
+    traceAlways('open');
     /* канал открыт: движок сам представляется и отдаёт позу, иначе новый
        партнёр не узнает о герое до следующего тика */
     if (typeof opened === 'function') { try { opened(); } catch (e) { if (TRACE) console.error(line('open handler:'), e); } }
@@ -119,10 +115,9 @@ function open() {
     if (receive) receive(msg);
   };
   ws.onclose = ev => {
-    /* закрыл старый сокет не connectRoom, а сам сервер: ждём и пробуем снова.
-       Код и причина печатаются всегда: именно они говорят, рвёт ли канал
-       сервер, сеть или наша же смена комнаты */
+    /* После обрыва ждём и пробуем снова. */
     if (ws !== socket) return;
+    if (closed) closed();
     socket = null;
     traceAlways('close ' + (ev && ev.code) + (ev && ev.reason ? ' ' + ev.reason : '')
       + ' — reconnect in ' + COOP.reconnectMs + ' ms');
@@ -136,27 +131,24 @@ function open() {
 }
 
 /**
- * Подключиться к своей комнате. Комната сменилась — соединение заменяется,
- * старый hello не переиспользуется: сервер различает клиентов по соединению.
+ * На всю станцию один канал. При переходе сохраняем сокет, текущего
+ * ведущего и незавершённые запросы. В новой комнате нужно заново
+ * опубликовать позу и запросить состояния объектов.
  * @param {string} roomId id комнаты, уходит на сервер в hello
  * @param {(msg: object) => void} onMessage обработчик каждого сообщения
- * @param {(() => void)|null} [onOpen] вызывается на каждом (пере)подключении:
- *   канал открыт и можно сразу отдать своё приветствие и позу
+ * @param {((moved?: boolean) => void)|null} [onOpen] открытие канала
+ *   или переход в другую комнату с живым соединением (moved=true)
+ * @param {Function} [onClose] сброс состояния канала
  */
-export function connectRoom(roomName, onMessage, onOpen) {
+export function connectRoom(roomName, onMessage, onOpen, onClose) {
   receive = typeof onMessage === 'function' ? onMessage : null;
   opened = typeof onOpen === 'function' ? onOpen : null;
+  closed = typeof onClose === 'function' ? onClose : null;
   const next = roomId(roomName);
   if (socket && room === next) return;      /* та же комната: соединение живёт */
-  if (room !== next) attempts = 0;          /* новая комната — счёт попыток заново */
   room = next;
-  if (socket) {
-    const old = socket;
-    socket = null;                           /* чужой onclose не забудет нового */
-    try { old.close(); } catch (e) {}
-  }
-  clearTimeout(retryTimer); retryTimer = 0;
-  open();
+  if (socket?.readyState === 1) opened?.(true);
+  else if (!socket && !retryTimer) open();
 }
 
 /**

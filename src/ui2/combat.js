@@ -101,6 +101,97 @@ function statusOf(units, id, value) {
   return Number.isFinite(value) ? `${name} +${value}` : name;
 }
 
+/* ── барки ────────────────────────────────────────────────────────────────
+   Ядро пишет «bark: <unitId> <event>», тексты живут в словаре:
+   combat.bark.<voice>.<event>[.<n>]. Голос юнита — тип врага или id героя,
+   запасной — common. Вариант выбирается детерминированно, без Math.random:
+   один и тот же бой показывает те же реплики. */
+function barkVoiceOf(units, id) {
+  const unit = units && units[id];
+  return (unit && (unit.type || unit.id)) || 'common';
+}
+
+function barkHash(text) {
+  let h = 0;
+  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+function barkVariants(voice, event) {
+  const base = 'combat.bark.' + voice + '.' + event;
+  const list = [];
+  for (let n = 1; n <= 3; n += 1) {
+    const text = t(base + '.' + n);
+    if (text) list.push(text);
+  }
+  if (!list.length) {
+    const text = t(base);
+    if (text) list.push(text);
+  }
+  return list;
+}
+
+export function barkText(units, unitId, event, round) {
+  let list = barkVariants(barkVoiceOf(units, unitId), event);
+  if (!list.length) list = barkVariants('common', event);
+  if (!list.length) return '';
+  return list[barkHash(unitId + ':' + round + ':' + event) % list.length];
+}
+
+/* Лента реплик: только барки, без повторов текста, не больше limit, свежие
+   снизу. Одинаковая фраза пяти врагов остаётся одной строкой. */
+export function barkFeedRows(rows, limit = 2) {
+  const list = Array.isArray(rows) ? rows : [];
+  const out = [];
+  const seen = new Set();
+  for (let i = list.length - 1; i >= 0 && out.length < limit; i -= 1) {
+    const row = list[i];
+    if (!row || !row.bark || seen.has(row.text)) continue;
+    seen.add(row.text);
+    out.unshift(row);
+  }
+  return out;
+}
+
+/* Строки журнала по фильтру: all | attack | status | move | bark. */
+export function filterLogRows(rows, filter) {
+  const list = Array.isArray(rows) ? rows : [];
+  return filter === 'all' ? list : list.filter((row) => row && row.kind === filter);
+}
+
+function statusRows(data) {
+  if (!Array.isArray(data.statuses)) return [];
+  return data.statuses.filter(s => s && s.id && Number.isFinite(s.turns) && s.turns > 0)
+    .map(s => t('combat.active_status', { name: statusOf(null, s.id), n: s.turns }));
+}
+
+function statusMarkup(info) {
+  return info.statuses.map(text => '<div class="b2d-status">' + esc(text) + '</div>').join('');
+}
+
+/* Координаты ячеек атласов, слева направо. У нового персонажа или умения
+   без рисунка останется читаемая подпись. */
+const PORTRAITS = new Map([['noa', 'noa'], ['test_mate', 'mate'], ['guard', 'guard'], ['drone', 'drone']]);
+const ACTIONS = new Map([
+  ['attack', 0], ['marksman_aim', 1], ['marksman_overwatch', 2], ['marksman_mark', 3],
+  ['marksman_adrenaline', 11],
+  ['assault_charge', 4], ['assault_suppress', 5], ['assault_melee', 6], ['engineer_scout', 7],
+  ['engineer_holo', 7], ['engineer_barricade', 5],
+  ['engineer_hack', 8], ['engineer_emp', 9], ['medic_heal', 10], ['medic_stim', 11],
+  ['medic_cleanse', 12], ['cfsting', 13], ['shockneedler', 14], ['scattergun', 15],
+  ['revive', 10], ['glasshot', 15], ['shove', 6]
+]);
+
+export function actionIcon(slot) {
+  return ACTIONS.get(slot.weapon) ?? ACTIONS.get(slot.id);
+}
+
+function faceMarkup(u) {
+  const key = PORTRAITS.get(u.type || u.id);
+  return '<span class="b2d-q__face"' + (key ? ' data-face="' + key + '"' : '') + '>'
+    + (key ? '' : esc(u.initial || '·')) + '</span>';
+}
+
 /* ОД на экране — с одним знаком после запятой: цена хода дробная (метры ×
    rules.apPerMeter), и «4.3» честнее округлённого «5». */
 export function apNumber(value) {
@@ -179,7 +270,7 @@ const RE_ATTACK = [
      «dmg: dice 1d8=6, flat 2, dr 0 -> 8» либо без костей:
      «dmg: flat 2, dr 1 -> 1». Строка показывается не голым числом:
      «8 урона (1d8=6 + 2, броня −0)». */
-  ['dmg', /^dmg: (?:dice (\S+)=(\d+), )?flat (-?\d+), dr (-?\d+) -> (-?\d+)$/],
+  ['dmg', /^dmg: (?:dice (\S+)=(\d+), )?flat (-?\d+), dr (-?\d+)(?:, type ([\w-]+))?(?:, resist ([\d.]+))?(?:, rear ([\d.]+))? -> (-?\d+)$/],
   /* крит: множитель и итог. Идёт в ту же разбивку: «…, крит ×2» */
   ['crit', /^crit x([\d.]+) -> (-?\d+)$/]
 ];
@@ -198,6 +289,8 @@ const RE = {
   hpPercent: /^([\w.:-]+): hp (\d+) \((\d+)% of (\d+)\)$/,
   status: /^([\w.:-]+): status ([\w.:-]+)(?: \+(\d+))?$/,
   ability: /^([\w.:-]+): ability ([\w.:-]+) -> ([\w.:-]+) \(ap (-?[\d.]+) -> (-?[\d.]+)\)$/,
+  bark: /^bark: ([\w.:-]+) ([\w.:-]+)$/,
+  hack: /^hack: ([\w.:-]+) d20=(\d+) \+ (\w+) (-?\d+) = (-?\d+) vs (\d+) -> (success|fail)$/,
   area: /^area ([\w.:-]+): dmg (\d+)$/,
   heal: /^([\w.:-]+): heal (\d+) hp (-?\d+) -> (-?\d+)$/,
   healSkipped: /^([\w.:-]+): heal skipped/,
@@ -241,35 +334,72 @@ function damageDetailText(detail) {
     parts.push(t(flat < 0 ? 'combat.log_damage_penalty' : 'combat.log_damage_bonus', { n: Math.abs(flat) }));
   }
   parts.push(t('combat.log_damage_dr', { n: Number(detail.dr) || 0 }));
+  if (detail.type) {
+    parts.push(t('combat.log_damage_type', {
+      type: t('combat.damage_type.' + detail.type) || detail.type
+    }));
+  }
+  if (detail.resist !== undefined && detail.resist !== 1) {
+    parts.push(t('combat.log_damage_resist', { n: detail.resist }));
+  }
+  if (detail.rear !== undefined && detail.rear !== 1) {
+    parts.push(t('combat.log_damage_rear', { n: detail.rear }));
+  }
   if (detail.crit) parts.push(t('combat.log_damage_crit', { n: detail.crit }));
   const list = parts.filter((part) => typeof part === 'string' && part !== '').join(', ');
   if (!list) return '';
   return t('combat.log_damage_detail', { parts: list }) || '';
 }
 
+/* Подсказка к строке атаки: слагаемые, причина промаха, разбивка урона и
+   избыток, которых нет в короткой строке. { title, lines } или null. */
+function attackTipOf(attack, units) {
+  if (!attack) return null;
+  const mod = Number(attack.mod) || 0;
+  const sum = (Number(attack.roll) || 0) + (mod < 0 ? ` − ${-mod}` : ` + ${mod}`);
+  const lines = [
+    t('combat.tip_roll', { sum, total: attack.total }) || '',
+    t('combat.tip_dc', { dc: dcText(attack.dc, attack.dcParts) }) || ''
+  ];
+  const miss = attack.result === 'miss' || attack.result === 'fumble-miss';
+  if (miss) {
+    if (attack.fumble) lines.push(t('combat.tip_miss_fumble') || '');
+    else {
+      lines.push(t('combat.tip_miss_gap', {
+        n: Math.max(0, (Number(attack.dc) || 0) - (Number(attack.total) || 0))
+      }) || '');
+    }
+    if (attack.dcParts && attack.dcParts.cover > 0) {
+      lines.push(t('combat.tip_miss_cover', { n: attack.dcParts.cover }) || '');
+    }
+  }
+  const detail = damageDetailText(attack.damageDetail).trim().replace(/^\(|\)$/g, '');
+  if (!miss && detail) lines.push(t('combat.tip_damage', { detail }) || '');
+  if (!miss && Number.isFinite(attack.hpFrom) && attack.hpTo <= 0 && attack.damage > attack.hpFrom) {
+    lines.push(t('combat.tip_overkill', {
+      over: attack.damage - attack.hpFrom, hp: attack.hpFrom
+    }) || '');
+  }
+  const mods = (attack.modifiers || []).map(({ label, value }) => label + ' ' + value);
+  if (mods.length) lines.push(t('combat.tip_modifiers', { list: mods.join(', ') }) || '');
+  return {
+    title: t('combat.tip_attack', {
+      attacker: nameOf(units, attack.attacker), target: nameOf(units, attack.target || attack.targetHint)
+    }) || '',
+    lines: lines.filter(Boolean)
+  };
+}
+
 function attackSentence(attack, units, killed) {
   if (!attack) return '';
   const attacker = nameOf(units, attack.attacker);
-  const target = nameOf(units, attack.target);
+  const target = nameOf(units, attack.target || attack.targetHint);
   const result = t(RESULT_KEY[attack.result] || RESULT_KEY.hit) || attack.result;
   const miss = attack.result === 'miss' || attack.result === 'fumble-miss';
-  /* модификатор входит в сумму со знаком: 14 + 4 либо 14 − 2 */
-  const mod = Number(attack.mod) || 0;
-  const sum = mod < 0 ? `${attack.roll} − ${-mod}` : `${attack.roll} + ${mod}`;
-  const base = {
-    attacker,
-    target,
-    sum,
-    total: attack.total,
-    /* DC не голым числом: «18 (12 база + 5 укрытие + 1 броня)» */
-    dc: dcText(attack.dc, attack.dcParts),
-    result,
-    damage: attack.damage,
-    /* урон с разбивкой: кости, бонус, броня, крит — «8 урона (1d8=6 + 2, броня −0)» */
-    detail: damageDetailText(attack.damageDetail)
-  };
-  if (miss) return t('combat.log_attack_miss', base) || '';
-  return t(killed ? 'combat.log_attack_kill' : 'combat.log_attack', base) || '';
+  /* Короткая строка: подробности броска, DC, урона и поправок живут в tip. */
+  const key = miss ? 'combat.log_attack_short_miss'
+    : killed ? 'combat.log_attack_short_kill' : 'combat.log_attack_short';
+  return t(key, { attacker, target, result, damage: attack.damage }) || '';
 }
 
 /**
@@ -287,7 +417,7 @@ export function translateLog(entries, units) {
   /* пачка атаки закрывается строкой HP, гибелью цели или концом пачки */
   const flush = (round, killed) => {
     const text = attackSentence(attack, units, killed);
-    if (text) out.push({ round, text });
+    if (text) out.push({ round, text, kind: 'attack', tip: attackTipOf(attack, units) });
     attack = null;
   };
 
@@ -304,7 +434,8 @@ export function translateLog(entries, units) {
       if (kind === 'd20') {
         if (attack) flush(round, false);
         attack = {
-          attacker: actor, target: null, roll: Number(m[1]),
+          attacker: actor, target: null, targetHint: entry.targetId || null, roll: Number(m[1]),
+          modifiers: attackModifiers(entry),
           fumble: !!m[2], crit: !!m[3], mod: 0, dc: 0, dcParts: null,
           total: 0, result: 'hit', damage: 0, damageDetail: null
         };
@@ -315,12 +446,15 @@ export function translateLog(entries, units) {
       else if (kind === 'dc') { attack.dc = Number(m[1]); attack.dcParts = dcPartsOf(raw); }
       else if (kind === 'total') { attack.total = Number(m[1]); attack.result = m[2]; }
       else if (kind === 'dmg') {
-        attack.damage = Number(m[5]);
+        attack.damage = Number(m[8]);
         attack.damageDetail = {
           dice: m[1] || null,
           rolled: m[1] ? Number(m[2]) : 0,
           flat: Number(m[3]),
           dr: Number(m[4]),
+          type: m[5] || null,
+          resist: m[6] === undefined ? 1 : Number(m[6]),
+          rear: m[7] === undefined ? 1 : Number(m[7]),
           crit: 0
         };
       } else if (kind === 'crit') {
@@ -346,7 +480,11 @@ export function translateLog(entries, units) {
       const to = Number(hp[3]);
       if (attack && attack.target === null) {
         attack.target = id;
-        attack.damage = Math.max(0, from - to);
+        /* урон из строки dmg уже с множителями; разница HP нужна только
+           там, где строки урона нет (статусы, старые снимки) */
+        if (!attack.damageDetail) attack.damage = Math.max(0, from - to);
+        attack.hpFrom = from;
+        attack.hpTo = to;
         const next = list[i + 1] && String(list[i + 1].text || '');
         const kill = RE.dead.exec(next || '');
         const killed = to <= 0 && kill && kill[1] === id;
@@ -388,19 +526,19 @@ export function translateLog(entries, units) {
 
     m = RE.statusEnd.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_status_end', { name: nameOf(units, m[1]), status: statusOf(units, m[2]) }) || '' });
+      out.push({ round, kind: 'status', text: t('combat.log_status_end', { name: nameOf(units, m[1]), status: statusOf(units, m[2]) }) || '' });
       continue;
     }
 
     m = RE.downedLeft.exec(raw) || RE.stillDowned.exec(raw) || RE.downed.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_downed', { name: nameOf(units, m[1]), n: Number(m[2]) }) || '' });
+      out.push({ round, kind: 'status', text: t('combat.log_downed', { name: nameOf(units, m[1]), n: Number(m[2]) }) || '' });
       continue;
     }
 
     m = RE.dead.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_dead', { name: nameOf(units, m[1]) }) || '' });
+      out.push({ round, kind: 'status', text: t('combat.log_dead', { name: nameOf(units, m[1]) }) || '' });
       continue;
     }
 
@@ -413,7 +551,7 @@ export function translateLog(entries, units) {
     m = RE.move.exec(raw);
     if (m) {
       actor = m[1];
-      out.push({ round, text: t('combat.log_move', { name: nameOf(units, m[1]), m: m[2], ap: Number(m[3]) }) || '' });
+      out.push({ round, kind: 'move', text: t('combat.log_move', { name: nameOf(units, m[1]), m: m[2], ap: Number(m[3]) }) || '' });
       continue;
     }
 
@@ -421,6 +559,7 @@ export function translateLog(entries, units) {
     if (m) {
       out.push({
         round,
+        kind: 'status',
         text: t('combat.log_status', {
           name: nameOf(units, m[1]),
           status: statusOf(units, m[2], m[3] === undefined ? null : Number(m[3]))
@@ -453,6 +592,7 @@ export function translateLog(entries, units) {
     if (m) {
       out.push({
         round,
+        kind: 'status',
         text: t('combat.log_heal', { name: nameOf(units, m[1]), n: Number(m[2]), to: Number(m[4]) }) || ''
       });
       continue;
@@ -460,20 +600,57 @@ export function translateLog(entries, units) {
 
     m = RE.healSkipped.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_heal_skipped', { name: nameOf(units, m[1]) }) || '' });
+      out.push({ round, kind: 'status', text: t('combat.log_heal_skipped', { name: nameOf(units, m[1]) }) || '' });
       continue;
     }
 
     m = RE.dash.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_dash', { name: nameOf(units, m[1]), m: m[2] }) || '' });
+      out.push({ round, kind: 'move', text: t('combat.log_dash', { name: nameOf(units, m[1]), m: m[2] }) || '' });
       continue;
     }
     if (RE.dashSkipped.test(raw)) continue;
 
     m = RE.revive.exec(raw);
     if (m) {
-      out.push({ round, text: t('combat.log_revive', { name: nameOf(units, m[1]), target: nameOf(units, m[2]) }) || '' });
+      out.push({ round, kind: 'status', text: t('combat.log_revive', { name: nameOf(units, m[1]), target: nameOf(units, m[2]) }) || '' });
+      continue;
+    }
+
+    /* bark: реплика юнита; текста нет — строку не показываем вовсе */
+    m = RE.bark.exec(raw);
+    if (m) {
+      const text = barkText(units, m[1], m[2], round);
+      if (text) {
+        const speaker = units && units[m[1]];
+        out.push({
+          round,
+          text,
+          kind: 'bark',
+          bark: true,
+          speaker: nameOf(units, m[1]),
+          side: speaker && speaker.side === 'party' ? 'party' : 'enemy'
+        });
+      }
+      continue;
+    }
+
+    /* проверка взлома: бросок, бонус и DC видны игроку */
+    m = RE.hack.exec(raw);
+    if (m) {
+      out.push({
+        round,
+        kind: 'status',
+        text: t('combat.log_hack', {
+          name: nameOf(units, m[1]),
+          roll: m[2],
+          attr: m[3],
+          bonus: m[4],
+          total: m[5],
+          dc: m[6],
+          result: t(m[7] === 'success' ? 'combat.hack_success' : 'combat.hack_fail')
+        }) || ''
+      });
       continue;
     }
 
@@ -517,7 +694,7 @@ function metricOf(value) {
 const REACH_EPS = 1e-6;
 
 /* Причина, почему удар не пройдёт, — одна строка над прогнозом. Ядро даёт
-   cover (полное укрытие) и dc; движок — расстояние до цели, дальность
+   canAttack (видимость с учётом правил); движок — расстояние до цели, дальность
    выбранного оружия и цену действия; здесь только выбор ключа словаря.
    Порядок: дальность → видимость → ОД: ближайшее к игроку действие сверху. */
 export function forecastReason(data) {
@@ -527,13 +704,27 @@ export function forecastReason(data) {
   if (Number.isFinite(distance) && Number.isFinite(range) && distance > range + REACH_EPS) {
     return { key: 'combat.forecast_out_of_range', vars: { n: metricOf(distance), m: metricOf(range) } };
   }
-  if (data.cover === 'full') return { key: 'combat.forecast_no_los', vars: {} };
+  if (data.canAttack === false) return { key: 'combat.forecast_no_los', vars: {} };
   const cost = Number(data.apCost);
   const left = Number(data.apLeft);
   if (Number.isFinite(cost) && Number.isFinite(left) && left < cost) {
     return { key: 'combat.forecast_no_ap', vars: {} };
   }
   return null;
+}
+
+/* Прогноз и журнал показывают те же поправки, что применило ядро.
+   У старых записей и выстрела без поправок дополнительные строки пусты. */
+function attackModifiers(data) {
+  const rows = [];
+  if (data.rearAttack && Number.isFinite(data.rearMultiplier) && data.rearMultiplier !== 1) {
+    rows.push({ label: t('combat.rear_attack'), value: '×' + data.rearMultiplier });
+  }
+  if (Number.isFinite(data.pointBlankMod) && data.pointBlankMod !== 0) {
+    const sign = data.pointBlankMod < 0 ? '−' : '+';
+    rows.push({ label: t('combat.point_blank'), value: sign + Math.abs(data.pointBlankMod) });
+  }
+  return rows;
 }
 
 export function forecastView(data) {
@@ -545,6 +736,8 @@ export function forecastView(data) {
   return {
     empty: false,
     name: labelOf(data.name),
+    statuses: statusRows(data),
+    modifiers: attackModifiers(data),
     hp: data.hp,
     maxHp: data.maxHp,
     hit: Math.round(Number(data.hitChance) || 0),
@@ -584,6 +777,7 @@ export function queueTipView(data) {
     hp,
     maxHp,
     state: stateText(data),
+    statuses: statusRows(data),
     cover: coverText(data.cover, data.flanked)
   };
 }
@@ -591,18 +785,28 @@ export function queueTipView(data) {
 /* Карточка своего юнита (ПКМ по очереди): имя, HP, состояние, укрытие/фланг */
 export function unitCardView(data) {
   if (!data || typeof data !== 'object') return { empty: true, kind: 'unit' };
-  const hp = Number.isFinite(Number(data.hp)) ? Math.max(0, Math.round(Number(data.hp))) : 0;
-  const maxHp = Number.isFinite(Number(data.maxHp)) ? Math.max(0, Math.round(Number(data.maxHp))) : 0;
   return {
     empty: false,
     kind: 'unit',
-    name: labelOf(data.name) || String(data.id || ''),
-    hp,
-    maxHp,
-    state: stateText(data),
-    cover: coverText(data.cover, data.flanked),
-    side: data.side === 'party' ? 'party' : 'enemy'
+    ...queueTipView(data),
+    side: data.side === 'party' ? 'party' : 'enemy',
+    ap: Number.isFinite(data.ap) ? data.ap : null,
+    apMax: Number.isFinite(data.apMax) ? data.apMax : null,
+    initiative: Number.isFinite(data.initiative) ? data.initiative : null,
+    abilities: Array.isArray(data.abilities) ? data.abilities.slice() : []
   };
+}
+
+/* Координаты в CSS-пикселях. При скученности пробуем соседнюю строку
+   над бойцом. Если и она занята, здоровье остаётся доступно в очереди. */
+export function hpAnchor(x, y, obstacles) {
+  for (const bottom of [y, y - 28, y + 28]) {
+    const box = { left: x - 32, right: x + 32, top: bottom - 26, bottom };
+    if (box.top < 0 || obstacles.some(o => box.left < o.right && box.right > o.left &&
+      box.top < o.bottom && box.bottom > o.top)) continue;
+    return box;
+  }
+  return null;
 }
 
 /* ── экран ────────────────────────────────────────────────────────────────── */
@@ -620,11 +824,33 @@ export function mountCombat(host, ctx = {}) {
   root.appendChild(top);
 
   /* журнал боя */
-  const logBox = el('div', 'b2d-log');
-  logBox.appendChild(el('div', 'b2d-log__head', t('combat.log_title') || ''));
+  const logBox = el('details', 'b2d-log');
+  logBox.appendChild(el('summary', 'b2d-log__head', t('combat.log_title') || ''));
+  const logFilters = el('div', 'b2d-log__filters');
+  logBox.appendChild(logFilters);
   const logList = el('div', 'b2d-log__list');
   logBox.appendChild(logList);
+  logBox.addEventListener('toggle', () => { if (logBox.open) logList.scrollTop = logList.scrollHeight; });
   root.appendChild(logBox);
+
+  /* фильтр журнала: одна строка состояния, кнопки перерисовывает renderLog */
+  let logFilter = 'all';
+  for (const [id, key] of [
+    ['all', 'combat.filter_all'], ['attack', 'combat.filter_attack'],
+    ['status', 'combat.filter_status'], ['move', 'combat.filter_move'],
+    ['bark', 'combat.filter_bark']
+  ]) {
+    const button = el('button', 'b2d-log__filter', t(key) || id);
+    button.type = 'button';
+    button.dataset.filter = id;
+    button.addEventListener('click', () => { logFilter = id; renderLog(); });
+    logFilters.appendChild(button);
+  }
+
+  /* подсказка к строке журнала: одна на все строки */
+  const logTip = el('div', 'b2d-tip');
+  logTip.hidden = true;
+  root.appendChild(logTip);
 
   /* прогноз по наведению */
   const forecast = el('div', 'b2d-forecast');
@@ -655,8 +881,14 @@ export function mountCombat(host, ctx = {}) {
   const dmgLayer = el('div', 'b2d-dmg');
   root.appendChild(dmgLayer);
 
+  /* лента реплик боя: последние барки, не перекрывает панель действий */
+  const barkFeed = el('div', 'b2d-barks');
+  root.appendChild(barkFeed);
+
   /* панель способностей */
   const bar = el('div', 'b2d-bar');
+  const actor = el('div', 'b2d-actor');
+  bar.appendChild(actor);
   const slots = el('div', 'b2d-slots');
   bar.appendChild(slots);
   const side = el('div', 'b2d-side');
@@ -665,7 +897,7 @@ export function mountCombat(host, ctx = {}) {
   const endBtn = el('button', 'b2d-end');
   endBtn.type = 'button';
   endBtn.appendChild(el('span', 'b2d-end__t', t('combat.end_turn') || ''));
-  endBtn.appendChild(el('span', 'b2d-end__k', 'Space'));
+  endBtn.appendChild(el('span', 'b2d-end__k', t('combat.space_key')));
   endBtn.addEventListener('click', () => ctx.onEndTurn?.());
   side.appendChild(endBtn);
   bar.appendChild(side);
@@ -717,20 +949,45 @@ export function mountCombat(host, ctx = {}) {
   /* полоски HP: id юнита → { root, num, fill, cls, text, width } — DOM-узлы
      переиспользуются между кадрами (setUnitHp), а не пересоздаются */
   const hpNodes = new Map();
+  /* Измеряем панели при смене раскладки, а не на каждом кадре камеры. */
+  let panelRects = [];
+  const panels = [top, logBox, bar, hint, legend, ...document.querySelectorAll(
+    '#minimapWrap, .h2d__id, .h2d__btns')];
+  const panelObserver = new ResizeObserver(() => {
+    panelRects = panels.map(node => node.getBoundingClientRect()).filter(r => r.width && r.height);
+  });
+  for (const node of [root, ...panels]) panelObserver.observe(node);
 
   /* ── очередь ходов ── */
   function renderQueue() {
     const list = view && Array.isArray(view.queue) ? view.queue : [];
+    const active = list.find(u => u.current);
+    actor.hidden = !active;
+    if (active) {
+      const hp = Math.max(0, active.hp);
+      const pct = Math.min(100, 100 * hp / Math.max(1, active.maxHp));
+      actor.innerHTML = faceMarkup(active)
+        + '<div class="b2d-actor__data"><strong>' + esc(active.name) + '</strong>'
+        + '<span class="b2d-q__hp"><i style="width:' + pct + '%"></i></span>'
+        + '<span>' + esc(t('combat.forecast_hp')) + ' ' + esc(hp) + ' / ' + esc(active.maxHp) + '</span></div>';
+    }
     queue.innerHTML = list.map((u) => {
       const cls = 'b2d-q' + (u.side === 'party' ? ' is-hero' : ' is-enemy')
         + (u.current ? ' is-current' : '') + (u.dead || u.downed ? ' is-down' : '');
       const hp = Number.isFinite(u.maxHp) && u.maxHp > 0
         ? Math.max(0, Math.min(1, (Number(u.hp) || 0) / u.maxHp)) : 0;
-      return '<div class="' + cls + '" data-id="' + esc(u.id || '') + '">'
-        + '<span class="b2d-q__face">' + esc(u.initial || '·') + '</span>'
+      return '<button type="button" class="' + cls + '" data-id="' + esc(u.id || '')
+        + '" aria-label="' + esc(u.name) + ' ' + esc(u.hp) + ' / ' + esc(u.maxHp) + '">'
+        + faceMarkup(u)
+        + '<span class="b2d-q__info"><span>' + esc(u.name) + '</span><b>' + esc(u.hp) + '</b></span>'
+        + (u.statuses?.length ? '<span class="b2d-q__effects">' + u.statuses.length + '</span>' : '')
         + '<span class="b2d-q__hp"><i style="width:' + Math.round(hp * 100) + '%"></i></span>'
-        + '</div>';
+        + '</button>';
     }).join('');
+    if (active && queue.dataset.active !== active.id) {
+      queue.dataset.active = active.id;
+      queue.querySelector('.is-current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     const title = view && view.busy ? t('combat.turn_enemy') : t('combat.turn_of');
     roundBadge.innerHTML = '<span class="b2d-round__r">' + esc(t('combat.round', { n: view ? view.round : 1 }) || '')
       + '</span><span class="b2d-round__t">' + esc(title || '') + '</span>'
@@ -767,6 +1024,7 @@ export function mountCombat(host, ctx = {}) {
       + '<div class="b2d-qt__hp"><span>' + esc(t('combat.forecast_hp') || '') + '</span><b>'
       + esc(String(infoView.hp)) + ' / ' + esc(String(infoView.maxHp)) + '</b></div>'
       + (infoView.state ? '<div class="b2d-qt__state">' + esc(infoView.state) + '</div>' : '')
+      + statusMarkup(infoView)
       + (infoView.cover ? '<div class="b2d-qt__row"><span>'
         + esc(t('combat.forecast_cover') || '') + '</span><b>' + esc(infoView.cover) + '</b></div>' : '');
     qtip.hidden = false;
@@ -827,7 +1085,15 @@ export function mountCombat(host, ctx = {}) {
         b.setAttribute('aria-disabled', reason ? 'true' : 'false');
         /* индекс слота: по нему подсказка наведения находит его в view.slots */
         b.setAttribute('data-slot', String(i));
-        b.appendChild(el('span', 'b2d-slot__name', slotLabel(slot) || slot.id || ''));
+        const label = slotLabel(slot) || slot.id || '';
+        const icon = actionIcon(slot);
+        if (icon !== undefined) {
+          const glyph = el('span', 'b2d-slot__icon');
+          glyph.style.backgroundPosition = (icon % 4 * 100 / 3) + '% ' + (Math.floor(icon / 4) * 100 / 3) + '%';
+          b.appendChild(glyph);
+        }
+        b.setAttribute('aria-label', label + ', ' + (slot.ap ?? 0) + ' ' + t('combat.ap'));
+        b.appendChild(el('span', 'b2d-slot__name', labelOf(slot.vars?.name) || label));
         const ap = el('span', 'b2d-slot__ap');
         ap.appendChild(el('b', null, String(slot.ap ?? 0)));
         ap.appendChild(el('span', null, t('combat.ap') || ''));
@@ -840,7 +1106,7 @@ export function mountCombat(host, ctx = {}) {
       }
       slots.appendChild(cell);
     }
-    /* очки действия: число с одним знаком и кружки по apMax — кружок за
+    /* очки действия: число с одним знаком и сегменты по apMax — сегмент за
        целое ОД, дробный остаток виден числом («4.3») */
     const total = Math.max(0, Number(view ? view.apMax : 0) || 0);
     const left = Math.max(0, Number(view ? view.apLeft : 0) || 0);
@@ -848,7 +1114,7 @@ export function mountCombat(host, ctx = {}) {
     const circles = Math.round(total);
     const filled = Math.floor(left + 1e-9);
     for (let i = 0; i < circles; i += 1) html += '<i class="' + (i < filled ? 'on' : '') + '"></i>';
-    pips.innerHTML = html + '<span class="b2d-pips__num">' + esc(apNumber(left)) + '</span>';
+    pips.innerHTML = html + '<span class="b2d-pips__num">' + esc(apNumber(left)) + ' ' + esc(t('combat.ap')) + '</span>';
     pips.title = t('combat.ap_left', { n: apNumber(left), m: apNumber(total) }) || '';
     endBtn.disabled = !(view && view.canAct) || !!(view && view.busy);
     /* перерисовка не гасит подсказку: если курсор на кнопке, её содержимое
@@ -920,18 +1186,102 @@ export function mountCombat(host, ctx = {}) {
   }
 
   /* ── журнал ── */
+  let logRows = [];
+  let shownRows = [];
+  const LOG_LIMIT = 200;
+
+  function hideTip() {
+    logTip.hidden = true;
+    logTip.innerHTML = '';
+    delete logTip.dataset.for;
+  }
+
+  function showTip(index, anchor) {
+    const row = shownRows[index];
+    if (!row || !row.tip) return;
+    logTip.innerHTML = '<div class="b2d-tip__h">' + esc(row.tip.title) + '</div>'
+      + row.tip.lines.map((line) => '<div class="b2d-tip__l">' + esc(line) + '</div>').join('');
+    logTip.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    const w = logTip.offsetWidth || 240;
+    const h = logTip.offsetHeight || 120;
+    let left = rect.right + 8;
+    if (left + w > window.innerWidth - 8) left = rect.left - w - 8;
+    left = Math.max(8, left);
+    let top = rect.top;
+    if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
+    top = Math.max(8, top);
+    logTip.style.left = left + 'px';
+    logTip.style.top = top + 'px';
+  }
+
+  /* Короткая строка журнала; подробности лежат в data-tip и показываются
+     одной подсказкой по наведению, фокусу или тапу. */
+  function renderLog() {
+    const filtered = filterLogRows(logRows, logFilter);
+    shownRows = filtered.slice(-LOG_LIMIT);
+    let html = '';
+    let round = null;
+    shownRows.forEach((row, index) => {
+      if (row.round !== round) {
+        round = row.round;
+        html += '<div class="b2d-log__round">'
+          + esc(t('combat.log_round', { n: round }) || ('#' + round)) + '</div>';
+      }
+      const tip = row.tip ? ' data-log-index="' + index + '" tabindex="0"' : '';
+      const cls = 'b2d-row' + (row.bark
+        ? ' b2d-row--bark is-' + (row.side === 'party' ? 'party' : 'enemy') : '');
+      html += '<div class="' + cls + '"' + tip + '><span class="b2d-row__r">' + esc(row.round)
+        + '</span><span class="b2d-row__t">' + esc(row.text) + '</span></div>';
+    });
+    logList.innerHTML = html || '<div class="b2d-row b2d-row--empty"><span class="b2d-row__t">'
+      + esc(t('combat.log_empty') || '') + '</span></div>';
+    logList.scrollTop = logList.scrollHeight;
+    for (const button of logFilters.children) {
+      button.classList.toggle('on', button.dataset.filter === logFilter);
+    }
+    /* нижняя лента: только реплики, без повторов, не больше двух */
+    barkFeed.innerHTML = barkFeedRows(logRows)
+      .map((row) => '<div class="b2d-bark is-' + (row.side === 'party' ? 'party' : 'enemy') + '">'
+        + '<b class="b2d-bark__who">' + esc(row.speaker || '') + '</b>'
+        + '<span class="b2d-bark__t">' + esc(row.text) + '</span></div>')
+      .join('');
+    hideTip();
+  }
+
   function setLog(entries, units) {
     const rows = translateLog(entries, units || {});
     const sig = rows.length + ':' + (rows.length ? rows[rows.length - 1].text : '');
     if (sig === logSig) return;
     logSig = sig;
-    logList.innerHTML = rows.length
-      ? rows.map((row) => '<div class="b2d-row"><span class="b2d-row__r">' + esc(row.round)
-        + '</span><span class="b2d-row__t">' + esc(row.text) + '</span></div>').join('')
-      : '<div class="b2d-row b2d-row--empty"><span class="b2d-row__t">'
-        + esc(t('combat.log_empty') || '') + '</span></div>';
-    logList.scrollTop = logList.scrollHeight;
+    logRows = rows;
+    renderLog();
   }
+
+  /* строка подсказки под курсором/фокусом/тапом */
+  const rowOf = (event) => (event.target && typeof event.target.closest === 'function'
+    ? event.target.closest('[data-log-index]') : null);
+  logList.addEventListener('pointerover', (event) => {
+    const row = rowOf(event);
+    if (row) showTip(Number(row.dataset.logIndex), row);
+  });
+  logList.addEventListener('pointerout', (event) => {
+    if (rowOf(event)) hideTip();
+  });
+  logList.addEventListener('focusin', (event) => {
+    const row = rowOf(event);
+    if (row) showTip(Number(row.dataset.logIndex), row);
+  });
+  logList.addEventListener('focusout', hideTip);
+  /* тап на телефоне: hover нет, поэтому клик открывает и закрывает */
+  logList.addEventListener('click', (event) => {
+    const row = rowOf(event);
+    if (!row) return;
+    const index = row.dataset.logIndex;
+    if (!logTip.hidden && logTip.dataset.for === index) hideTip();
+    else { showTip(Number(index), row); logTip.dataset.for = index; }
+  });
+  logList.addEventListener('scroll', hideTip);
 
   /* ── прогноз ── */
   function setForecast(data) {
@@ -950,10 +1300,19 @@ export function mountCombat(host, ctx = {}) {
       forecast.className = 'b2d-forecast is-unit' + (u.side === 'party' ? ' is-party' : ' is-enemy');
       forecast.innerHTML = '<div class="b2d-fc__name">' + esc(u.name) + '</div>'
         + (u.state ? '<div class="b2d-fc__state">' + esc(u.state) + '</div>' : '')
+        + statusMarkup(u)
         + '<div class="b2d-fc__hp"><span>' + esc(t('combat.forecast_hp') || '') + '</span><b>'
         + esc(String(u.hp)) + ' / ' + esc(String(u.maxHp)) + '</b></div>'
         + (u.cover ? '<div class="b2d-fc__row"><span>' + esc(t('combat.forecast_cover') || '')
-          + '</span><b>' + esc(u.cover) + '</b></div>' : '');
+          + '</span><b>' + esc(u.cover) + '</b></div>' : '')
+        + (u.ap !== null ? '<div class="b2d-fc__row"><span>' + esc(t('combat.card_ap') || '')
+          + '</span><b>' + esc(u.ap + (u.apMax !== null ? ' / ' + u.apMax : '')) + '</b></div>' : '')
+        + (u.initiative !== null ? '<div class="b2d-fc__row"><span>'
+          + esc(t('combat.card_initiative') || '') + '</span><b>' + esc(String(u.initiative))
+          + '</b></div>' : '')
+        + (u.abilities.length ? '<div class="b2d-fc__row"><span>'
+          + esc(t('combat.card_abilities') || '') + '</span><b>'
+          + esc(u.abilities.map((id) => abilityOf(id)).join(', ')) + '</b></div>' : '');
     } else {
       const f = forecastView(data);
       if (f.empty) {
@@ -963,11 +1322,14 @@ export function mountCombat(host, ctx = {}) {
       forecast.className = 'b2d-forecast';
       forecast.innerHTML = '<div class="b2d-fc__name">' + esc(f.name) + '</div>'
         + (state ? '<div class="b2d-fc__state">' + esc(state) + '</div>' : '')
+        + statusMarkup(f)
         + (f.reason ? '<div class="b2d-fc__reason">' + esc(t(f.reason.key, f.reason.vars) || '') + '</div>' : '')
         + '<div class="b2d-fc__hp"><span>' + esc(t('combat.forecast_hp') || '') + '</span><b>'
         + esc(String(f.hp)) + ' / ' + esc(String(f.maxHp)) + '</b></div>'
         + '<div class="b2d-fc__row"><span>' + esc(t('combat.forecast_hit') || '') + '</span><b>' + esc(String(f.hit)) + '%</b></div>'
         + '<div class="b2d-fc__row"><span>' + esc(t('combat.forecast_damage') || '') + '</span><b>' + esc(f.damage) + '</b></div>'
+        + f.modifiers.map(({ label, value }) => '<div class="b2d-fc__row"><span>'
+          + esc(label) + '</span><b>' + esc(value) + '</b></div>').join('')
         + '<div class="b2d-fc__row"><span>' + esc(t('combat.forecast_cover') || '') + '</span><b>' + esc(f.cover) + '</b></div>';
     }
     forecast.hidden = false;
@@ -1036,6 +1398,7 @@ export function mountCombat(host, ctx = {}) {
     if (!open) { clearHp(); return; }
     const rows = Array.isArray(list) ? list : [];
     const seen = new Set();
+    const occupied = panelRects.slice();
     for (const row of rows) {
       if (!row || row.dead) continue;
       const id = String(row.id ?? '');
@@ -1056,10 +1419,14 @@ export function mountCombat(host, ctx = {}) {
       if (node.cls !== cls) { node.cls = cls; node.root.className = cls; }
       const x = Number.isFinite(row.x) ? row.x : 0;
       const y = Number.isFinite(row.y) ? row.y : 0;
+      const anchor = hpAnchor(x, y, occupied);
+      if (node.root.hidden !== !anchor) node.root.hidden = !anchor;
+      if (!anchor) continue;
+      occupied.push(anchor);
       /* позиция — transform, а не left/top: смещение в px без пересборки
          раскладки на каждый кадр; якорь — середина нижнего края (низ — точка
          над головой юнита, выше — полоска и число) */
-      node.root.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
+      node.root.style.transform = 'translate(' + x + 'px,' + anchor.bottom + 'px) translate(-50%,-100%)';
     }
     for (const [id, node] of hpNodes) {
       if (seen.has(id)) continue;

@@ -30,13 +30,13 @@
     {
       "from": "lift_1",
       "to": "lift_2",
-      "kind": "door",
+      "kind": "lift",
       "access": 0
     },
     {
       "from": "lift_2",
       "to": "lift_1",
-      "kind": "door",
+      "kind": "lift",
       "access": 0
     },
     {

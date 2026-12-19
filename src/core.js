@@ -3,7 +3,7 @@
    Замени предыдущий core.js на этот. Всё остальное из прошлой части остаётся.
    ══════════════════════════════════════════════════════════════════════════ */
 
-import { CONFIG, ITEMS, QUESTS, DIALOGUES, CHARACTERS, ACTS, SEED_LOG, HEROES, PROPS, TERMINAL_CHECKS } from './data.js';
+import { CONFIG, ITEMS, QUESTS, DIALOGUES, CHARACTERS, ACTS, SEED_LOG, HEROES, PROPS, TERMINAL_CHECKS, LOCATIONS, SECTORS } from './data.js';
 import COMBAT from '../assets/data/combat.json' with { type: 'json' };
 import { t } from './i18n.js';
 import { createState, createStateProxy, patchState, stateBus } from './core/state.js';
@@ -12,7 +12,7 @@ import { createLocalHost, createNetHost } from './core/host.js';
 
 export const Store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { } }
 };
 
@@ -20,7 +20,7 @@ const handlers = new Map();
 export const Bus = {
   on(evt, fn) { if (!handlers.has(evt)) handlers.set(evt, new Set()); handlers.get(evt).add(fn); return () => Bus.off(evt, fn); },
   off(evt, fn) { handlers.get(evt)?.delete(fn); },
-  emit(evt, payload) { handlers.get(evt)?.forEach(fn => { try { fn(payload); } catch (e) { console.error('[bus]', evt, e); } }); }
+  emit(evt, payload, detail) { handlers.get(evt)?.forEach(fn => { try { fn(payload, detail); } catch (e) { console.error('[bus]', evt, e); } }); }
 };
 
 /* Здоровье героя — формула боя, а не число в конфиге:
@@ -203,6 +203,9 @@ export const Combat = {
     if (!s || s.kind !== 'weapon') return 0;
     const n = Number(s.hands);
     return Number.isFinite(n) && n > 0 ? n : 1;
+  },
+  damageLabel(spec) {
+    return spec.dice + (spec.bonus ? ' + ' + spec.bonus : '');
   }
 };
 
@@ -250,15 +253,14 @@ export const Items = {
         place[other] = null;
       }
     }
-    /* Каждый вытесненный предмет возвращается в сумку, а не исчезает.
-       Двуручное стоит в обеих руках одной и той же записью — в сумку оно
-       возвращается один раз (набор id, а не слот). silent — возврат в сумку не
-       событие сюжета, квесты на него не реагируют. */
+    /* Запасная копия в сумке остаётся на месте при повторном выборе слота.
+       Два одинаковых пистолета — две вещи, одно двуручное занимает оба слота. */
+    if (slots.every(name => gear[name] === place[name])) return true;
     const freed = new Set();
     for (const name of slots) {
       const old = gear[name];
-      if (!old || old === id || freed.has(old)) continue;
-      freed.add(old);
+      if (!old || freed.has(old)) continue;
+      if (Combat.hands(old) >= 2) freed.add(old);
       Items.add(old, 1, { silent: true });
       log('OK', t('log.unequipped', { name: ITEMS[old]?.name || old }));
     }
@@ -273,19 +275,18 @@ export const Items = {
     toast(t('toast.equipped', { name: it.name }), 'ok');
     return true;
   },
+  weapons() {
+    const right = Items.equipped('handR'), left = Items.equipped('handL');
+    if (right === left && Combat.hands(right) >= 2) return [right];
+    return [right, left].filter(id => Combat.hands(id) > 0);
+  },
   damage() {
-    const g = State.player.gear || {};
-    let d = 2 + ((State.player.attrs || {}).body || 0);
-    /* Двуручное стоит в обеих руках одной и той же записью — урон считается
-       один раз, поэтому набор уникальных id, а не значения слотов. */
-    new Set(Object.values(g)).forEach(id => { const it = ITEMS[id]; if (it && it.dmg) d += it.dmg; });
-    return d;
+    /* Каждый ствол стреляет отдельно. Здесь базовый бросок из карточки,
+       сопротивления и эффекты конкретной цели учитывает прогноз боя. */
+    return Items.weapons().map(id => Combat.damageLabel(Combat.spec(id))).join(' / ') || '—';
   },
   defense() {
-    const g = State.player.gear || {};
-    let v = 10 + ((State.player.attrs || {}).body || 0) + ((State.player.attrs || {}).reflex || 0);
-    new Set(Object.values(g)).forEach(id => { const it = ITEMS[id]; if (it && it.def) v += it.def; });
-    return v;
+    return COMBAT.rules.hitBase + (Combat.spec(Items.equipped('body'))?.def || 0);
   },
   add(id, n = 1, opts = {}) {
     if (!ITEMS[id]) return;
@@ -311,7 +312,7 @@ export const Items = {
     const it = ITEMS[id];
     if (!it || !it.use || Items.count(id) <= 0) return false;
     Items.remove(id, 1);
-    if (it.use.hp) Progress.hp(it.use.hp);
+    if (it.use.hp) Bus.emit('item:heal', Progress.hp(it.use.hp));
     if (it.use.energy) Progress.energy(it.use.energy);
     if (it.use.xp) Progress.xp(it.use.xp);
     if (it.use.access) Progress.access(it.use.access);
@@ -326,28 +327,29 @@ export const Items = {
 export function testCond(cond) {
   if (!cond) return { ok: true };
   if (cond.always) return { ok: true };
-  if (cond.hero && State.player.hero !== cond.hero) return { ok: false, reason: 'недоступно герою' };
+  if (cond.hero && State.player.hero !== cond.hero) return { ok: false, reason: 'cond.hero' };
   if (cond.flag) {
     const neg = String(cond.flag).startsWith('!');
     const key = neg ? String(cond.flag).slice(1) : cond.flag;
-    if (neg === !!State.flags[key]) return { ok: false, reason: 'недоступно' };
+    if (neg === !!State.flags[key]) return { ok: false, reason: 'cond.unavailable' };
   }
-  if (cond.flags && !cond.flags.every(f => !!State.flags[f])) return { ok: false, reason: 'недоступно' };
-  if (cond.item && Items.count(cond.item) <= 0) return { ok: false, reason: 'нет предмета' };
+  if (cond.flags && !cond.flags.every(f => !!State.flags[f])) return { ok: false, reason: 'cond.unavailable' };
+  if (cond.item && Items.count(cond.item) <= 0) return { ok: false, reason: 'cond.no_item' };
   if (cond.quest) {
-    const [id, want] = cond.quest.split(':');
+    const [a, b] = cond.quest.split(':');
+    const [id, want] = ['active', 'done', 'stage'].includes(a) ? [b, a] : [a, b];
     const st = Quests.status(id);
-    if (want === 'active' && st !== 'active') return { ok: false, reason: 'квест не активен' };
-    if (want === 'done' && st !== 'done') return { ok: false, reason: 'квест не завершён' };
+    if (want === 'active' && st !== 'active') return { ok: false, reason: 'cond.quest_active' };
+    if (want === 'done' && st !== 'done') return { ok: false, reason: 'cond.quest_done' };
     if (want === 'stage') {
       const stg = parseInt(cond.quest.split(':')[2] || '0', 10);
-      if (Quests.stage(id) < stg) return { ok: false, reason: 'рано' };
+      if (Quests.stage(id) < stg) return { ok: false, reason: 'cond.early' };
     }
   }
-  if (cond.attr) { const [a, v] = cond.attr; if ((State.player.attrs[a] || 0) < v) return { ok: false, reason: a + ' < ' + v }; }
-  if (cond.location && State.player.location !== cond.location) return { ok: false, reason: 'не здесь' };
-  if (cond.access && (State.player.access || 1) < cond.access) return { ok: false, reason: 'допуск ' + cond.access };
-  if (cond.any) { const ok = cond.any.some(c => testCond(c).ok); return ok ? { ok: true } : { ok: false, reason: 'одно из условий не выполнено' }; }
+  if (cond.attr) { const [a, v] = cond.attr; if ((State.player.attrs[a] || 0) < v) return { ok: false, reason: 'cond.attr', reasonVars: { attr: a, n: v } }; }
+  if (cond.location && State.player.location !== cond.location) return { ok: false, reason: 'cond.location' };
+  if (cond.access && (State.player.access || 1) < cond.access) return { ok: false, reason: 'cond.access', reasonVars: { n: cond.access } };
+  if (cond.any) { const ok = cond.any.some(c => testCond(c).ok); return ok ? { ok: true } : { ok: false, reason: 'cond.any' }; }
   if (cond.all) { for (const c of cond.all) { const r = testCond(c); if (!r.ok) return r; } return { ok: true }; }
   return { ok: true };
 }
@@ -374,7 +376,7 @@ export function applyEffect(effect) {
   if (effect.codex) State.flags['read:' + effect.codex] = true;
   if (effect.quest) {
     const [op, id] = effect.quest.split(':');
-    if (op === 'start') Quests.start(id);
+    if (op === 'start') Quests._start(id);
     else if (op === 'advance') Quests.advance(id);
     else if (op === 'complete') Quests.complete(id);
   }
@@ -386,8 +388,8 @@ export function applyEffect(effect) {
 export const Skill = {
   /* Проверка навыка идёт намерением checkSkill: отказ по правилам (герой
      выведен из строя) возвращает нейтральный провал, чтобы экран не падал. */
-  check(attr, dc) {
-    const r = host().dispatch({ name: 'checkSkill', payload: { attr, dc } });
+  check(attr, dc, terminal) {
+    const r = host().dispatch({ name: 'checkSkill', payload: { attr, dc, terminal } });
     if (r.ok) return r.result;
     /* Не ведущий: бросок считает ведущий, ответ придёт из канала. Пока его
        нет, экран честно говорит «итога нет» (pending), а не выдумывает
@@ -395,7 +397,7 @@ export const Skill = {
     const pending = r.ok === undefined || r.error === 'not_leader';
     return {
       attr, dc, roll: 0, mod: 0, total: 0, crit: false, fumble: false, success: false,
-      error: r.error, pending
+      error: r.error, pending, ...(pending && terminal ? { reply: r } : {})
     };
   },
   _check(attr, dc) {
@@ -419,6 +421,7 @@ export const Quests = {
   start(id) { return host().dispatch({ name: 'questStart', payload: { id } }).ok; },
   _start(id) {
     const q = QUESTS[id]; if (!q || State.quests[id]) return false;
+    if (q.requires && !State.flags[q.requires]) return false;
     State.quests[id] = { status: 'active', stage: 0 };
     log('QUEST', t('quest.log_take', { title: q.title }));
     toast(t('quest.take', { title: q.title }), 'info'); sfx('beep');
@@ -552,6 +555,7 @@ export const Dialogue = {
           return {
             index, id: c.id || (nodeId + '#' + index),
             text: c.text, enabled: cond.ok, reason: cond.reason || '',
+            reasonVars: cond.reasonVars || null,
             check: c.check ? { attr: c.check.attr, dc: c.check.dc } : null
           };
         })
@@ -612,7 +616,11 @@ export const Dialogue = {
     if (!testCond(c.cond).ok) return false;
     /* once: вариант исчезает после того, как им воспользовались —
        повторяемые варианты (справка, доклад) остаются в списке. */
-    if (c.once) State.flags['used:' + (c.id || (State.dialogue.id + '#' + index))] = true;
+    if (c.once) {
+      const key = 'used:' + (c.id || (State.dialogue.id + '#' + index));
+      if (State.flags[key]) return false;
+      State.flags[key] = true;
+    }
     if (c.effect) applyEffect(c.effect);
     if (c.check) {
       const res = Skill.check(c.check.attr, c.check.dc);
@@ -658,6 +666,10 @@ export const Dialogue = {
   }
 };
 
+function validSave(data) {
+  return data?.v === 3 && data.player && typeof data.player === 'object' && !Array.isArray(data.player);
+}
+
 export const Save = {
   serialize() {
     return JSON.stringify({
@@ -668,27 +680,42 @@ export const Save = {
     });
   },
   save(silent) {
-    Store.set(CONFIG.saveKey, Save.serialize());
+    if (!Store.set(CONFIG.saveKey, Save.serialize())) {
+      if (!silent) toast(t('toast.save_failed'), 'bad');
+      return false;
+    }
     if (!silent) { toast(t('toast.saved'), 'ok'); sfx('beep'); log('SYS', t('log.saved')); }
     Bus.emit('saved', Date.now());
+    return true;
   },
   auto() { if (State.started) Save.save(true); },
   has() { return !!Store.get(CONFIG.saveKey); },
   info() {
     const raw = Store.get(CONFIG.saveKey); if (!raw) return null;
     try { const d = JSON.parse(raw);
+      if (!validSave(d)) return null;
       const done = Object.values(d.quests || {}).filter(q => q.status === 'done').length;
       return { time: new Date(d.t), level: d.player?.level || 1, act: d.act || 1, quests: done };
     } catch (e) { return null; }
   },
   apply(data) {
-    if (!data || data.v !== 3) return false;
+    if (!validSave(data)) return false;
     State.started = true;
     State.act = data.act || 1;
-    Object.assign(State.player, freshPlayer(), data.player || {});
+    const player = data.player, pos = player.pos;
+    const roomId = typeof player.location === 'string' && player.location || CONFIG.player.spawn.location;
+    const pose = Number.isFinite(pos?.x) && Number.isFinite(pos?.z)
+      ? { x: pos.x, z: pos.z, facing: Number.isFinite(player.facing) ? player.facing : 0 }
+      : null;
+    Object.assign(State.player, freshPlayer(), player, {
+      location: roomId, pos: pose ? { x: pose.x, z: pose.z } : { ...CONFIG.player.spawn },
+      facing: pose ? pose.facing : CONFIG.player.spawn.facing
+    });
     State.player.attrs = { ...HEROES[State.player.hero || CONFIG.player.hero]?.attrs || CONFIG.player.attrs, ...(data.player?.attrs || {}) };
     /* максимум из сохранения — под оба имени: старый сейв знает только hpMax */
-    State.player.maxHp = Number.isFinite(State.player.hpMax) ? State.player.hpMax : heroMaxHp(State.player.attrs);
+    const maxHp = player.hpMax ?? player.maxHp;
+    State.player.maxHp = State.player.hpMax = Number.isFinite(maxHp) && maxHp > 0 ? maxHp : heroMaxHp(State.player.attrs);
+    State.player.hp = Number.isFinite(player.hp) ? clamp(player.hp, 0, State.player.maxHp) : State.player.maxHp;
     State.inv = { ...(data.inv || {}) };
     State.quests = { ...(data.quests || {}) };
     State.flags = { ...(data.flags || {}) };
@@ -696,7 +723,7 @@ export const Save = {
     State.stats = { ...State.stats, ...(data.stats || {}) };
     if (Array.isArray(data.log) && data.log.length) State.log = data.log;
     State.dialogue = null;
-    Bus.emit('loaded', State); Bus.emit('quest', { id: null }); Bus.emit('log', State.log);
+    Bus.emit('loaded', State, { roomId, pose }); Bus.emit('quest', { id: null }); Bus.emit('log', State.log);
     touch(); return true;
   },
   load(silent) {
@@ -704,14 +731,23 @@ export const Save = {
     if (!raw) { if (!silent) toast(t('toast.load_missing'), 'warn'); return false; }
     try { const ok = Save.apply(JSON.parse(raw));
       if (ok && !silent) { toast(t('toast.loaded'), 'ok'); log('SYS', t('log.restored')); sfx('beep'); }
-      return ok;
-    } catch (e) { console.error('[save]', e); return false; }
+      if (ok) return true;
+    } catch (e) { console.error('[save]', e); }
+    if (!silent) toast(t('toast.import_bad'), 'bad');
+    return false;
   },
   exportJSON() { return Save.serialize(); },
   importJSON(text) {
-    try { const ok = Save.apply(JSON.parse(text));
-      if (ok) { Save.save(true); toast(t('toast.imported'), 'ok'); } return ok;
-    } catch (e) { toast(t('toast.import_bad'), 'bad'); return false; }
+    let data;
+    try { data = JSON.parse(text); } catch (e) { /* проверка ниже */ }
+    if (!validSave(data)) { toast(t('toast.import_bad'), 'bad'); return false; }
+    /* При нехватке места и слот, и уже запущенная игра должны остаться прежними. */
+    data.t = Date.now();
+    if (!Store.set(CONFIG.saveKey, JSON.stringify(data))) { toast(t('toast.save_failed'), 'bad'); return false; }
+    Save.apply(data);
+    Bus.emit('saved', data.t);
+    toast(t('toast.imported'), 'ok');
+    return true;
   },
   clear() { Store.del(CONFIG.saveKey); }
 };
@@ -735,7 +771,7 @@ export const Game = {
     Bus.emit('loaded', State); Bus.emit('quest', { id: null }); Bus.emit('log', State.log);
     const act = ACTS.find(a => a.id === actId) || ACTS[0];
     Bus.emit('act', { id: act.id, title: act.title });
-    if (act.quest && QUESTS[act.quest]) Quests.start(act.quest);
+    if (act.quest && QUESTS[act.quest] && !QUESTS[act.quest].requires) Quests.start(act.quest);
     log('SYS', t('log.new_session', { act: act.id })); touch();
     /* входной диалог акта: открывается на старте из меню. Отладочный запуск
        (?play=1) просит opts.intro === false — тогда диалог не открывается. */
@@ -791,12 +827,21 @@ Quests.sync = function (id) {
     const facts = ev.indexOf('any:') === 0
       ? ev.slice(4).split('|').map(f => f.replace(/^fact:/, ''))
       : [ev.replace(/^fact:/, '')];
-    if (!facts.every(f => State.flags[f])) break;
+    if (!facts.some(f => State.flags[f])) break;
     if (!Quests.advance(id)) break;
     changed = true;
   }
   return changed;
 };
+
+const terminalPending = new WeakMap();
+function terminalNotice(result) {
+  toast(t(result.success ? 'prop.main_term.focus_ok' : 'prop.main_term.focus_bad'), result.success ? 'ok' : 'bad');
+}
+export function mirrorTerminal(result) {
+  Bus.emit('dice', result);
+  terminalNotice(result);
+}
 
 export const Games = {
   /* факт с уведомлением квестов: «произошло то-то» → стадия могла закрыться */
@@ -865,19 +910,61 @@ export const Games = {
     const chk = TERMINAL_CHECKS[tag], p = PROPS[tag];
     if (!chk || !p) return null;
     if (State.player.energy < chk.cost) { toast(t('prop.main_term.alarm'), 'warn'); return null; }
-    Progress.energy(-chk.cost);
-    const res = Skill.check(chk.attr, chk.dc);
-    /* не ведущий: бросок считает ведущий, итог придёт состоянием. Своего
-       факта это окно не пишет — у одной проверки не бывает двух исходов.
-       Отказ правил (error) — тоже не исход проверки: факт не ставим. */
-    if (res.pending || res.error) return res;
-    const fact = res.success ? 'f_term_ok' : 'f_term_fail';
-    Games.fact(fact);
-    toast(t(res.success ? 'prop.main_term.focus_ok' : 'prop.main_term.focus_bad'), res.success ? 'ok' : 'bad');
-    if (res.success && p.codex) State.flags['read:' + p.codex] = true;
-    if (State.started) Save.save(true);
-    touch();
+    const player = State.player, session = host();
+    if (terminalPending.get(session) === player) return { error: 'terminal_pending' };
+    const res = Skill.check(chk.attr, chk.dc, tag);
+    /* Энергия личная. Платит только инициатор подтверждённого броска. */
+    const settle = reply => {
+      if (terminalPending.get(session) === player) terminalPending.delete(session);
+      if (!reply.ok || State.player !== player || host() !== session) return;
+      Progress.energy(-chk.cost);
+      if (State.started) Save.save(true);
+      touch();
+    };
+    if (res.pending) {
+      terminalPending.set(session, player);
+      res.reply.then(settle);
+    } else if (!res.error) settle({ ok: true });
     return res;
+  }
+};
+
+/* ── ФАКТЫ и КОДЕКС (ядро) ─────────────────────────────────────────────────
+   Логика Facts (флаг факта) и Codex (переход по локации, привязка предмета
+   к кодексу) перенесена из src/ui2/index.js: эти методы живут в ядре и
+   вызываются напрямую (в engine.js) либо через намерения setFact,
+   enterLocation, linkCodexItem. В ui2 остаётся только dispatch. */
+
+export const Facts = {
+  /* факт с уведомлением квестов; повторный set — no-op */
+  set(id, silent) {
+    if (!id || State.flags[id]) return false;
+    State.flags[id] = true;
+    if (!silent) log('SYS', t('log.fact_fixed') + id);
+    touch();
+    return true;
+  },
+  has(id) { return !!State.flags?.[id]; }
+};
+
+export const Codex = {
+  init() { /* данные читаются при открытии: assets/data/codex.json */ },
+  refresh() { /* раскрытие вычисляется при открытии по живому State */ },
+  enterLocation(locId) {
+    if (!locId) return;
+    State.player.location = locId;
+    const first = !State.flags['loc:' + locId];
+    State.flags['loc:' + locId] = true;
+    const loc = LOCATIONS[locId];
+    if (loc) {
+      Bus.emit('location', { id: locId, name: loc.name, sector: loc.sector, first });
+      if (first) { const sector = SECTORS[loc.sector]; log('SYS', t('hud.location') + ': ' + loc.name + (sector ? ' · «' + sector.name + '»' : '')); }
+    }
+    touch();
+  },
+  linkItem(itemId) {
+    const it = ITEMS[itemId];
+    if (it && it.codex) { State.flags['found:' + it.codex] = true; touch(); }
   }
 };
 
@@ -893,6 +980,7 @@ const deny = error => ({ ok: false, error, events: [] });
 registerIntent('talk', ({ nodeId }) => {
   if (!heroAlive()) return deny('hero_down');
   if (!nodeId || !DIALOGUES[nodeId]) return deny('no_such_node');
+  if (['cross.reg', 'cross.work', 'mira.order', 'cross.turnin'].includes(nodeId)) return deny('choice_required');
   return Dialogue._start(nodeId)
     ? { ok: true, events: [{ type: 'talk', payload: { nodeId } }] }
     : deny('talk_failed');
@@ -935,9 +1023,79 @@ registerIntent('useItem', ({ id, ctx }) => {
   const it = ITEMS[id];
   if (!it || !it.use) return deny('no_use');
   if (Items.count(id) <= 0) return deny('no_item');
-  return Items._use(id, ctx)
-    ? { ok: true, events: [{ type: 'useItem', payload: { id } }] }
-    : deny('use_failed');
+  if (!Items._use(id, ctx)) return deny('use_failed');
+  if (State.started) Save.save(true);
+  return { ok: true, events: [{ type: 'useItem', payload: { id } }] };
+});
+
+/* экипировка предмета: он есть в сумке и имеет слот */
+registerIntent('itemEquip', ({ id, slot }) => {
+  if (!heroAlive()) return deny('hero_down');
+  if (!id || !ITEMS[id]) return deny('no_such_item');
+  if (Items.count(id) <= 0) return deny('no_item');
+  if (!Items.equip(id, slot)) return deny('equip_failed');
+  if (State.started) Save.save(true);
+  return { ok: true, events: [] };
+});
+
+/* снятие предмета из сумки */
+registerIntent('itemRemove', ({ id, n = 1 }) => {
+  if (!heroAlive()) return deny('hero_down');
+  if (!id || Items.count(id) < n) return deny('no_item');
+  if (!Items.remove(id, n)) return deny('remove_failed');
+  if (State.started) Save.save(true);
+  return { ok: true, events: [] };
+});
+
+/* тратить очко развития на атрибут */
+registerIntent('spendProgress', ({ attr }) => {
+  if (!heroAlive()) return deny('hero_down');
+  const p = State.player;
+  if (!attr || !p.attrs || p.attrs[attr] === undefined) return deny('no_such_attr');
+  if (!Progress.spend(attr)) return deny('spend_failed');
+  if (State.started) Save.save(true);
+  return { ok: true, events: [] };
+});
+
+/* сохранение (silent — по умолчанию false) */
+registerIntent('saveGame', ({ silent }) => {
+  if (!Save.save(silent === true)) return deny('save_failed');
+  return { ok: true, events: [] };
+});
+
+/* загрузка сохранения (silent — по умолчанию false) */
+registerIntent('loadGame', ({ silent }) => {
+  const ok = Save.load(silent === true);
+  return ok ? { ok: true, events: [] } : { ok: false, error: 'load_failed', events: [] };
+});
+
+/* импорт сохранения из JSON */
+registerIntent('importSave', ({ text }) => {
+  if (typeof text !== 'string') return deny('no_save');
+  if (!Save.importJSON(text)) return { ok: false, error: 'import_failed', events: [] };
+  return { ok: true, events: [] };
+});
+
+/* факт: ставится через Facts.set, повторный set — no-op */
+registerIntent('setFact', ({ id, silent }) => {
+  if (!id) return deny('no_fact');
+  if (['registered', 'f_shift_open', 'f_order_taken', 'f_term_ok', 'f_term_power', 'f_term_fail', 'f_order_done'].includes(id)) return deny('story_fact');
+  Facts.set(id, silent);
+  return { ok: true, events: [] };
+});
+
+/* переход по локации */
+registerIntent('enterLocation', ({ locId }) => {
+  if (!locId) return deny('no_location');
+  Codex.enterLocation(locId);
+  return { ok: true, events: [] };
+});
+
+/* привязка предмета к кодексу */
+registerIntent('linkCodexItem', ({ itemId }) => {
+  if (!itemId) return deny('no_item');
+  Codex.linkItem(itemId);
+  return { ok: true, events: [] };
 });
 
 /* перемещение: только конечные координаты, позиция меняется через patchState */
@@ -967,22 +1125,35 @@ registerIntent('questStart', ({ id }) => {
 registerIntent('questAdvance', ({ id }) => {
   if (!heroAlive()) return deny('hero_down');
   if (Quests.status(id) !== 'active') return deny('quest_not_active');
+  if (QUESTS[id]?.requires) return deny('quest_event_required');
   return Quests.advance(id)
     ? { ok: true, events: [{ type: 'quest', payload: { id, status: Quests.status(id), stage: Quests.stage(id) } }] }
     : deny('advance_failed');
 });
 
 /* проверка навыка: атрибут существует, сложность задана числом */
-registerIntent('checkSkill', ({ attr, dc }) => {
+registerIntent('checkSkill', ({ attr, dc, terminal }) => {
   if (!heroAlive()) return deny('hero_down');
   if (!attr || (State.player.attrs || {})[attr] === undefined) return deny('no_such_attr');
   const need = Number(dc);
   if (!Number.isFinite(need)) return deny('bad_dc');
+  const check = terminal && TERMINAL_CHECKS[terminal];
+  if (terminal && (!check || !PROPS[terminal] || check.attr !== attr || check.dc !== need)) return deny('bad_terminal');
+  if (check && !Games.factDone('f_order_taken')) return deny('order_required');
+  if (check && (Games.factDone('f_term_ok') || Games.factDone('f_order_done'))) return deny('terminal_done');
   const result = Skill._check(attr, need);
+  /* Факт терминала фиксирует то же окно, которое бросило кубик. Иначе при
+     проверке со второго клиента итог броска не попадал в общий сюжет. */
+  if (check) {
+    Games.fact(result.success ? 'f_term_ok' : 'f_term_fail');
+    terminalNotice(result);
+    const codex = PROPS[terminal].codex;
+    if (result.success && codex) State.flags['read:' + codex] = true;
+  }
   return { ok: true, result, events: [{ type: 'check', payload: result }] };
 });
 
-export default { Bus, State, Game, Games, Dialogue, Quests, Items, Combat, Progress, Skill, Save, Store, touch, log, toast, sfx, clamp, die, applyIntent, dispatch, host, setHostMode, mirrorDiff };
+export default { Bus, State, Game, Games, Dialogue, Quests, Items, Combat, Progress, Skill, Save, Store, touch, log, toast, sfx, clamp, die, applyIntent, dispatch, host, setHostMode, mirrorDiff, mirrorTerminal };
 
 /* ── кооп: общий сюжет ────────────────────────────────────────────────────
    Ведущий транслирует диалог: экран партнёра показывает тот же узел, а

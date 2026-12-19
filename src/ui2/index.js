@@ -2,12 +2,12 @@
    src/ui2 · единственный слой интерфейса игры.
    Точка входа: строит каркас (сцена, загрузка, узлы монтирования), монтирует
    меню, кодекс, HUD, диалог, окна, паузу, настройки и экран боя, и отдаёт
-   движку фасад UI/Codex/Facts/Bridge. Старый слой (src/ui.js, hud2d, shell2d,
+   движку фасад UI/Bridge. Старый слой (src/ui.js, hud2d, shell2d,
    styles.css и файлы ui-*.css) удалён — этот модуль его заменяет.
    ========================================================================== */
 import { t } from '../i18n.js';
-import { Bus, State, Store, Save, Game, Dialogue, touch, log } from '../core.js';
-import { CONFIG, LOCATIONS, SECTORS, HEROES, ITEMS, PROPS, CHARACTERS, QUESTS } from '../data.js';
+import { Bus, State, Save, Game, Games, Dialogue } from '../core.js';
+import { LOCATIONS, HEROES, ITEMS, PROPS, CHARACTERS, QUESTS, TERMINAL_CHECKS } from '../data.js';
 import { mountMenu } from './menu.js';
 import { mountCodex } from './codex.js';
 import { mountHud } from './hud.js';
@@ -56,6 +56,8 @@ let menuOpen = true;
 let dlgView = null;
 let choiceLock = false;
 let tickAcc = 0;
+let promptTarget = null;
+let terminalPending = false;
 
 /* ── экраны ── */
 const hud = mountHud(uiHost, {
@@ -166,14 +168,12 @@ let codexToken = 0;
 function readProxy(prefix) {
   const seed = {};
   for (const k of Object.keys(State.flags)) if (k.indexOf(prefix) === 0) seed[k.slice(prefix.length)] = State.flags[k];
+  /* Прокси только для чтения: записи флагов идут через намерения
+     (setFact с id 'read:<id>' / 'found:<id>'), а не через set-trap. */
   return new Proxy(seed, {
     get: (target, prop) => {
       if (typeof prop !== 'string') return target[prop];
       return prop in target ? target[prop] : State.flags[prefix + prop];
-    },
-    set: (target, prop, value) => {
-      if (typeof prop === 'string') { target[prop] = value; State.flags[prefix + prop] = value; }
-      return true;
     },
     has: (target, prop) => typeof prop === 'string' && (prop in target || !!State.flags[prefix + prop]),
   });
@@ -241,43 +241,12 @@ export const Bridge = {
 };
 Bridge.combat = combat;
 
-export const Facts = {
-  set(id, silent) {
-    if (!id || State.flags[id]) return false;
-    State.flags[id] = true;
-    if (!silent) log('SYS', t('log.fact_fixed') + id);
-    touch();
-    return true;
-  },
-  has: (id) => !!State.flags?.[id],
-};
-
-export const Codex = {
-  init() { /* данные читаются при открытии: assets/data/codex.json */ },
-  refresh() { /* раскрытие вычисляется при открытии по живому State */ },
-  enterLocation(locId) {
-    if (!locId) return;
-    State.player.location = locId;
-    const first = !State.flags['loc:' + locId];
-    State.flags['loc:' + locId] = true;
-    const loc = LOCATIONS[locId];
-    if (loc) {
-      Bus.emit('location', { id: locId, name: loc.name, sector: loc.sector, first });
-      if (first) { const sector = SECTORS[loc.sector]; log('SYS', t('hud.location') + ': ' + loc.name + (sector ? ' · «' + sector.name + '»' : '')); }
-    }
-    touch();
-  },
-  linkItem(itemId) {
-    const it = ITEMS[itemId];
-    if (it && it.codex) { State.flags['found:' + it.codex] = true; touch(); }
-  },
-  open(id) { openCodex(id); },
-};
+/* Факты и Codex переехали в ядро (src/core.js): ui2 работает через
+   host().dispatch({name, payload}) — setFact, enterLocation, linkCodexItem. */
 
 export const UI = {
   startNew(actId = 1, opts) {
     closeMenu();
-    State.started = true;
     Game.newGame(actId, opts);
     if (api) api.teleportHome();
     panels.renderQuests();
@@ -297,15 +266,24 @@ export const UI = {
 
   tick(dt, ctx) {
     tickAcc += dt;
-    if (tickAcc >= TICK_STEP) {
+    const near = ctx.nearest && !UI.isBlocked() ? ctx.nearest : null;
+    if (near !== promptTarget || tickAcc >= TICK_STEP) {
       tickAcc = 0;
+      promptTarget = near;
       const p = State.player;
-      const near = ctx.nearest;
       const prop = near && near.indexOf('door:') !== 0 ? PROPS[near] : null;
       const chr = near ? Object.values(CHARACTERS).find((x) => x.tag === near) : null;
       const door = near && near.indexOf('door:') === 0 ? ctx.world.doors[near.slice(5)] : null;
-      const label = door ? door.name
-        : (prop && prop.prompt) || (chr ? t('interact.talk') + chr.name : '');
+      let label = door ? door.name
+        : chr ? t('interact.talk') + chr.name : prop?.prompt;
+      if (near === 'main_term') {
+        const cost = TERMINAL_CHECKS[near].cost;
+        if (!Games.factDone('f_order_taken')) label = t('prop.main_term.prompt_order');
+        else if (Games.factDone('f_term_ok')) label = t('prop.main_term.prompt_done');
+        else if (terminalPending) label = t('prop.main_term.pending');
+        else if (p.energy < cost) label = t('prop.main_term.prompt_energy', { cost });
+        else label = t(Games.factDone('f_term_fail') ? 'prop.main_term.retry' : 'prop.main_term.check', { cost });
+      }
       if (near && label) {
         const blocked = door && door.access > (p.access || 1);
         /* клавиша действия — Space (E занята поворотом камеры); на тач-экране
@@ -380,10 +358,7 @@ export const UI = {
 
 export default UI;
 
-/* отладочная точка для проверки экранов из tools/shot.py --actions */
-window.__AUMIC__ = { UI, Codex, Facts, Bridge };
-
-/* ── события ядра ── */
+/* ── события ядро ── */
 Bus.on('toast', ({ text, kind }) => hud.pushToast(text, kind));
 Bus.on('log', () => panels.renderLog());
 Bus.on('quest', () => panels.renderQuests());
@@ -391,6 +366,7 @@ Bus.on('items', () => { if (panels.isOpen('inv')) panels.renderInventory(); });
 Bus.on('act', ({ id, title }) => hud.showAct(id, title));
 Bus.on('location', ({ id, first }) => hud.showLocation(id, first));
 Bus.on('dice', (r) => hud.showDice(r));
+Bus.on('terminal:pending', (waiting) => { terminalPending = waiting; });
 Bus.on('dialogue', (v) => {
   dlgView = v;
   choiceLock = false;
