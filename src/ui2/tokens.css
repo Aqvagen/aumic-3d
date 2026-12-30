@@ -440,3 +440,17 @@ text-align: center;
 }
 .ui2 .toast.is-show { opacity: 1; transform: translate(-50%, 0);
 }
+
+/* Палитра рабочих экранов R-7. Не наследуется HUD и остальными окнами. */
+.r7-explore {
+  --r7-shell:#10161c; --r7-sheet:#151e26; --r7-raised:#1a2630;
+  --r7-line:#344451; --r7-rule:#293844; --r7-muted:#a4b7c5;
+  --r7-steel:#8db3c9; --r7-ink:#e7eff5; --r7-hot:#efb970;
+  --r7-space:clamp(16px,2vw,34px);
+  --r7-size:clamp(15px,.93vw,17px);
+  --r7-small:clamp(11px,.72vw,13px);
+  --r7-title:clamp(19px,1.65vw,29px);
+  --r7-height:min(89dvh,970px);
+  --r7-width:min(94vw,1580px);
+  --r7-label:500 var(--r7-small)/1.4 var(--font-mono);
+}

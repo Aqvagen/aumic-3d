@@ -4,6 +4,7 @@ import {
 	Box3,
 	BufferAttribute,
 	BufferGeometry,
+	Cache,
 	ClampToEdgeWrapping,
 	Color,
 	ColorManagement,
@@ -3212,9 +3213,9 @@ class GLTFParser {
 
 			sourceURI = parser.getDependency( 'bufferView', sourceDef.bufferView ).then( function ( bufferView ) {
 
-				isObjectURL = true;
 				const blob = new Blob( [ bufferView ], { type: sourceDef.mimeType } );
 				sourceURI = URL.createObjectURL( blob );
+				isObjectURL = true;
 				return sourceURI;
 
 			} );
@@ -3250,13 +3251,7 @@ class GLTFParser {
 
 		} ).then( function ( texture ) {
 
-			// Clean up resources and configure Texture.
-
-			if ( isObjectURL === true ) {
-
-				URL.revokeObjectURL( sourceURI );
-
-			}
+			// Configure Texture; the parser-owned temporary URL is retired below.
 
 			texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType( sourceDef.uri );
 
@@ -3266,6 +3261,18 @@ class GLTFParser {
 
 			console.error( 'THREE.GLTFLoader: Couldn\'t load texture', sourceURI );
 			throw error;
+
+		} ).finally( function () {
+
+			if ( isObjectURL === true ) {
+
+				// Decoded texture/sourceCache ownership stays intact. A revoked,
+				// parser-unique blob URL can never be used again; its global
+				// cache entry would pin the old decoded image.
+				Cache.remove( sourceURI );
+				URL.revokeObjectURL( sourceURI );
+
+			}
 
 		} );
 

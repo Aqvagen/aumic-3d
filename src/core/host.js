@@ -48,12 +48,12 @@ const P_DIALOGUE_END = 'dialogue:end';
 /* Ключи, которые ведущий отдаёт новичку на его hello: сюжет общий. Герой,
    сумка и позиция у каждого окна свои — их в снимок не кладём, иначе
    подключение затёрло бы чужую игру. */
-const SHARED_KEYS = ['quests', 'flags', 'act', 'log'];
+const SHARED_KEYS = ['quests', 'flags', 'act', 'log', 'knowledge', 'storyChecks'];
 const SHARED_DIFF = new Set([...SHARED_KEYS, 'dialogue']);
 /* В обе стороны действует один контракт. Новое намерение по умолчанию
    остаётся у игрока, пока его явно не включили в общий сюжет. */
 const SHARED_INTENTS = new Set([
-  'talk', 'talkChoose', 'talkAdvance', 'talkEnd', 'questStart', 'questAdvance', 'setFact', 'checkSkill'
+  'talk', 'talkChoose', 'talkAdvance', 'talkEnd', 'questStart', 'questAdvance', 'setFact', 'checkSkill', 'readCodex', 'readKnowledge', 'arrivalRoomEntered'
 ]);
 
 /* flags — накопленные факты (loc:/found:/read:/fact): они только ставятся.

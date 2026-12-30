@@ -3,23 +3,35 @@
   "cross": {
     "name": "npc.cross.name",
     "role": "npc.cross.role",
-    "model": "",
-    "anims": { "idle": "assets/models/Idle.fbx" }
+    "model": "assets/models/characters/cross_cloud_candidate/cross_rig_v2.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2"
+    }
   },
   "mira": {
     "name": "npc.mira.name",
     "role": "npc.mira.role",
-    "model": "",
-    "anims": { "idle": "assets/models/Idle.fbx" }
+    "model": "assets/models/characters/mira_cloud_candidate/mira_rig_v2.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2"
+    }
+  },
+  "vonom": {
+    "name": "npc.vonom.name",
+    "role": "npc.vonom.role",
+    "model": "assets/models/characters/vonom_cloud_candidate/vonom_rig_v1.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2"
+    }
   },
   "noa": {
     "name": "hero.noa.name",
     "role": "hero.noa.role",
-    "model": "",
+    "model": "assets/models/characters/noah_industrial/noah_industrial_rig_v2.glb",
     "anims": {
-      "idle": "assets/models/Idle.fbx",
-      "run": "assets/models/Running.fbx",
-      "stop": "assets/models/Run_To_Stop.fbx"
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2",
+      "run": "assets/models/GG_CLIPS_ONLY.glb#run_anim2",
+      "stop": "assets/models/GG_CLIPS_ONLY.glb#stop_anim2"
     }
   },
   "test_mate": {
@@ -32,12 +44,81 @@
       "stop": "assets/models/Run_To_Stop.fbx"
     }
   },
+  "uni7": {
+    "name": "npc.uni7.name",
+    "role": "npc.uni7.role",
+    "model": "assets/models/characters/uni7/uni7.glb",
+    "anims": {
+      "idle": "assets/models/characters/uni7/uni7.glb",
+      "run": "assets/models/characters/uni7/uni7.glb",
+      "stop": "assets/models/characters/uni7/uni7.glb"
+    }
+  },
+  "elias_reed": {
+    "name": "npc.elias_reed.name",
+    "role": "npc.elias_reed.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "lin_zhao": {
+    "name": "npc.lin_zhao.name",
+    "role": "npc.lin_zhao.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "tarek_haddad": {
+    "name": "npc.tarek_haddad.name",
+    "role": "npc.tarek_haddad.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "ines_moreno": {
+    "name": "npc.ines_moreno.name",
+    "role": "npc.ines_moreno.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "grace": {
+    "name": "npc.grace.name",
+    "role": "npc.grace.role",
+    "model": "assets/models/characters/aegis_nova/aegis_nova.glb",
+    "anims": {
+      "idle": "assets/models/characters/aegis_nova/aegis_nova.glb"
+    }
+  },
+  "samir_bek": {
+    "name": "npc.samir_bek.name",
+    "role": "npc.samir_bek.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "guard_officer": {
+    "name": "npc.guard_officer.name",
+    "role": "npc.guard_officer.role",
+    "model": "assets/models/characters/aegis_horizon/aegis_horizon_rig_v1.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle",
+      "walk": "assets/models/GG_CLIPS_ONLY.glb#walk",
+      "run": "assets/models/GG_CLIPS_ONLY.glb#run",
+      "stop": "assets/models/GG_CLIPS_ONLY.glb#stop"
+    }
+  },
   "enemies": {
     "_comment": "Враги станции: ключ — тип врага, он же ключ блока enemies в assets/data/combat.json (поле combat повторяет его явно). Читают: serve.py (GET /__npcs) и редактор уровней — переключатель «Персонажи / Враги» вкладки «NPC» (tools/level-editor.html); запись врага в комнате — room.enemies { id, enemy, x, z, rot, patrol?, model }. name — ключ t() из combat.json. model — путь к .js-модели от корня проекта (assets/props-code/…), её собирает src/world/fabrics/jscode.js. kind — всегда enemy: так персонажи и враги различаются в одном файле.",
     "drone": {
       "name": "t.combat.enemy.drone.name",
       "kind": "enemy",
-      "model": "assets/props-code/enemy-drone.js",
+      "model": "assets/models/enemies/ares_phantom/ares_phantom_marking_v3.glb",
       "combat": "drone"
     },
     "revisor": {
@@ -91,8 +172,226 @@
     "turret": {
       "name": "t.combat.enemy.turret.name",
       "kind": "enemy",
-      "model": "assets/props-code/enemy-turret.js",
+      "model": "assets/models/enemies/turret/turret.glb",
       "combat": "turret"
+    },
+    "crimson_soldier": {
+      "name": "t.combat.enemy.crimson_soldier.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+      "combat": "crimson_soldier"
+    },
+    "neon_assault": {
+      "name": "t.combat.enemy.neon_assault.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/neon_sentinel/neon_sentinel.glb",
+      "combat": "neon_assault"
+    },
+    "ares_droid": {
+      "name": "t.combat.enemy.ares_droid.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/ares_droid/ares_droid_me.glb",
+      "combat": "ares_droid"
+    },
+    "ares_droid_low": {
+      "name": "t.combat.enemy.ares_droid_low.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/ares_droid/ares_droid_me.glb",
+      "combat": "ares_droid_low"
+    },
+    "helios_me": {
+      "name": "t.combat.enemy.helios_me.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/helios_technician/helios_v4.glb",
+      "combat": "helios_me"
+    },
+    "helios_mix": {
+      "name": "t.combat.enemy.helios_mix.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/helios_technician/helios_v4.glb",
+      "combat": "helios_mix"
+    },
+    "test_subject": {
+      "name": "t.combat.enemy.test_subject.name",
+      "kind": "enemy",
+      "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+      "combat": "test_subject"
+    },
+    "korda_leader": {
+      "name": "t.combat.enemy.korda_leader.name",
+      "kind": "enemy",
+      "model": "assets/models/Astronaut.fbx",
+      "combat": "korda_leader"
+    },
+    "korda_thug": {
+      "name": "t.combat.enemy.korda_thug.name",
+      "kind": "enemy",
+      "model": "assets/models/Astronaut.fbx",
+      "combat": "korda_thug"
+    },
+    "warehouse_worker": {
+      "name": "t.combat.enemy.warehouse_worker.name",
+      "kind": "enemy",
+      "model": "assets/models/Astronaut.fbx",
+      "combat": "warehouse_worker"
+    },
+    "warehouse_smuggler": {
+      "name": "t.combat.enemy.warehouse_smuggler.name",
+      "kind": "enemy",
+      "model": "assets/models/Astronaut.fbx",
+      "combat": "warehouse_smuggler"
+    }
+  },
+  "samir_worker": {
+    "name": "npc.samir_worker.name",
+    "role": "npc.samir_worker.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "emil_sato": {
+    "name": "npc.emil_sato.name",
+    "role": "npc.emil_sato.role",
+    "model": "assets/models/characters/emil/emil_rig_slate.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2"
+    }
+  },
+  "lev_korda": {
+    "name": "npc.lev_korda.name",
+    "role": "npc.lev_korda.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "korda_maks": {
+    "name": "npc.korda_maks.name",
+    "role": "npc.korda_maks.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "korda_igor": {
+    "name": "npc.korda_igor.name",
+    "role": "npc.korda_igor.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "martin_wexler": {
+    "name": "npc.martin_wexler.name",
+    "role": "npc.martin_wexler.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "rashid_najjar": {
+    "name": "npc.rashid_najjar.name",
+    "role": "npc.rashid_najjar.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "anton_lem": {
+    "name": "npc.anton_lem.name",
+    "role": "npc.anton_lem.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "lucas_ferreira": {
+    "name": "npc.lucas_ferreira.name",
+    "role": "npc.lucas_ferreira.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "miguel_ortiz": {
+    "name": "npc.miguel_ortiz.name",
+    "role": "npc.miguel_ortiz.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "anna_zhang": {
+    "name": "npc.anna_zhang.name",
+    "role": "npc.anna_zhang.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "yusuf_rahman": {
+    "name": "npc.yusuf_rahman.name",
+    "role": "npc.yusuf_rahman.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "owen_price": {
+    "name": "npc.owen_price.name",
+    "role": "npc.owen_price.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "luis_costa": {
+    "name": "npc.luis_costa.name",
+    "role": "npc.luis_costa.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "cocoon_nadia_volkova": {
+    "name": "npc.cocoon_nadia_volkova.name",
+    "role": "npc.cocoon_nadia_volkova.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "cocoon_ilya_baranov": {
+    "name": "npc.cocoon_ilya_baranov.name",
+    "role": "npc.cocoon_ilya_baranov.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "cocoon_lena_santos": {
+    "name": "npc.cocoon_lena_santos.name",
+    "role": "npc.cocoon_lena_santos.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "cocoon_jun_park": {
+    "name": "npc.cocoon_jun_park.name",
+    "role": "npc.cocoon_jun_park.role",
+    "model": "",
+    "anims": {
+      "idle": "assets/models/Idle.fbx"
+    }
+  },
+  "arrival_queue_marek": {
+    "name": "npc.arrival_queue_marek.name",
+    "role": "npc.arrival_queue_marek.role",
+    "model": "assets/models/characters/marek/marek_rig_olive.glb",
+    "anims": {
+      "idle": "assets/models/GG_CLIPS_ONLY.glb#idle_anim2"
     }
   }
 }

@@ -1,0 +1,390 @@
+{
+  "ranks": [
+    {
+      "rank": 1,
+      "level": 2,
+      "nodes": [
+        {
+          "id": "hardening",
+          "attrs": {
+            "body": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "bleedingDamageReduction": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "sanitary",
+          "attrs": {
+            "will": 2,
+            "tech": 2
+          },
+          "requiresAny": [],
+          "effect": {
+            "consumableHealMultiplier": 1.25,
+            "round": "ceil"
+          },
+          "reserved": false
+        },
+        {
+          "id": "cool_head",
+          "attrs": {
+            "will": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "statusResistance": {
+              "feared": 2,
+              "provoked": 2
+            }
+          },
+          "reserved": false
+        },
+        {
+          "id": "signal",
+          "attrs": {
+            "reflex": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "firstRoundAp": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "alert",
+          "attrs": {
+            "perception": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "initiative": 2
+          },
+          "reserved": false
+        },
+        {
+          "id": "service",
+          "attrs": {
+            "tech": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "checkBonus": {
+              "attr": "tech",
+              "context": "outOfCombat",
+              "value": 1
+            }
+          },
+          "reserved": false
+        },
+        {
+          "id": "local_rate",
+          "attrs": {
+            "charisma": 2,
+            "perception": 2
+          },
+          "requiresAny": [],
+          "effect": {
+            "buyDiscount": 0.05
+          },
+          "reserved": false
+        },
+        {
+          "id": "etiquette",
+          "attrs": {
+            "charisma": 3
+          },
+          "requiresAny": [],
+          "effect": {
+            "checkBonus": {
+              "attr": "charisma",
+              "context": "dialogue",
+              "value": 1
+            }
+          },
+          "reserved": false
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "level": 5,
+      "nodes": [
+        {
+          "id": "anchor",
+          "attrs": {
+            "body": 4
+          },
+          "requiresAny": [
+            "hardening",
+            "cool_head",
+            "sanitary"
+          ],
+          "effect": {
+            "forcedMoveImmunityUses": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "field_protocol",
+          "attrs": {
+            "will": 4
+          },
+          "requiresAny": [
+            "sanitary",
+            "hardening"
+          ],
+          "effect": {
+            "healCleanse": {
+              "belowHpFraction": 0.5,
+              "count": 1,
+              "select": true
+            }
+          },
+          "reserved": false
+        },
+        {
+          "id": "airlock",
+          "attrs": {
+            "reflex": 4
+          },
+          "requiresAny": [
+            "signal",
+            "hardening"
+          ],
+          "effect": {
+            "firstMoveNoReaction": true
+          },
+          "reserved": false
+        },
+        {
+          "id": "waiting",
+          "attrs": {
+            "perception": 4
+          },
+          "requiresAny": [
+            "signal",
+            "alert"
+          ],
+          "effect": {
+            "stillAttackDiscount": 1,
+            "maxUsesPerBattle": 2,
+            "minAp": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "drone1",
+          "attrs": {
+            "tech": 4
+          },
+          "requiresAny": [
+            "service",
+            "cool_head"
+          ],
+          "effect": {
+            "droneCooldownReduction": 1,
+            "minCooldown": 1,
+            "excludeOncePerBattle": true
+          },
+          "reserved": false
+        },
+        {
+          "id": "reinforced",
+          "attrs": {
+            "tech": 4
+          },
+          "requiresAny": [
+            "service",
+            "local_rate"
+          ],
+          "effect": {
+            "deployableHpMultiplier": 1.5
+          },
+          "reserved": false
+        },
+        {
+          "id": "contract",
+          "attrs": {
+            "charisma": 4
+          },
+          "requiresAny": [
+            "etiquette",
+            "local_rate"
+          ],
+          "effect": {
+            "buyDiscount": 0.1,
+            "sellBonus": 0.1,
+            "replaces": [
+              "local_rate"
+            ]
+          },
+          "reserved": false
+        },
+        {
+          "id": "authority",
+          "attrs": {
+            "charisma": 4
+          },
+          "requiresAny": [
+            "etiquette",
+            "alert"
+          ],
+          "effect": {
+            "allyStatusResistance": {
+              "radius": 4,
+              "feared": 2,
+              "provoked": 2,
+              "stack": false
+            }
+          },
+          "reserved": false
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "level": 8,
+      "nodes": [
+        {
+          "id": "emergency",
+          "attrs": {
+            "body": 5
+          },
+          "requiresAny": [
+            "anchor",
+            "field_protocol"
+          ],
+          "effect": {
+            "lethalSaveUses": 1,
+            "remainingHp": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "triage",
+          "attrs": {
+            "will": 5
+          },
+          "requiresAny": [
+            "field_protocol",
+            "anchor"
+          ],
+          "effect": {
+            "healCleanseAll": {
+              "belowHpFraction": 0.5,
+              "maxUsesPerTurn": 1,
+              "replaces": "field_protocol"
+            }
+          },
+          "reserved": false
+        },
+        {
+          "id": "chain",
+          "attrs": {
+            "reflex": 5
+          },
+          "requiresAny": [
+            "airlock",
+            "waiting"
+          ],
+          "effect": {
+            "apPerKill": 1,
+            "limitPerTurn": null
+          },
+          "reserved": false
+        },
+        {
+          "id": "sector",
+          "attrs": {
+            "perception": 5
+          },
+          "requiresAny": [
+            "waiting",
+            "airlock"
+          ],
+          "effect": {
+            "allyMissReaction": {
+              "maxPerRound": 1
+            }
+          },
+          "reserved": false
+        },
+        {
+          "id": "vulnerability",
+          "attrs": {
+            "perception": 5
+          },
+          "requiresAny": [
+            "waiting",
+            "drone1"
+          ],
+          "effect": {
+            "critMin": 19,
+            "targetNegativeStatusMin": 1
+          },
+          "reserved": false
+        },
+        {
+          "id": "drone2",
+          "attrs": {
+            "tech": 5
+          },
+          "requiresAny": [
+            "reinforced",
+            "drone1"
+          ],
+          "effect": {
+            "droneApDiscount": 1,
+            "minAp": 1,
+            "keepFree": true
+          },
+          "reserved": false
+        },
+        {
+          "id": "supply",
+          "attrs": {
+            "charisma": 5
+          },
+          "requiresAny": [
+            "contract",
+            "reinforced",
+            "authority"
+          ],
+          "effect": {
+            "buyDiscount": 0.15,
+            "sellBonus": 0.15,
+            "replaces": [
+              "contract",
+              "local_rate"
+            ]
+          },
+          "reserved": false
+        },
+        {
+          "id": "support",
+          "attrs": {
+            "charisma": 5
+          },
+          "requiresAny": [
+            "authority",
+            "contract"
+          ],
+          "effect": {
+            "allyStatusImmunity": {
+              "radius": 4,
+              "statuses": [
+                "feared",
+                "provoked"
+              ],
+              "usesPerAllyPerBattle": 1
+            }
+          },
+          "reserved": false
+        }
+      ]
+    }
+  ]
+}

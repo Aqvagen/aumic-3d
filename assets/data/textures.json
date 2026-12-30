@@ -181,18 +181,50 @@
     "span": 40
   },
   "fabrics": {
+    "arrivalLocker": {
+      "tilePx": 256, "scratches": 165, "seed": 2287,
+      "wallHeightM": 1.78, "wallCenterM": 0.98, "indicatorM": [0.71, 0.16],
+      "amber": "#ff942f", "cyan": "#48dcea", "spill": 0.27,
+      "slots": {
+        "0.72": { "finish": "paint", "color": "#485556", "roughness": 0.77, "metalness": 0.61 },
+        "0.68": { "finish": "paint", "color": "#778485", "roughness": 0.66, "metalness": 0.46 },
+        "0.82": { "finish": "aluminum", "color": "#adb2ad", "roughness": 1.26, "metalness": 0.85 },
+        "0.35": { "finish": "rubber", "color": "#b4c1c2", "roughness": 1.24, "metalness": 0.05 },
+        "0.45": { "finish": "rubber", "color": "#63696b", "roughness": 1.46, "metalness": 0 }
+      }
+    },
     "pbr": {
-      "steel": { "tileM": 2, "normal": 1.55, "reliefM": 0.008, "heightMid": 0.204, "meanLinear": 0.115 },
+      "steel": { "tileM": 2, "normal": 1.08, "reliefM": 0.008, "heightMid": 0.204, "meanLinear": 0.115, "dirtStrength": 0.68, "filmPolish": 0.32 },
       "paint": { "tileM": 1, "normal": 0.88, "reliefM": 0.002, "heightMid": 0.596, "meanLinear": 0.026 },
       "rubber": { "tileM": 0.75, "normal": 0.46 },
-      "aluminum": { "tileM": 0.5, "normal": 0.88 },
+      "aluminum": { "tileM": 0.5, "normal": 0.48, "roughness": 1.55, "envMapIntensity": 0.78 },
       "grimeM": 2,
-      "wear": { "strokesPerM2": 2, "edgeStrokesPerM": 5, "brushPerM": 0 },
+      "wear": {
+        "strokesPerM2": 2, "edgeStrokesPerM": 9, "brushPerM": 36,
+        "plateTones": ["#505b64", "#636c70", "#777970", "#808a8d", "#99a1a0"],
+        "seamDustM": 0.19,
+        "track": [[0,"#a5da88"],[0.08,"#a5bc98"],[0.36,"#a592b6"],
+          [0.74,"#a5a6a8"],[0.94,"#a5c597"],[1,"#a5d688"]],
+        "_note": "Полировка от северо-западного края, метры. Центр X/Y, радиусы, поворот, вес.",
+        "paths": [[11.4,8.1,1.49,8.8,-0.035,0.98],[12.46,10.2,0.68,6.7,0.067,0.86],
+          [16.8,7.29,1.38,7.3,1.54,0.92],[8.83,7.65,1.18,4.1,0.27,0.78],
+          [5.7,10.85,1.1,4.2,1.08,0.86],[17.4,13.1,0.81,3.1,1.13,0.75]],
+        "polish": "#a52fc8", "clean": "#87989f"
+      },
       "lock": "#776f60",
       "latchChance": 0.28
     },
     "_note": "Цвет панелей станции из WebP, отделка из палитры модуля. В surface параметры для карт рельефа, шероховатости и металличности. maskSize задаёт разрешение общей служебной карты.",
     "anisotropy": 8,
+    "wayfinding": {
+      "widthM": 2.72, "plateHeightM": 0.52, "stencilDepthM": 1.04,
+      "insetM": 1.24, "gapM": 0.08, "surfaceGapM": 0.012, "deckM": 0.045,
+      "styles": {
+        "arrival": { "panel": "#172838", "band": "#86badd", "ink": "#f2f5f6" },
+        "cocoon": { "panel": "#282726", "band": "#deb37f", "ink": "#f5efe2" },
+        "heart": { "panel": "#162932", "band": "#8bc0c3", "ink": "#e6f2f4" }
+      }
+    },
     "overlay": { "shadow": "#000000", "light": "#ffffff" },
     "font": { "family": "\"Consolas\",\"DejaVu Sans Mono\",monospace", "weight": 700 },
     "stencilWear": { "count": 30, "aMin": 0.25, "aMax": 0.75, "wMin": 1, "wMax": 3, "hMin": 1, "hMax": 2, "ySpan": 1.25 },
@@ -212,6 +244,26 @@
       "surface": {
         "image": "r7-deck.webp", "maskSize": 2048,
         "deck": {
+          "arrival": {
+            "_note": "Один атлас в метрах. Колонки от западной стены, швы от северной. Указаны ширина, назначение, торцы секций и номера секций с люками.",
+            "spanM": [23.5,15.5], "bake": "r7deck.png", "ao": 0.76,
+            "warm": [1.28,0.47,0.096], "cool": [0.32,0.68,1.03],
+            "lanes": [
+              [3.35,"service",[2.4,6.2,10.4,15.5],[3]],
+              [3.8,"service",[3.9,8.3,12.4,15.5],[0]],
+              [0.68,"drain",[3.9,8.3,12.4,15.5]],
+              [2.16,"shoulder",[2.2,5.6,10,13.1,15.5]],
+              [3.52,"aisle",[1.4,5.6,8.9,12.7,15.5]],
+              [2.16,"shoulder",[3.9,5.6,8.9,12.8,15.5]],
+              [0.68,"drain",[2.4,5.6,8.9,12.8,15.5]],
+              [3.8,"service",[2.4,5.6,8.9,12.8,15.5],[3]],
+              [3.35,"service",[2.4,5.6,8.9,11.4,15.5],[1]]
+            ],
+            "crossingM": [5.6,8.9], "railM": 0.084, "insetM": 0.13,
+            "lidM": 1.03, "clamps": 12, "paint": "#d19440",
+            "wetThreshold": 0.38, "wetRange": 0.53, "wetRoughness": 0.276,
+            "keyShoulder": 0.058, "accentShoulder": 0.19
+          },
           "tiles": 4, "seed": 67123, "pitchM": 0.096, "runnerM": 0.13,
           "barFraction": 0.54, "lipM": 0.011, "recessM": 0.017,
           "bandsM": [2.25, 1.25, 2.5, 1.5, 2, 1.25, 2, 1.25, 2],
@@ -241,6 +293,19 @@
         }
       },
       "material": { "color": "#e7e6e2", "roughness": 0.88, "metalness": 0.88, "bumpScale": 0.022 },
+      "section": {
+        "_note": "Борт палубы loc_main, размеры в метрах. Площадки под проёмами заданы от центра соответствующей стороны в её касательных координатах.",
+        "pitchM": 2.55, "depthM": 1.85, "reachM": 0.55, "slabM": 0.55,
+        "landings": [0, 0.5, null, null], "landingWidthM": 1.92,
+        "pipeRadiusM": 0.122, "ribs": 16, "lampStride": 3, "lampIntensity": 3.6,
+        "steel": { "roughness": 0.51, "metalness": 0.73, "envMapIntensity": 0.41 },
+        "shroud": { "widthM": 0.86, "depthM": 0.36, "heightM": 0.68, "slots": 5 },
+        "colors": {
+          "void": "#151a1d", "recess": "#30393d", "web": "#485054", "plate": "#626763",
+          "edge": "#90918a", "pipe": "#737672", "copper": "#925b3b", "seal": "#22262a",
+          "guard": "#a47845", "lamp": "#ffbb6c", "hot": "#ce773a"
+        }
+      },
       "frame": { "widthM": 0.16, "heightM": 0.02, "accentInsetM": 0.34, "accentWidthM": 0.03, "accentHeightM": 0.006 },
       "frameMaterial": { "source": "steel", "palette": "metal", "shade": 0.62 },
       "accentMaterial": { "source": "marking", "palette": "accent", "shade": 1 },

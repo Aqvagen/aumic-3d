@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ATTR_KEYS,initialAllocation,normalizeAttributes} from '../src/combat/attributes.js';
+import {creationHtml,changeAllocation,allocationRemaining} from '../src/ui2/attribute-creation.js';
+import {CONFIG} from '../src/data.js';
+globalThis.window=globalThis;
+const {Game,State}=await import('../src/core.js');
+test('creation budget 2, six attributes base 2, max 4',()=>{
+ const base=CONFIG.player.attrs, budget=CONFIG.player.startAttributePoints,max=CONFIG.player.startAttributeMax;
+ assert.equal(ATTR_KEYS.length,6);assert.equal(budget,2);assert.equal(max,4);
+ assert.ok(ATTR_KEYS.every(k=>base[k]===2));
+ assert.equal(initialAllocation(base,budget,max,{...base,will:3}),null);
+ assert.equal(initialAllocation(base,budget,max,{...base,body:5}),null);
+ let a=changeAllocation(base,base,budget,max,'body',1);
+ a=changeAllocation(a,base,budget,max,'body',1);
+ assert.equal(a.body,4);assert.equal(allocationRemaining(a,base,budget),0);
+ assert.equal(changeAllocation(a,base,budget,max,'tech',1),a);
+ assert.match(creationHtml(a,base,budget,max,{}),/38 HP/);
+ assert.ok(!creationHtml(a,base,budget,max,{}).includes('data-ac-start disabled'));
+ assert.match(creationHtml(base,base,budget,max,{}),/data-ac-start disabled/);
+ assert.equal(Game.newGame(1,{intro:false,startingAttrs:a}),true);assert.equal(State.player.points,0);assert.equal(State.player.hpMax,38);
+ assert.equal(Object.keys(State.player.attrs).length,6);
+ assert.equal(Game.newGame(1,{intro:false}),true);assert.equal(State.player.points,2);assert.equal(State.player.hpMax,26);
+ assert.deepEqual(normalizeAttributes({body:3,mind:9}),{body:3,reflex:2,tech:2,perception:2,charisma:2,will:2});
+});

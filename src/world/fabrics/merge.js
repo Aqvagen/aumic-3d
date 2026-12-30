@@ -49,6 +49,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import CONFIG from '../../../assets/data/config.json' with { type: 'json' };
 import { isSharedResource } from './materials.js';
+import { mergeKey, cachedMerge, rememberMerge } from './merge-cache.js';
 
 /* ── порог из данных ───────────────────────────────────────────────────── */
 const GRAPHICS = CONFIG && CONFIG.graphics && typeof CONFIG.graphics === 'object' ? CONFIG.graphics : {};
@@ -218,19 +219,23 @@ function countMeshes(root) {
  * второй проход не попадают.
  * @param {object} root THREE.Group (или любой Object3D) — корень слияния;
  *   слитые меши встают его детьми с единичной позой
- * @param {{ protect?: Set<object>|Array<object>, minMeshes?: number }} [options]
+ * @param {{ protect?: Set<object>|Array<object>, minMeshes?: number, mergePivots?: boolean, transparentGroup?: Function }} [options]
+ *   transparentGroup — явная группа прозрачных деталей модели, null оставляет меш отдельным;
+ *   mergePivots — сливать неподвижные детали в системе координат узла клипа;
  *   protect — узлы, которые нельзя убирать из сцены (props, двери,
  *   светильники): их собственный меш не сливается, внутренние — можно;
  *   minMeshes — порог группы (по умолчанию assets/data/config.json →
  *   graphics.merge.minMeshes)
- * @returns {{ before: number, after: number, removed: number, groupCount: number }}
+ * @returns {{ before: number, after: number, removed: number, groupCount: number,
+ *   bakedMeshes: number, reusedMeshes: number }}
  *   before/after — мешей в поддереве до и после, removed — сколько мешей
- *   ушло в слитые, groupCount — сколько слитых мешей добавлено. Всё нули,
- *   если сливать нечего или слияние выключено данными.
+ *   ушло в слитые, groupCount — сколько слитых мешей добавлено.
+ *   bakedMeshes и reusedMeshes считают исходные меши с преобразованием
+ *   вершин и с повторным использованием готового результата соответственно.
  */
 export function mergeStatic(root, options) {
   const opts = isPlainObject(options) ? options : {};
-  const stats = { before: 0, after: 0, removed: 0, groupCount: 0 };
+  const stats = { before: 0, after: 0, removed: 0, groupCount: 0, bakedMeshes: 0, reusedMeshes: 0 };
   if (!root || typeof root.traverse !== 'function') return stats;
   if (!ENABLED) return stats;
   const minMeshes = Number.isFinite(opts.minMeshes) ? opts.minMeshes : MIN_MESHES;
@@ -260,48 +265,72 @@ export function mergeStatic(root, options) {
   /* корень не проверяется на noMerge: если его позвали сливать изнутри, то
      внутри сливать можно (так сливаются стены и пол — они помечены noMerge,
      чтобы не уехать в общий меш комнаты, но внутри себя сливаются свободно) */
-  function collect(node, blocked) {
+  function collect(node, parent, inverse) {
     // При переносе к корню нельзя потерять видимость родителя или порядок группы.
     if (model && node !== root && (!node.visible || (node.isGroup && node.renderOrder !== 0))) return;
-    const blockedHere = node === root ? false : (blocked || blocksSubtree(node, animated));
+    const pivot = node !== root && model && opts.mergePivots && (animated.has(node.name) || animated.has(node.uuid));
+    if (node !== root && blocksSubtree(node, pivot ? null : animated)) return;
+    if (pivot) {
+      // Вложенный трек начинает отдельную группу. Сам узел остаётся у микшера.
+      if (node.isBone || node.isMesh || !node.children.length
+        || !node.matrixWorld.determinant()) return;
+      parent = node;
+      inverse = new THREE.Matrix4().copy(node.matrixWorld).invert();
+    }
     const kids = Array.isArray(node.children) ? node.children : [];
-    for (const kid of kids) collect(kid, blockedHere);
-    if (node === root || blockedHere) return;
+    for (const kid of kids) collect(kid, parent, inverse);
+    if (node === parent) return;
     const material = candidateOf(node, protect);
     if (!material) return;
+    let cluster = '';
     if (model) {
       // Сохраняем родителя дочерних узлов, сортировку стекла и ориентацию
       // зеркальных деталей. У запечённого меша матрица единичная.
-      if (node.children.length || material.transparent || material.transmission > 0
+      if (node.children.length || material.transmission > 0
         || node.layers.mask !== 1 || !node.frustumCulled
-        || node.matrixWorld.determinant() * toRoot.determinant() <= 0) return;
+        || node.matrixWorld.determinant() * inverse.determinant() <= 0) return;
+      if (material.transparent) {
+        cluster = opts.transparentGroup?.(node, material);
+        if (cluster == null) return;
+      }
     }
-    const key = signatureOf(node, material);
+    const key = parent.id + '|' + cluster + '|' + signatureOf(node, material);
     let entry = groups.get(key);
     if (!entry) {
       entry = {
         material: material, castShadow: node.castShadow === true,
         receiveShadow: node.receiveShadow === true, renderOrder: node.renderOrder | 0,
-        meshes: []
+        parent, inverse, meshes: []
       };
       groups.set(key, entry);
     }
     entry.meshes.push(node);
   }
-  collect(root, false);
+  collect(root, root, toRoot);
 
   for (const entry of groups.values()) {
     if (entry.meshes.length < minMeshes) continue;
-    const baked = [];
     const matrix = new THREE.Matrix4();
-    for (const mesh of entry.meshes) {
-      const geometry = mesh.geometry.clone();
-      matrix.multiplyMatrices(toRoot, mesh.matrixWorld);
-      geometry.applyMatrix4(matrix);
-      baked.push(geometry);
+    // Только общие геометрии шаблона. Процедурные дополнения, геометрия
+    // редактора и подвижные части не расширяют кэш статических моделей.
+    const key = model && entry.parent === root && entry.meshes.every(m => isSharedResource(m.geometry))
+      ? mergeKey(entry, matrix) : null;
+    let merged = key && cachedMerge(key);
+    if (merged) {
+      stats.reusedMeshes += entry.meshes.length;
+    } else {
+      const baked = [];
+      for (const mesh of entry.meshes) {
+        const geometry = mesh.geometry.clone();
+        matrix.multiplyMatrices(entry.inverse, mesh.matrixWorld);
+        geometry.applyMatrix4(matrix);
+        baked.push(geometry);
+      }
+      stats.bakedMeshes += baked.length;
+      merged = mergeGeometries(baked, false);
+      for (const geometry of baked) geometry.dispose();
+      if (key && merged) rememberMerge(key, merged);
     }
-    const merged = mergeGeometries(baked, false);
-    for (const geometry of baked) geometry.dispose();
     if (!merged) {
       /* разные наборы атрибутов не дали геометрию — части остаются как были:
          вид важнее числа вызовов, о такой группе говорит вызывающий */
@@ -314,7 +343,7 @@ export function mergeStatic(root, options) {
     node.name = MERGED_PREFIX + (stats.groupCount + 1);
     /* метка: второй проход слияния этот меш не трогает */
     node.userData.noMerge = true;
-    root.add(node);
+    entry.parent.add(node);
     for (const mesh of entry.meshes) {
       if (mesh.parent && typeof mesh.parent.remove === 'function') mesh.parent.remove(mesh);
       /* геометрия-источник больше не нужна; общую с кешем (шаблон .glb)

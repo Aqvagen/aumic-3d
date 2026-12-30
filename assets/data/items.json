@@ -1,0 +1,227 @@
+{
+  "cf_sting": {
+    "nameKey": "item.cf_sting.name",
+    "descKey": "item.cf_sting.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "cfsting"
+  },
+  "shock_needler": {
+    "nameKey": "item.shock_needler.name",
+    "descKey": "item.shock_needler.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "shockneedler"
+  },
+  "pressure_line": {
+    "nameKey": "item.pressure_line.name",
+    "descKey": "item.pressure_line.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "pressureline"
+  },
+  "glasshot": {
+    "nameKey": "item.glasshot.name",
+    "descKey": "item.glasshot.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "glasshot"
+  },
+  "arc_emitter": {
+    "nameKey": "item.arc_emitter.name",
+    "descKey": "item.arc_emitter.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "arcemitter"
+  },
+  "ir_lash": {
+    "nameKey": "item.ir_lash.name",
+    "descKey": "item.ir_lash.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "irlash"
+  },
+  "pulse_rifle": {
+    "nameKey": "item.pulse_rifle.name",
+    "descKey": "item.pulse_rifle.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "pulserifle"
+  },
+  "scattergun": {
+    "nameKey": "item.scattergun.name",
+    "descKey": "item.scattergun.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "scattergun"
+  },
+  "thermal_projector": {
+    "nameKey": "item.thermal_projector.name",
+    "descKey": "item.thermal_projector.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "thermal_projector"
+  },
+  "toxin_projector": {
+    "nameKey": "item.toxin_projector.name",
+    "descKey": "item.toxin_projector.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "toxin_projector"
+  },
+  "paralyzer": {
+    "nameKey": "item.paralyzer.name",
+    "descKey": "item.paralyzer.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "paralyzer"
+  },
+  "ak90sp": {
+    "nameKey": "item.ak90sp.name",
+    "descKey": "item.ak90sp.desc",
+    "kind": "weapon",
+    "slot": "handR",
+    "combat": "ak90sp"
+  },
+  "cf_vest": {
+    "nameKey": "item.cf_vest.name",
+    "descKey": "item.cf_vest.desc",
+    "kind": "suit",
+    "slot": "body",
+    "combat": "cfvest"
+  },
+  "bio_suit": {
+    "nameKey": "item.bio_suit.name",
+    "descKey": "item.bio_suit.desc",
+    "kind": "suit",
+    "slot": "body",
+    "combat": "biosuit",
+    "look": "soltrans"
+  },
+  "riot_vest": {
+    "nameKey": "item.riot_vest.name",
+    "descKey": "item.riot_vest.desc",
+    "kind": "suit",
+    "slot": "body",
+    "combat": "riotvest"
+  },
+  "cf_glove": {
+    "nameKey": "item.cf_glove.name",
+    "descKey": "item.cf_glove.desc",
+    "kind": "implant",
+    "slot": "implant",
+    "def": 1,
+    "dmg": 1
+  },
+  "masklink": {
+    "name": "MaskLink",
+    "descKey": "item.masklink.desc",
+    "quest": true
+  },
+  "medkit": {
+    "nameKey": "item.medkit.name",
+    "descKey": "item.medkit.desc",
+    "useRef": "medkit"
+  },
+  "grenade_thermal": {
+    "nameKey": "item.grenade_thermal.name",
+    "descKey": "item.grenade_thermal.desc"
+  },
+  "grenade_frag": {
+    "nameKey": "item.grenade_frag.name",
+    "descKey": "item.grenade_frag.desc"
+  },
+  "grenade_flash": {
+    "nameKey": "item.grenade_flash.name",
+    "descKey": "item.grenade_flash.desc"
+  },
+  "grenade_paralytic": {
+    "nameKey": "item.grenade_paralytic.name",
+    "descKey": "item.grenade_paralytic.desc"
+  },
+  "grenade_emp": {
+    "nameKey": "item.grenade_emp.name",
+    "descKey": "item.grenade_emp.desc"
+  },
+  "stimulator": {
+    "nameKey": "item.stimulator.name",
+    "descKey": "item.stimulator.desc"
+  },
+  "grenade_acid": {
+    "nameKey": "item.grenade_acid.name",
+    "descKey": "item.grenade_acid.desc"
+  },
+  "grenade_smoke": {
+    "nameKey": "item.grenade_smoke.name",
+    "descKey": "item.grenade_smoke.desc"
+  },
+  "chips": {
+    "nameKey": "item.chips.name",
+    "descKey": "item.chips.desc",
+    "quest": true
+  },
+  "bo_tape": {
+    "nameKey": "item.bo_tape.name",
+    "descKey": "item.bo_tape.desc",
+    "quest": true,
+    "codex": "cx_rec_bo"
+  },
+  "manifest": {
+    "nameKey": "item.manifest.name",
+    "descKey": "item.manifest.desc",
+    "quest": true,
+    "codex": "cx_rec_manifest"
+  },
+  "ledger_kov": {
+    "nameKey": "item.ledger_kov.name",
+    "descKey": "item.ledger_kov.desc",
+    "quest": true,
+    "codex": "cx_rec_ledger"
+  },
+  "archive_lodge": {
+    "nameKey": "item.archive_lodge.name",
+    "descKey": "item.archive_lodge.desc",
+    "quest": true,
+    "codex": "cx_rec_archive"
+  },
+  "blackdrive": {
+    "name": "BlackDrive",
+    "descKey": "item.blackdrive.desc",
+    "quest": true,
+    "codex": "cx_rec_black"
+  },
+  "keycard2": {
+    "nameKey": "item.keycard2.name",
+    "descKey": "item.keycard2.desc",
+    "quest": true,
+    "use": {
+      "access": 2
+    }
+  },
+  "keycard3": {
+    "nameKey": "item.keycard3.name",
+    "descKey": "item.keycard3.desc",
+    "quest": true,
+    "use": {
+      "access": 3
+    }
+  },
+  "moss": {
+    "nameKey": "item.moss.name",
+    "descKey": "item.moss.desc",
+    "quest": true,
+    "codex": "cx_grove"
+  },
+  "detonator": {
+    "nameKey": "item.detonator.name",
+    "descKey": "item.detonator.desc",
+    "quest": true
+  },
+  "datashard": {
+    "nameKey": "item.datashard.name",
+    "descKey": "item.datashard.desc",
+    "use": {
+      "xp": 15
+    }
+  }
+}

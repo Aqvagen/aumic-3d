@@ -98,7 +98,7 @@
    .fbx из поля model (строка-путь либо запись { url, height }, как у
    персонажей data.js; ещё look: строка-путь или { type: 'glb', url }) —
    формат выбирает fabrics/model.js по расширению; нет её или она не
-   загрузилась — копия модели героя со скелетом (createPartner, ./player.js),
+   загрузилась — копия модели героя со скелетом (createPlayer, ./player.js),
    у которой сразу играет idle. Своя модель персонажа живёт в CHARACTERS
    (src/data.js) по id записи: если url не как у героя (охранник — security.fbx),
    персонаж собирается механикой героя (createPlayer: клипы idle/run/… и
@@ -141,13 +141,18 @@
    мебели. Персонаж препятствием не был, враг есть: сквозь него не проходят.
    ══════════════════════════════════════════════════════════════════════════ */
 
+import {markCorpseNode,settleCorpseNode} from './corpse-scene.js';
 import { createFloor } from './fabrics/floor.js';
 import { createWall } from './fabrics/wall.js';
-import { createBlock, createCrate, createDoor, createLocker, createTerminal, groupFaces, fitWallProfiles, fitEquipment } from './fabrics/props.js';
+import { createBlock, createCrate, createDoor, createLocker, createTerminal, createAdminAssembly, createExamAssembly, createWaitingSeats, createIntakeLocker, createSupplyDispenser, createArrivalFixture, groupFaces, fitWallProfiles, fitEquipment, fitAresBay, fitCalibrationBay } from './fabrics/props.js';
 import { createPrimitive } from './fabrics/primitives.js';
 import { createGlb } from './fabrics/glb.js';
 /* модель грузит одна точка на все форматы: .glb и .fbx (fabrics/model.js) */
 import { loadModel } from './fabrics/model.js';
+import { initialCharacterPreloadPlan } from './initial-model-priority.js';
+import { publishCharacter, roomCharacterWork, stageCharacterMaps } from './character-preparation.js';
+import { deferSkinSphere } from './skin-bounds.js';
+import { modelLoadTrace } from '../engine/model-load-trace.js';
 /* клон модели: скиннед-модель получает свой скелет (./skinned.js) */
 import { cloneModel } from './skinned.js';
 import { createCustom, registerCustom } from './fabrics/custom.js';
@@ -157,13 +162,21 @@ import { applyMotion } from './motion.js';
 /* слияние статической геометрии: один меш на материал вместо десятков
    (./fabrics/merge.js); зовётся по концу сборки и по готовности каждой модели */
 import { mergeStatic } from './fabrics/merge.js';
+import { addWayfindingMesh } from './wayfinding.js';
 import { registerAll } from './fabrics/custom-core.js';
-import { createPartner, createPlayer } from './player.js';
-import { CHARACTERS } from '../data.js';
+import { createPlayer } from './player.js';
+import { createMiraTypingContact, createMiraV2TypingContact, createKeyboardContact } from './mira-typing-contact.js';
+import { createArrivalAttention } from './arrival-attention.js';
+import { createVonomTerminalContact } from './vonom-terminal-contact.js';
+import { interactionAnchor } from './npc-routines.js';
+import { CHARACTERS, LEGACY_NOA_COPY } from '../data.js';
 import { keyOf } from './contracts.js';
 import { FABRICS, hasWallStyle, WALL_STYLE_DEFAULT } from './fabrics/materials.js';
 import LIBRARY_JSON from '../../assets/data/props-library.json' with { type: 'json' };
 import LIGHTING from '../../assets/data/lighting.json' with { type: 'json' };
+import { roomVisual } from './lighting3.js';
+import { createTurretPresentation } from './turret-presentation.js';
+import {createDroneVisualPresentation,isAresPhantomVisual,LEGACY_DRONE_VISUAL_URL} from './drone-visual.js';
 
 /* Библиотека определений — переменная: правка props-library.json (?dev)
    подменяет её (reloadLibraryDefinitions), не перезагружая страницу.
@@ -177,12 +190,52 @@ const PROP_FACTORIES = { terminal: createTerminal, locker: createLocker, crate: 
    фабрики у шлюза и лифта нет. Набор обязан совпадать с DOOR_TYPES в ./loader.js
    (там по нему ищутся теги переходов) и с world.schema.json. */
 const DOOR_TYPES = new Set(['door', 'airlock', 'lift']);
+
+/* Вид из библиотеки сохраняет профиль и при старом model с вариантом GLB.
+   Копия настроек своя у каждого экземпляра, в том числе после dev-перезагрузки. */
+function fitRoomEquipment(node, object) {
+  if (!object || DOOR_TYPES.has(object.type) || object.finish === false) return;
+  const kind = object.look?.type === LOOK_LIBRARY ? object.look.kind : object.kind;
+  const settings = LIBRARY._finish ?? LIBRARY_JSON._finish;
+  const preset = kind ? LIBRARY[kind]?.finish : settings[object.type];
+  if (preset === false && object.finish == null) return;
+  const finish = { ...LIBRARY_JSON._finish.defaults, profile: kind || object.type };
+  for (const source of [settings.defaults, preset, object.finish]) {
+    if (!isPlainObject(source)) continue;
+    if (source.enabled === false) return;
+    if (isId(source.profile)) finish.profile = source.profile.trim();
+    for (const key of Object.keys(LIBRARY_JSON._finish.defaults)) {
+      if (Number.isFinite(source[key])) finish[key] = Math.max(0, Math.min(1, source[key]));
+    }
+  }
+  fitEquipment(node, object, finish);
+  if (kind === 'bench_locker_arrival') return;
+  const opts = { mergePivots: true };
+  const clusters = object.finish?.clusters ?? preset?.clusters;
+  if (clusters && node.userData.glb?.url?.endsWith('/mycofarms-shelf-k2.glb')) {
+    // У этого GLB нет имён материалов. Шляпки и конденсат сортируются
+    // по каждому горшку, брызги по форсунке. Стекло, туман и клипы отдельно.
+    opts.transparentGroup = (mesh, material) => {
+      const parent = mesh.parent;
+      if (material.opacity === clusters.capOpacity && /^Shelf_\d+$/.test(parent.parent?.name)) return parent.id;
+      if (material.opacity !== clusters.dropOpacity) return null;
+      if (/^Nozzle_\d+$/.test(parent.name)) return parent.id;
+      if (!/^Shelf_\d+$/.test(parent.name) || !(clusters.potStepM > 0)) return null;
+      const pot = Math.round(mesh.position.x / clusters.potStepM);
+      return [parent.id, pot, mesh.position.z > clusters.rimDepthM].join(':');
+    };
+  }
+  return opts;
+}
 const WALL_TYPE = 'wall';   /* внутренняя стена: fabrics/wall.js, не props.js */
 /* Тип стены — поле style объекта: запись fabrics.wall.styles файла
    assets/data/textures.json. Здесь только проверка «такой тип есть в данных»:
    вид собирает fabrics/wall.js. Незнакомый тип — предупреждение и styleDefault:
    кривой стиль стены не повод не собрать комнату. */
 const WALL_STYLE_FIELD = 'style';
+/* Толщина полотна стены из объекта (поле thickness, метры): стены-арены в метр.
+   Нет поля или не положительное число — толщина типа из fabrics.wall.styles. */
+const WALL_THICKNESS_FIELD = 'thickness';
 /* ── дверь с состоянием ────────────────────────────────────────────────────
    Поле state объекта: «открыта» или «закрыта» — начальное состояние двери,
    стоящей в перегородке внутри комнаты. Набор и умолчание —
@@ -416,6 +469,8 @@ function addWalls(group, geo, palette, openingsBySide, colliders, warn) {
       if (info.axis === 'x') wall.position.set(cx + mid, 0, cz + info.fixed);
       else wall.position.set(cx + info.fixed, 0, cz + mid);
       wall.name = 'wall:' + side;
+      // Чистый пролёт без дверей для монтажной полосы света.
+      wall.userData.lightSpan = { length: len, center: wall.position[info.axis], face, thickness };
       /* стена целиком — мимо слияния (./fabrics/merge.js): по имени «wall:*»
          ./index.js считает коллайдер-стены, а габарит берётся у самого узла
          вместе с кантом и плинтусом */
@@ -434,13 +489,17 @@ function addWalls(group, geo, palette, openingsBySide, colliders, warn) {
    смотрит от начала к концу), w — длина, h — высота (см. tools/level-editor.html).
    Фабрика стен строит вдоль своей оси, поэтому ось выводится из поворота:
    чётная четверть оборота (0, π, 2π) — вдоль x, нечётная (±π/2) — вдоль z,
-   иной угол — вдоль x, а группа доворачивается на сам rotation. Допуска нет:
-   поворот не по четверти считается произвольным и идёт повёрнутой веткой. */
+   иной угол — вдоль x, а группа доворачивается на сам rotation.
+   Поворот в пределах WALL_TURN_EPS от четверти считается этой четвертью:
+   редактор пишет углы десятичной дробью (1.571, 3.142), и остаток в сотые
+   доли градуса раздувает габарит толстой стены на десятые доли миллиметра —
+   этого хватает, чтобы 1-метровая стена задела соседнюю клетку боя. */
+const WALL_TURN_EPS = 1e-3;
 function wallPose(rotation) {
   const quarter = Math.PI / 2;
   const turn = num(rotation, 0);
   const turns = Math.round(turn / quarter);
-  if (turn === turns * quarter) {
+  if (Math.abs(turn - turns * quarter) <= WALL_TURN_EPS) {
     return { axis: Math.abs(turns % 2) === 1 ? 'z' : 'x', yaw: 0 };
   }
   return { axis: 'x', yaw: turn };
@@ -465,7 +524,7 @@ function wallStyleOf(object, tag, warn) {
    ./index.js: по нему стена попадает в World.colliders, то есть становится
    препятствием, а не только картинкой. Тип стены (style) уходит в фабрику: вид
    полотна задают данные, а не код. */
-function makeInnerWall(object, geo, palette, tag, warn) {
+function makeInnerWall(object, geo, palette, tag, warn, returnPane) {
   const w = num(object.w, 0);
   const h = num(object.h, 0);
   if (!(w > 0)) { warn('стена «' + tag + '» пропущена: нет длины (w > 0)'); return null; }
@@ -473,14 +532,15 @@ function makeInnerWall(object, geo, palette, tag, warn) {
 
   const pose = wallPose(object.rotation);
   const style = wallStyleOf(object, tag, warn);
-  const node = createWall({ w, h, palette, axis: pose.axis, style, recessed: geo.detailed });
+  const thickness = num(object[WALL_THICKNESS_FIELD], 0);
+  const node = createWall({ w, h, palette, axis: pose.axis, style, recessed: geo.detailed, thickness });
   if (!node) { warn('стена «' + tag + '»: фабрика вернула пусто'); return null; }
-  fitWallProfiles(node, w, h, pose.axis, geo.detailed);
-
+  node.name = WALL_NAME_PREFIX + tag;
   const position = object.position && typeof object.position === 'object' ? object.position : {};
+  const returnOffset = returnPane ? returnPane.position.z - position.z - w/2 : 0;
+  fitWallProfiles(node, w, h, pose.axis, geo.detailed, 0, returnOffset);
   node.position.set(num(position.x, geo.cx), 0, num(position.z, geo.cz));
   node.rotation.y = pose.yaw;
-  node.name = WALL_NAME_PREFIX + tag;
   /* перегородка не сливается: её узел адресуется по имени, а габарит для
      коллайдера считается по всей стене (./fabrics/merge.js) */
   node.userData.noMerge = true;
@@ -884,6 +944,8 @@ function markInteractives(group, props, room, warn) {
     if (node.userData[INTERACTIVE_FIELD] === false) continue;
     if (!isInteractiveNode(node) && !isInteractiveObject(data[tag])) continue;
     markInteractive(node, tag);
+    const dialogue = textOf(data[tag]?.dialogue);
+    if (dialogue) node.userData.dialogue = dialogue;
   }
   if (!group || typeof group.traverse !== 'function') return;
   const used = new Set(Object.keys(props));
@@ -1382,6 +1444,7 @@ function makeLampNode(object, tag, palette, THREE, warn, updatables) {
   if (info) {
     node.add(info.group);
     info.ready.then(function () {
+      if (info.disposed) return;
       /* модель пришла после общей проходки теней (см. buildRoom) — флаги ей здесь */
       enableShadows(info.group, true);
     }, function (err) {
@@ -1491,6 +1554,10 @@ function makeVisualNode(visual, tag, palette, THREE, warn) {
 function makeNativeNode(object, tag, palette, THREE, warn) {
   const type = isId(object.type) ? object.type : null;
 
+  /* поля боя (vent/hazard/smoke): вида в мире нет - их рисует бой клетками на
+     полу. Объект живёт в данных и редакторе уровней, коллайдера не даёт. */
+  if (type === 'vent' || type === 'hazard' || type === 'smoke') return null;
+
   /* Препятствия боя (cover, obstacle, barrier): вид — fabrics/props.js
      (createBlock), габарит — w/d/h объекта, а без них умолчание из
      fabrics.props.blocks. Объект не интерактивен, но попадает в solids общим
@@ -1500,7 +1567,24 @@ function makeNativeNode(object, tag, palette, THREE, warn) {
   if (type && BLOCK_TYPE_SET.has(type)) {
     let node = null;
     try {
-      node = createBlock(type, { palette: palette, w: object.w, d: object.d, h: object.h });
+      if (type === 'barrier' && object.assembly === 'arrival_wait') {
+        node = createWaitingSeats();
+      } else if (type === 'barrier' && ['baggage_bed','waiting_rail','guest_ledge','registry_ledge'].includes(object.assembly)) {
+        node = createArrivalFixture(object.assembly);
+      } else if (type === 'barrier' && ['admin_console','admin_seat'].includes(object.assembly)) {
+        node = createAdminAssembly(object.assembly);
+      } else if (type === 'barrier' && ['exam_console','exam_seat'].includes(object.assembly)) {
+        node = createExamAssembly(object.assembly);
+      } else if (type === 'barrier' && object.infill) {
+        // Заполнение проёма или ниши. Твёрдое для ходьбы, но без
+        // сквозной стены на луче разговора через окно регистрации.
+        const { w, h, d } = object;
+        node = createWall({ w, h, palette, axis: 'x', thickness: d, recessed: true });
+        fitWallProfiles(node, w, h, 'x', true);
+        node.userData.noMerge = true;
+      } else {
+        node = createBlock(type, { palette: palette, w: object.w, d: object.d, h: object.h });
+      }
     } catch (err) {
       warn('объект «' + tag + '» типа «' + type + '» пропущен: ' + msgOf(err));
       return null;
@@ -1605,6 +1689,18 @@ function makeNativeNode(object, tag, palette, THREE, warn) {
     };
   }
 
+  if (type === 'terminal' && object.assembly === 'supply_dispenser') {
+    const { node, update } = createSupplyDispenser();
+    node.userData.anim = animSpecOf(object, tag, warn);
+    const updatables=[];
+    updatable(updatables,tag,update);
+    return { node, name:'terminal:' + tag, updatables };
+  }
+  if (type === 'locker' && object.assembly === 'intake_locker') {
+    const node = createIntakeLocker();
+    node.userData.anim = animSpecOf(object, tag, warn);
+    return { node, name:'locker:' + tag };
+  }
   const factory = type ? PROP_FACTORIES[type] : null;
   if (!factory) {
     warn('объект «' + tag + '» типа «' + (type || '?') + '» пропущен: в fabrics/props.js нет такой фабрики');
@@ -1647,14 +1743,9 @@ function npcModelOf(npc) {
   return null;
 }
 
-/* Копия героя под узлом персонажа: своя загрузка (шаблон и клипы уже в кэше
-   ./player.js), update в кадре — updatables. Кольцо героя не ставится: NPC не
-   управляется игроком (createPartner: marks false). */
-function attachHeroCopy(node, id, updatables) {
-  const partner = createPartner({ marks: false });
-  partner.root.name = NPC_NAME_PREFIX + 'hero:' + id;
-  node.add(partner.root);
-  updatable(updatables, node.name, function (dt) { partner.update(dt, { anim: ANIM_SPEED_DEFAULT }); });
+/* Та же система жестов и рабочего места для копий героя и собственных моделей. */
+function attachHeroCopy(node, id, updatables, work) {
+  attachCharacter(node, id, LEGACY_NOA_COPY, updatables, work);
 }
 
 /* Модель персонажа по своему url: файл грузит fabrics/model.js (одна загрузка
@@ -1663,25 +1754,45 @@ function attachHeroCopy(node, id, updatables) {
    было у createGlb. Микшер идёт в updatables: ./index.js зовёт его в кадре.
    Отказ загрузки не оставляет персонажа пустым: подменяется копией героя.
    Клипа нет — модель стоит без анимации, а не пропадает. */
-function attachModelCopy(node, id, source, THREE, warn, updatables) {
-  loadModel(source.url, { height: source.height, scale: source.scale }).then(function (loaded) {
+function attachModelCopy(node, id, source, THREE, warn, updatables, work) {
+  const trace=modelLoadTrace?.begin('npc-copy',{characterId:id,url:source.url});
+  const install = function (loaded) {
+    if(work && !work.live()){
+      if(trace)modelLoadTrace.mark(trace,'retired');
+      return false;
+    }
     const copy = cloneModel(source.url, loaded.group);
     if (!copy) throw new Error('шаблон модели не дал объект');
     copy.name = NPC_NAME_PREFIX + id + ':mesh';
     copy.traverse(function (child) {
       if (!child.isMesh) return;
       child.castShadow = true; child.receiveShadow = true;
-      if (child.isSkinnedMesh) child.frustumCulled = false;
+      if (child.isSkinnedMesh) {
+        child.frustumCulled = false;
+        deferSkinSphere(child);
+      }
     });
     node.add(copy);
+    work?.warm?.(copy);
+    if(trace)modelLoadTrace.attach(trace,copy);
     if (!loaded.animations.length) return;
     const mixer = new THREE.AnimationMixer(copy);
     mixer.clipAction(loaded.animations[0]).play();
     updatable(updatables, node.name, function (dt) { mixer.update(dt); });
+  };
+  loadModel(source.url, { height: source.height, scale: source.scale }).then(async loaded=>{
+    if(!work)return install(loaded);
+    await stageCharacterMaps(loaded.group,work,detail=>modelLoadTrace?.mark(trace,'maps-staged',detail));
+    return publishCharacter(work,loaded.group,()=>install(loaded));
   }).catch(function (err) {
+    if(work && !work.live()){
+      if(trace)modelLoadTrace.mark(trace,'retired');
+      return;
+    }
+    if(trace)modelLoadTrace.mark(trace,'failed');
     warn('NPC «' + id + '»: модель «' + source.url + '» не загрузилась — '
       + msgOf(err) + '; копия модели героя');
-    attachHeroCopy(node, id, updatables);
+    attachHeroCopy(node, id, updatables, work);
   });
 }
 
@@ -1697,18 +1808,157 @@ function ownCharacterOf(id) {
   return def;
 }
 
+function captureArrivalKeys(room,node,object,THREE){
+  if(room.id==='loc_main'&&object.id==='main_term'&&!node.rotation.y){
+    // Capture the actual key surface before static mesh merging. A custom
+    // terminal without a key mesh retains its ordinary terminal animation.
+    const keys=node.getObjectByName('keys');
+    if(keys){
+      keys.updateWorldMatrix(true,false);
+      const {min,max}=new THREE.Box3().setFromObject(keys);
+      const x=(min.x+max.x)/2,z=(min.z+max.z)/2;
+      if(max.x-min.x>.12&&max.z-min.z>.06)node.userData.arrivalKeys={
+        stationX:node.position.x,stationZ:node.position.z,x,z,y:max.y+.01,lean:.33,
+        left:min.x+.02,right:max.x-.02,splitLeft:x+.01,splitRight:x-.01,
+        back:min.z+.015,front:max.z-.015};
+    }
+  }
+}
+
 /* Персонаж со своей моделью из CHARACTERS: та же механика, что у героя —
    loadFBXCharacter (./player.js) грузит модель, клипы (idle играет сразу) и
    текстуры. Модель не загрузилась — ./player.js пишет предупреждение в
    консоль и ставит процедурную фигуру (def.tint): персонаж не пропадает.
    Кольцо героя не рисуется (marks false): персонаж не управляется игроком. */
-function attachCharacter(node, id, def, updatables) {
-  const chr = createPlayer({ def: def, marks: false });
-  chr.root.name = NPC_NAME_PREFIX + id + ':mesh';
+function attachCharacter(node, id, def, updatables, work, combatReady=false) {
+  const chr = createPlayer({ def: {...def,peacefulAnimations:true,npcCombatMotion:combatReady}, marks: false, characterWork:work });
+  chr.root.name = def === LEGACY_NOA_COPY ? NPC_NAME_PREFIX + 'hero:' + id : NPC_NAME_PREFIX + id + ':mesh';
   chr.root.position.set(0, 0, 0);
   chr.root.rotation.y = 0;
   node.add(chr.root);
-  updatable(updatables, node.name, function (dt) { chr.update(dt, { anim: ANIM_SPEED_DEFAULT }); });
+  let held = null, gestureSeen=0, request=null;
+  let stageLine=undefined, stageLineDone=false, stagedShot=null;
+  let contactModel=null,typingContact=null,typingBlend=0;
+  let vonomModel=null,vonomContact=null;
+  let attention=null;
+  let keyboard=null,approach=0;
+  const vonomV1Rig=id==='vonom'&&def.model?.url==='./assets/models/characters/vonom_cloud_candidate/vonom_rig_v1.glb';
+  const miraContactRig=id==='mira'&&def.model?.url==='./assets/models/Astronaut.fbx';
+  const miraV2ContactRig=id==='mira'&&def.model?.url==='./assets/models/characters/mira_cloud_candidate/mira_rig_v2.glb';
+  node.userData.playPeaceful=kind=>{request=kind;};
+  node.userData.npcBattleActor=chr;
+  if(combatReady)node.userData.transferToBattle=placement=>{
+    if(chr.disposed||chr.root.parent!==node)return null;
+    attention?.restore();typingContact?.restore();vonomContact?.restore();
+    chr.reset();
+    placement.add(chr.root);
+    node.visible=false;
+    return chr;
+  };
+  updatable(updatables, node.name, function (dt) {
+    // The same rig can move under a hostile placement. Restore the last
+    // peaceful pose corrections once and let combat own its mixer thereafter.
+    if(chr.root.parent!==node)return;
+    attention?.restore();
+    typingContact?.restore();
+    vonomContact?.restore();
+    const d = node.userData;
+    const dialogueLine=d.npcConversation?(d.npcDialogueLine??null):null;
+    const lineEnded=!d.npcConversation||dialogueLine!==stageLine;
+    if(lineEnded){stageLine=dialogueLine;stageLineDone=false;}
+    if(!d.arrivalStage||lineEnded){
+      if(stagedShot!==null){
+        if(chr.motionToken===stagedShot)chr.impl?.reset?.();
+        stagedShot=null;
+      }
+      if(!d.arrivalStage&&d.npcConversation)stageLineDone=true;
+    }
+    if(d.arrivalStage&&d.npcRoutine)attention??=createArrivalAttention();
+    if(attention&&!d.arrivalStage){
+      attention.reset();
+      if(approach){approach=0;chr.root.position.set(0,0,0);}
+    }
+    if(d.npcBattleDead){chr.update(dt,{anim:ANIM_SPEED_DEFAULT});return;}
+    if (d.npcRoutine) {
+      const item = d.npcCarried || null;
+      if (held !== item) { held = item; chr.setCarried(item); }
+      const seated=id==='mira' && !!d.npcSeatedWork && !d.npcMoving && !d.npcBattleCivilian;
+      // Marek's visible seat mount is a time-driven offset from his reachable
+      // nav capsule. On evacuation blend it back to the walking capsule.
+      if((id==='arrival_queue_marek'||id==='guard')&&d.npcSeatCancel&&d.npcSeatPlacement){
+        const p=d.npcSeatPlacement,delta=Math.hypot(p.x-node.position.x,p.z-node.position.z);
+        const k=delta>1e-6?Math.min(1,Math.max(0,dt)*4):1;
+        p.x+=(node.position.x-p.x)*k;p.z+=(node.position.z-p.z)*k;p.facing=node.rotation.y;
+        if(delta<.035){delete d.npcSeatPlacement;delete d.npcSeatCancel;}
+      }
+      if((id==='arrival_queue_marek'||id==='guard')&&d.npcSeatPlacement&&!d.npcBattleCivilian){
+        const seat=d.npcSeatPlacement,dx=seat.x-node.position.x,dz=seat.z-node.position.z,c=Math.cos(node.rotation.y),sn=Math.sin(node.rotation.y);
+        chr.root.position.set(c*dx-sn*dz,0,sn*dx+c*dz);
+        chr.root.rotation.y=seat.facing-node.rotation.y;
+      }else if(seated){
+        // Keep the navigation/interaction capsule at the original reachable
+        // position. Only the model is anchored to the approved chair.
+        const seat=d.npcSeatedWork,dx=seat.x-node.position.x,dz=seat.z-node.position.z,c=Math.cos(node.rotation.y),sn=Math.sin(node.rotation.y);
+        chr.root.position.set(c*dx-sn*dz,0,sn*dx+c*dz);
+        chr.root.rotation.y=seat.facing-node.rotation.y;
+      }else {chr.root.position.set(0,0,0);chr.root.rotation.y=0;}
+      if(id==='vonom'&&d.npcDoorStep)chr.root.position.z=d.npcDoorStep;
+      if(id==='emil_sato'&&(d.arrivalStage?.keyboard||approach)){
+        // Finish the last half step visually. Keep the route endpoint intact
+        // for pathfinding, saving, interaction and the after-queue meeting.
+        const keys=d.arrivalStage?.keyboard;
+        const target=keys?Math.max(0,Math.min(.57,node.position.z-keys.z-.55)):0;
+        const step=Math.max(0,dt)*1.05;
+        approach=d.arrivalStage?approach+Math.max(-step,Math.min(step,target-approach)):0;
+        chr.root.position.set(Math.sin(node.rotation.y)*approach,0,-Math.cos(node.rotation.y)*approach);
+      }
+      const facingAway=d.npcConversation||attention?.returning;
+      const terminal=d.arrivalStage?.terminal||(d.npcActivity==='work'&&d.npcAnchor?.kind==='terminal');
+      const wanted=d.npcMoving?'walk':seated?(facingAway?'sit':'typing'):d.npcActivity==='sit'&&d.npcAnchor?'sit':terminal&&!facingAway?'terminalCode':'idle';
+      chr.setLocomotion(wanted);
+      const cycle=chr.impl?.clipDuration||0, height=def.model?.height||1.8;
+      const speed=Number.isFinite(d.npcMoveSpeed)&&d.npcMoveSpeed>0?d.npcMoveSpeed:1.2;
+      chr.setPlaybackRate(d.npcMoving&&cycle>0?Math.max(.25,Math.min(1.4,speed*cycle/(height*.65))):1);
+    }
+    if(d.npcGesture!==gestureSeen){
+      gestureSeen=d.npcGesture;
+      if(!attention||request!=='conversation')request=d.npcGestureKind;
+    }
+    if(attention&&request==='conversation'&&(!d.npcConversation||!d.arrivalStage))request=null;
+    // A brief line-specific action has no lifetime beyond this update.
+    if(d.arrivalStage?.cue&&d.npcConversation&&chr.ready&&!request&&!d.npcMoving&&!stageLineDone){
+      const previousToken=chr.motionToken;
+      chr.act(d.arrivalStage.cue);
+      if(chr.motionToken!==previousToken)stagedShot=chr.motionToken;
+      stageLineDone=true;
+    }
+    const turningToSpeak=request==='conversation'&&attention&&d.arrivalStage&&
+      !d.npcSeatedWork&&!d.npcSeatPlacement&&!attention.facing(d.arrivalStage.yaw);
+    if(request&&!turningToSpeak&&chr.ready&&!d.npcMoving&&!['sitIn','sitToType','typeToSit','sitOut'].includes(chr.motionState)){
+      const action=(request==='conversation'||request==='talkStand')?(chr.locomotion==='sit'?'sitTalk':id==='mira'?'talkFemale':'talkStand'):request;
+      if(chr.act(action)>0)request=null;else request=null;
+    }
+    chr.update(dt, { anim: ANIM_SPEED_DEFAULT });
+    // Only the existing Mira/Astronaut desk contact pose. Do not touch
+    // seating transitions, other NPCs, shared clips, or the chair anchor.
+    if((miraContactRig||miraV2ContactRig)&&chr.ready&&d.npcSeatedWork&&!d.npcMoving&&!d.npcConversation&&chr.motionState==='typing'){
+      if(contactModel!==chr.model){contactModel=chr.model;typingContact=(miraV2ContactRig?createMiraV2TypingContact(chr.model):createMiraTypingContact(chr.model));}
+      typingBlend=Math.min(1,typingBlend+Math.max(0,dt)*4);
+      typingContact?.apply(typingBlend);
+    }else if(id==='emil_sato'&&d.arrivalStage?.keyboard&&chr.ready&&chr.motionState==='terminalCode'){
+      const keys=d.arrivalStage.keyboard;
+      if(contactModel!==chr.model||keyboard!==keys){
+        keyboard=keys;contactModel=chr.model;typingContact=createKeyboardContact(chr.model,keys);
+      }
+      typingBlend=Math.min(1,typingBlend+Math.max(0,dt)*2);
+      typingContact?.apply(typingBlend);
+    }else typingBlend=0;
+    if(vonomV1Rig&&chr.ready&&!d.npcMoving&&!d.npcConversation&&chr.motionState==='terminalCode'){
+      if(vonomModel!==chr.model){vonomModel=chr.model;vonomContact=createVonomTerminalContact(chr.model);}
+      vonomContact?.apply();
+    }
+    if(attention&&d.npcRoutine)attention.apply(node,chr,dt);
+  });
 }
 
 /* Узел персонажа: группа на его месте (низ на y = 0, как у прочих узлов),
@@ -1717,17 +1967,19 @@ function attachCharacter(node, id, def, updatables) {
    но поза задаётся здесь: id и поворот нужны узлу до того, как он попадёт в
    props. Модель грузится асинхронно и садится в узел по готовности: до этого
    персонаж стоит на месте пустым. */
-function makeNPCNode(npc, id, geo, THREE, warn, updatables) {
+function makeNPCNode(npc, id, geo, THREE, warn, updatables, room, combatReady) {
   const node = new THREE.Group();
   node.name = NPC_NAME_PREFIX + id;
   node.position.set(num(npc.x, geo.cx), 0, num(npc.z, geo.cz));
   node.rotation.y = num(npc.rot, num(npc.rotation, 0));
+  if(npc.seatedWork===true&&npc.seatPose)node.userData.npcSeatedWork=npc.seatPose;
 
+  const work=roomCharacterWork(node,room);
   const source = npcModelOf(npc);
-  if (source) { attachModelCopy(node, id, source, THREE, warn, updatables); return node; }
-  const own = ownCharacterOf(id);
-  if (own) { attachCharacter(node, id, own, updatables); return node; }
-  attachHeroCopy(node, id, updatables);
+  if (source) { attachModelCopy(node, id, source, THREE, warn, updatables, work); return node; }
+  const own = ownCharacterOf(npc.characterId) || ownCharacterOf(id);
+  if (own) { attachCharacter(node, id, own, updatables, work, combatReady); return node; }
+  attachHeroCopy(node, id, updatables, work);
   return node;
 }
 
@@ -1750,7 +2002,7 @@ function enemyModelOf(raw, id, warn) {
   const dot = path.lastIndexOf('.');
   const ext = dot < 0 ? '' : path.slice(dot + 1).toLowerCase();
   if (ext === ENEMY_CODE_EXT) return { kind: ENEMY_CODE_EXT, url: url, file: codeNameOf(path) };
-  return { kind: ENEMY_MODEL_KIND, url: url };
+  return { kind: ENEMY_MODEL_KIND, url: url, height: Number.isFinite(raw.modelHeight)&&raw.modelHeight>0 ? raw.modelHeight : null };
 }
 
 /* Имя кода из пути: assets/props-code/enemy-drone.js → enemy-drone. По имени
@@ -1780,7 +2032,7 @@ function pathKeyOf(url) {
    заглушки (дрон, турель, саботажник) собираются как раньше. */
 function enemyCharacterOf(raw, source) {
   if (!source || source.kind !== ENEMY_MODEL_KIND) return null;
-  const type = textOf(raw ? raw[ENEMY_TYPE_FIELD] : '');
+  const type = textOf(raw ? raw.characterId || raw[ENEMY_TYPE_FIELD] : '');
   const def = type ? CHARACTERS[type] : null;
   if (!def || !isPlainObject(def.model) || !isId(def.model.url)) return null;
   if (pathKeyOf(def.model.url) !== pathKeyOf(source.url)) return null;
@@ -1809,8 +2061,25 @@ function addEnemyStub(node, THREE) {
    микшер идёт в updatables. Отказ загрузки — предупреждение и куб-заглушка:
    враг остаётся на своём месте. Промис не отказывает: коллайдер считается по
    готовности вида в любом случае. */
-function attachEnemyModel(item, source, THREE, warn, updatables) {
-  return loadModel(source.url, { height: source.height, scale: source.scale }).then(function (loaded) {
+// Scale the individual clone, never the URL-cached template. FBX may use cm.
+export function fitEnemyModel(copy, height, THREE) {
+  const fitted = new THREE.Group();
+  fitted.add(copy);
+  copy.updateMatrixWorld(true);
+  copy.traverse(c => { if(c.isSkinnedMesh) c.computeBoundingBox(); });
+  const box = new THREE.Box3().setFromObject(copy);
+  const size = box.getSize(new THREE.Vector3());
+  if (!Number.isFinite(size.y) || size.y <= 0) throw new Error('Invalid enemy model bounds');
+  const k = height / size.y;
+  const center = box.getCenter(new THREE.Vector3());
+  fitted.scale.setScalar(k);
+  fitted.position.set(-center.x*k, -box.min.y*k, -center.z*k);
+  fitted.updateMatrixWorld(true);
+  return fitted;
+}
+function attachEnemyModel(item, source, THREE, warn, updatables, palette) {
+  const mountYaw = item.node.rotation.y;
+  return loadModel(source.url).then(function (loaded) {
     const copy = cloneModel(source.url, loaded.group);
     if (!copy) throw new Error('шаблон модели не дал объект');
     copy.name = item.id + ':mesh';
@@ -1819,14 +2088,51 @@ function attachEnemyModel(item, source, THREE, warn, updatables) {
       child.castShadow = true; child.receiveShadow = true;
       if (child.isSkinnedMesh) child.frustumCulled = false;
     });
-    item.node.add(copy);
+    if(isAresPhantomVisual(source.url)){
+      const state=createDroneVisualPresentation(copy,loaded.animations,THREE);
+      item.node.add(copy);item.node.userData.enemyModel=state;
+      updatable(updatables,item.id,dt=>{if(!item.node.userData.corpseId)state.mixer.update(dt);});
+      return;
+    }
+    item.node.add(source.height ? fitEnemyModel(copy, source.height, THREE) : copy);
     if (!loaded.animations.length) return;
+    /* Ось Turret_Yaw есть только у турели: её клипы fire/hit/death играет
+       enemyClip (src/engine.js), а idle крутится фоном. Остальные GLB-враги
+       (образцы арены) живут как раньше: первый клип файла, бой их не трогает */
+    let yawNode = null;
+    copy.traverse(function (child) { if (!yawNode && child.name === 'Turret_Yaw') yawNode = child; });
+    if (!yawNode) {
+      const mixer = new THREE.AnimationMixer(copy);
+      const actions=Object.fromEntries(loaded.animations.map(c=>[c.name,mixer.clipAction(c)]));
+      const idle=mixer.clipAction(loaded.animations[0]);idle.play();
+      item.node.userData.corpseAnimation={mixer,actions,idle,current:idle,hold:false};
+      updatable(updatables,item.id,dt=>{if(!item.node.userData.corpseId)mixer.update(dt);});
+      return;
+    }
     const mixer = new THREE.AnimationMixer(copy);
-    mixer.clipAction(loaded.animations[0]).play();
-    updatable(updatables, item.id, function (dt) { mixer.update(dt); });
+    const actions = {};
+    for (const clip of loaded.animations) {
+      if (clip && clip.name && !actions[clip.name]) actions[clip.name] = mixer.clipAction(clip);
+    }
+    const idle = actions.idle || mixer.clipAction(loaded.animations[0]);
+    idle.setLoop(THREE.LoopRepeat, Infinity); idle.play();
+    // Authored mount stays fixed; battle-view events present the separate animated head.
+    item.node.rotation.y = mountYaw;
+    const modelState = { mixer, actions, idle, current: idle, hold: false,
+      ...createTurretPresentation(item.node, copy, THREE) };
+    mixer.addEventListener('finished', function (e) {
+      if (e.action === idle || modelState.hold) return;
+      idle.reset(); idle.setLoop(THREE.LoopRepeat, Infinity); idle.fadeIn(0.15).play();
+      modelState.current = idle;
+    });
+    item.node.userData.enemyModel = modelState;
+    updatable(updatables, item.id, function (dt) {
+      if(!item.node.userData.corpseId)mixer.update(dt);
+    });
   }).catch(function (err) {
     warn('враг «' + item.id + '»: модель «' + source.url + '» не загрузилась — '
       + msgOf(err) + '; куб-заглушка');
+    if(isAresPhantomVisual(source.url))return attachEnemyCode(item,{kind:ENEMY_CODE_EXT,file:'enemy-drone',url:LEGACY_DRONE_VISUAL_URL},palette,THREE,warn,updatables);
     addEnemyStub(item.node, THREE);
   });
 }
@@ -1843,11 +2149,16 @@ function attachEnemyModel(item, source, THREE, warn, updatables) {
    коллайдер считается по готовности вида в любом случае. */
 function attachEnemyCharacter(item, def, updatables) {
   return new Promise(function (resolve) {
-    const chr = createPlayer({ def: def, marks: false, onReady: function () { resolve(); } });
+    const chr = createPlayer({ def: {...def,npcCombatMotion:true}, marks: false, onReady: function () { resolve(); } });
+    chr.onDispose = resolve;
     chr.root.name = item.id + ':mesh';
+    // The enemy node already owns the battle placement. NPC registry spawn
+    // coordinates belong to their peaceful scene, never to this child mesh.
+    chr.root.position.set(0, 0, 0);
+    chr.root.rotation.y = 0;
     item.node.add(chr.root);
     item.node.userData.enemyActor = chr;
-    updatable(updatables, item.id, function (dt) { chr.update(dt, { anim: ANIM_SPEED_DEFAULT }); });
+    updatable(updatables,item.id,dt=>{if(!item.node.userData.corpseId)chr.update(dt,{anim:ANIM_SPEED_DEFAULT,speed:item.node.userData.enemyMotionSpeed});});
   });
 }
 
@@ -1862,7 +2173,7 @@ function attachEnemyCode(item, source, palette, THREE, warn, updatables) {
     item.node.add(built.group);
     enableShadows(built.group, true);
     if (typeof built.update !== 'function') return;
-    updatable(updatables, item.id, function (dt) { built.update(dt); });
+    updatable(updatables,item.id,dt=>{if(!item.node.userData.corpseId)built.update(dt);});
   }).catch(function (err) {
     warn('враг «' + item.id + '»: код «' + source.file + '» не собран — ' + msgOf(err)
       + '; куб-заглушка');
@@ -1876,21 +2187,41 @@ function attachEnemyCode(item, source, palette, THREE, warn, updatables) {
    ready — промис готовности вида; null значит «вид уже на месте» (заглушка).
    Коллайдер по ready считает вызывающий: до неё узел пуст, а габарит у
    пустого нулевой. */
-function makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables) {
+function makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables, npc) {
   const node = new THREE.Group();
   node.name = ENEMY_NAME_PREFIX + id;
   node.position.set(num(raw.x, geo.cx), num(raw.y, 0), num(raw.z, geo.cz));
   node.rotation.y = num(raw.rot, num(raw.rotation, 0));
 
   const item = { id: id, node: node, ready: null };
+  const live=npc?.userData.transferToBattle?.(node);
+  if(live){
+    node.userData.enemyActor=live;
+    // Clear a seat/terminal offset over the deployment, never by snapping
+    // the seated mesh to the interaction capsule on the alarm frame.
+    const start=live.root.position.clone(),yaw=live.root.rotation.y;
+    let blend=0;
+    updatable(updatables,id,dt=>{
+      if(node.userData.corpseId)return;
+      if(blend<1){
+        blend=Math.min(1,blend+dt*2);
+        const left=1-blend*blend*(3-2*blend);
+        live.root.position.copy(start).multiplyScalar(left);
+        live.root.rotation.y=yaw*left;
+      }
+      live.update(dt,{anim:ANIM_SPEED_DEFAULT,speed:node.userData.enemyMotionSpeed});
+    });
+    if(!live.ready)item.ready=live.modelLoad?.promise;
+    return item;
+  }
   const source = enemyModelOf(raw, id, warn);
-  if (!source) { addEnemyStub(node, THREE); return item; }
-  const own = enemyCharacterOf(raw, source);
-  item.ready = source.kind === ENEMY_CODE_EXT
+  const own = raw.arrivalActor===true ? (ownCharacterOf(raw.npcId)||LEGACY_NOA_COPY) : enemyCharacterOf(raw, source);
+  if (!source && !own) { addEnemyStub(node, THREE); return item; }
+  item.ready = source?.kind === ENEMY_CODE_EXT
     ? attachEnemyCode(item, source, palette, THREE, warn, updatables)
     : own
       ? attachEnemyCharacter(item, own, updatables)
-      : attachEnemyModel(item, source, THREE, warn, updatables);
+      : attachEnemyModel(item, source, THREE, warn, updatables, palette);
   return item;
 }
 
@@ -1908,11 +2239,13 @@ function makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables) {
  *   updatables: Array<function(number): void>, lights: Array<object>,
  *   doors: Array<{tag: string, node: object, state: string,
  *     rect: {x: number, z: number, w: number, d: number}|null, target: number}>,
- *   merge: {before: number, after: number, removed: number, groupCount: number} }}
+ *   merge: {before: number, after: number, removed: number, groupCount: number,
+ *     bakedMeshes: number, reusedMeshes: number, models:{bakedMeshes:number, reusedMeshes:number}} }}
  *   merge — отчёт слияния статической геометрии (./fabrics/merge.js): сколько
  *   мешей было (before) и стало (after), сколько ушло в слитые (removed) и
  *   сколько слитых узлов добавлено (groupCount); модели .glb приходят позже и
- *   сливаются после возврата, поэтому в before/after они не входят.
+ *   сливаются после возврата, поэтому в before/after они не входят. Для них
+ *   merge.models отдельно считает исходные меши с запеканием и без него.
  *   sources света комнаты здесь нет: свет комнаты ставит ./lighting3.js.
  *   lights — только точечные источники объектов type «light» (может быть пуст):
  *   ./index.js отличает по ним свой свет от чужого.
@@ -1931,11 +2264,22 @@ function makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables) {
  *   Массив жив, коллайдеры и updatables дописываются после return, поэтому
  *   держать нужно ссылки, а не копии.
  */
-export function buildRoom(room, palette, THREE) {
+export function buildRoom(room, palette, THREE, options={}) {
   if (!room || typeof room !== 'object' || Array.isArray(room)) throw new Error('[builder] комната — не объект');
   if (!palette || typeof palette !== 'object') throw new Error('[builder] нет палитры модуля');
   if (!THREE || typeof THREE.Group !== 'function' || typeof THREE.Box3 !== 'function') {
     throw new Error('[builder] не передан модуль THREE');
+  }
+
+  // First Arrival only: start the same cache promises for actors closest to
+  // the authored spawn before farther construction-order requests. The usual
+  // loader handles failures; no extra waits or new models enter the scene.
+  if(room.id==='loc_main'&&options?.initialModelOrigin){
+    const plan=initialCharacterPreloadPlan(room.npcs,options.initialModelOrigin,options.initialModelRadius,npc=>{
+      if(npcModelOf(npc))return null; // Custom height/scale source has its own options.
+      return ownCharacterOf(npc.characterId)||ownCharacterOf(npc.id.trim());
+    });
+    for(const {url} of plan)loadModel(url).catch(()=>{});
   }
 
   const warnings = [];
@@ -1950,6 +2294,9 @@ export function buildRoom(room, palette, THREE) {
     cx: num(rect.x, 0),
     cz: num(rect.z, 0)
   };
+  // Только пол и стены. Палитра объектов, дверей и моделей остаётся исходной.
+  const finish = roomVisual(room)?.finish;
+  const shellPalette = finish ? { ...palette, shellFinish: finish } : palette;
 
   const group = new THREE.Group();
   group.name = 'room:' + (isId(room.id) ? room.id : '?');
@@ -2021,6 +2368,9 @@ export function buildRoom(room, palette, THREE) {
     if (isId(key) && !has(props, key)) put(props, key, node, warn);
     applyQuestFields(node, object);
     applyInteractiveFlag(node, object);
+    const anchor = interactionAnchor(object);
+    if (anchor) node.userData.interactionAnchor = anchor;
+    captureArrivalKeys(room,node,object,THREE);
     /* узел встал после markInteractives: признаки взаимодействия переходят со
        старого узла, иначе объект тихо перестал бы нажиматься */
     carryInteractive(oldNode, node);
@@ -2031,7 +2381,9 @@ export function buildRoom(room, palette, THREE) {
       pendingModels.push(Object.assign({ tag: tag, node: node, object: object }, built.pending));
       return;
     }
-    group.updateMatrixWorld(true);
+    // Box3.setFromObject обновляет сам узел и потомков, но не предков.
+    // Поздняя подмена одного объекта не требует прохода по соседям.
+    node.parent?.updateWorldMatrix(true, false);
     const box = colliderOfObject(node, object, THREE);
     if (box) colliders.push(box);
     else if (object.solid !== false) {
@@ -2077,7 +2429,7 @@ export function buildRoom(room, palette, THREE) {
 
   /* пол */
   if (geo.w > 0 && geo.d > 0) {
-    const floor = createFloor({ w: geo.w, d: geo.d, palette, detailed: geo.detailed });
+    const floor = createFloor({ w: geo.w, d: geo.d, palette: shellPalette, detailed: geo.detailed });
     floor.position.set(geo.cx, 0, geo.cz);
     /* пол не сливается: ./index.js берёт его меши по имени узла (луч клика,
        тени только принимает — ./index.js: collectFloors) */
@@ -2159,7 +2511,7 @@ export function buildRoom(room, palette, THREE) {
     if (spec.interior) registerDoorState(door, spec, solids, doors);
   }
 
-  addWalls(group, geo, palette, openingsBySide, colliders, warn);
+  addWalls(group, geo, shellPalette, openingsBySide, colliders, warn);
 
   /* пропсы */
   asArray(room.objects).forEach(function (object, index) {
@@ -2190,7 +2542,9 @@ export function buildRoom(room, palette, THREE) {
        описанный прямоугольник. Ходьбу через стены гасит nav движка, он читает
        World.colliders (./index.js: collectWalls → World.colliders). */
     if (type === WALL_TYPE) {
-      const wall = makeInnerWall(object, geo, palette, tag, warn);
+      const returnPane = geo.detailed && tag === 'office_corner'
+        ? room.objects.find(o => o?.id === 'office_glass' && o.style === 'glass') : null;
+      const wall = makeInnerWall(object, geo, shellPalette, tag, warn, returnPane);
       if (!wall) return;
       /* видом перегородка не подменяется: её габарит и коллайдер считаются по
          w/h и повороту, а имя «wall:<тег>» — контракт с ./index.js. look и model
@@ -2237,10 +2591,13 @@ export function buildRoom(room, palette, THREE) {
     }
     const id = isId(raw.id) ? raw.id.trim() : '';
     if (!id) { warn(at + ': персонаж без id — пропущен'); return; }
-    const node = makeNPCNode(raw, id, geo, THREE, warn, updatables);
+    const node = makeNPCNode(raw, id, geo, THREE, warn, updatables, options?.characterRoom, room.id==='loc_main');
     group.add(node);
     put(props, id, node, warn);
     node.userData.interactive = true;
+    node.userData.npcId = id;
+    node.userData.npcName = textOf(raw.name);
+    node.userData.npcRole = textOf(raw.role);
     const dialogue = textOf(raw.dialogue);
     if (dialogue !== '') node.userData.dialogue = dialogue;
   });
@@ -2257,7 +2614,9 @@ export function buildRoom(room, palette, THREE) {
      Вид приходит по готовности (модель, код), поэтому коллайдер считается
      тогда же — до неё узел пуст, а габарит у пустого нулевой. */
   function enemyReady(item) {
-    group.updateMatrixWorld(true);
+    if (item.node.userData.enemyActor?.disposed) return;
+    item.node.userData.enemyReady=true;
+    item.node.updateWorldMatrix(true,true);
     const box = colliderOf(item.node, THREE);
     if (!box) {
       warn('враг «' + item.id + '»: нулевые габариты — коллайдера и цели боя нет');
@@ -2271,7 +2630,7 @@ export function buildRoom(room, palette, THREE) {
   /* id врагов комнаты: ключ цели боя, повтор пропускается предупреждением */
   const enemyIds = new Set();
 
-  asArray(room.enemies).forEach(function (raw, index) {
+  function addEnemy(raw, index = null, onReady = null) {
     const at = 'enemies[' + index + ']';
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       warn(at + ': враг задан не записью { id, enemy, x, z, rot, model } — пропущен');
@@ -2281,22 +2640,45 @@ export function buildRoom(room, palette, THREE) {
     if (!id) { warn(at + ': враг без id — пропущен'); return; }
     /* повтор id — та же беда, что повтор тега у объектов: ключ цели боя обязан
        быть один (put предупреждает так же для props) */
-    if (enemyIds.has(id)) { warn(at + ': id «' + id + '» объявлен повторно — враг пропущен'); return; }
+    if (enemyIds.has(id)) {
+      if(index!==null)warn(at + ': id «' + id + '» объявлен повторно — враг пропущен');
+      const existing=group.children.find(n=>n.userData?.isEnemy && n.userData.tag===id);
+      if(existing?.userData.enemyReady&&typeof onReady==='function')onReady(existing);
+      return existing;
+    }
     enemyIds.add(id);
     const type = textOf(raw[ENEMY_TYPE_FIELD]);
     if (type === '') { warn(at + ': у врага «' + id + '» нет типа (поле enemy) — пропущен'); return; }
 
-    const item = makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables);
+    const npc=!raw.corpse && room.id==='loc_main' && raw.npcId && id===raw.npcId+'_hostile' ? props[raw.npcId] : null;
+    const item = makeEnemyNode(raw, id, geo, palette, THREE, warn, updatables, npc);
     group.add(item.node);
     item.node.userData.enemy = type;
     item.node.userData.tag = id;
-    item.node.userData.isEnemy = true;
+    item.node.userData.isEnemy = !raw.corpse;
+    item.node.userData.enemyReady=false;
     /* явный запрет взаимодействия главнее любых полей (см. markInteractives) */
     item.node.userData[INTERACTIVE_FIELD] = false;
-    if (!item.ready) { enemyReady(item); return; }
-    /* вид пришёл или не пришёл — коллайдер и цель боя нужны в обоих случаях */
-    item.ready.then(function () { enemyReady(item); }, function () { enemyReady(item); });
-  });
+    if(raw.corpse){markCorpseNode(item.node,raw.corpse);item.node.visible=false;}
+    function finishEnemy(){
+      if(raw.corpse){
+        const shown=settleCorpseNode(item.node,raw.corpse,THREE);
+        // Actor asset loader can publish a provisional procedural model before
+        // the real FBX. Keep it invisible, then settle the exact model once ready.
+        if(!shown&&item.node.userData.enemyActor){
+          let done=false;
+          updatable(updatables,item.id,()=>{if(!done&&item.node.userData.enemyActor?.kind==='fbx')done=settleCorpseNode(item.node,raw.corpse,THREE);});
+        }
+        return;
+      }
+      enemyReady(item);
+      if(item.node.userData.enemyReady&&typeof onReady==='function')onReady(item.node);
+    }
+    if (!item.ready) finishEnemy();
+    else item.ready.then(finishEnemy,finishEnemy);
+    return item.node;
+  }
+  asArray(room.enemies).forEach((raw,index)=>addEnemy(raw,index));
 
   /* поля квестов и флаг взаимодействия пишутся вторым проходом: узел уже
      стоит, ветка сборки неважна */
@@ -2306,6 +2688,9 @@ export function buildRoom(room, palette, THREE) {
     if (!node) return;
     applyQuestFields(node, object);
     applyInteractiveFlag(node, object);
+    const anchor = interactionAnchor(object);
+    if (anchor) node.userData.interactionAnchor = anchor;
+    captureArrivalKeys(room,node,object,THREE);
   });
 
   /* интерактивные узлы помечаются здесь и только здесь: userData.interactive и
@@ -2321,13 +2706,19 @@ export function buildRoom(room, palette, THREE) {
      который тени не бросает) */
   enableShadows(group, true);
   enableShadows(group.getObjectByName(FLOOR_NAME), false);
+  // Обшивка ARES только принимает тени, как и настил.
+  if (room.id === 'loc_arena_ares') fitAresBay(room, group);
+  if (room.id === 'loc_arena_builds') fitCalibrationBay(room, group);
+  addWayfindingMesh(group,room,geo,doorSpecs,num(FABRICS.wall?.thicknessM,.24),THREE);
   for (const item of solids) {
     const node = item.node;
     /* стены уже собраны collectWalls по узлам wall: второй коллайдер из
        полного bbox объекта дал бы дубль втрое толще корпуса */
     if (item.object && item.object.type === 'wall') continue;
     const box = colliderOfObject(node, item.object, THREE);
-    if (geo.detailed && !item.door) fitEquipment(node, item.object);
+    // Крышка и стойки высокого укрытия должны срезаться вместе с корпусом.
+    if (geo.detailed && item.object?.type === 'cover') node.userData.noMerge = true;
+    if (geo.detailed && !item.door) fitRoomEquipment(node, item.object);
     /* дверь с состоянием: прямоугольник нужен и открытой двери — ./index.js
        включает по нему препятствие, когда дверь закроют. В built.colliders он
        не идёт: дверь ведёт запись World.doors, а не общий список комнаты.
@@ -2363,10 +2754,13 @@ export function buildRoom(room, palette, THREE) {
       continue;
     }
     ready.then(function () {
+      if (userData.glb?.disposed) return;
       /* модель пришла после проходки теней (см. выше) — флаги ставим ей здесь */
       enableShadows(item.node, true);
       if (item.collide) {
-        group.updateMatrixWorld(true);
+        // В том числе после перемещения корня комнаты в редакторе.
+        // Box3 сам обновит поддерево модели при измерении коллайдера.
+        item.node.parent?.updateWorldMatrix(true, false);
         const box = colliderOfObject(item.node, item.object, THREE);
         if (box) colliders.push(box);
         else if (item.object.solid !== false) {
@@ -2376,11 +2770,12 @@ export function buildRoom(room, palette, THREE) {
       /* Модель пришла — внутри её узла те же десятки мешей, что у любого .glb,
          а сборка уже вернулась (слияние по концу сборки их не видело). Сливаем
          по готовности и только внутри узла: коллайдер посчитан выше и от
-         слияния не меняется (запекается та же поза). Узлы, которые двигает
-         анимация модели (треки клипов), mergeStatic оставляет как есть — см.
-         ./fabrics/merge.js. */
-      if (geo.detailed && !item.code) fitEquipment(item.node, item.object);
-      mergeStatic(item.node);
+         слияния не меняется). У подвижных частей можно объединить жёстко
+         закреплённые детали внутри каждой части, сохранив сам узел клипа. */
+      const options = geo.detailed && !item.code && fitRoomEquipment(item.node, item.object);
+      const result = mergeStatic(item.node, options);
+      merge.models.bakedMeshes += result.bakedMeshes;
+      merge.models.reusedMeshes += result.reusedMeshes;
     }, function (err) {
       warn('объект «' + item.tag + '» (' + item.what + '): '
         + (item.code ? 'код не собран' : 'модель не загрузилась') + ' — '
@@ -2405,6 +2800,8 @@ export function buildRoom(room, palette, THREE) {
   for (const key of Object.keys(props)) protectedNodes.add(props[key]);
   for (const rec of doors) if (rec && rec.node) protectedNodes.add(rec.node);
   const merge = mergeStatic(group, { protect: protectedNodes });
+  // Эти счётчики заполняются по готовности моделей, отдельно от синхронной комнаты.
+  merge.models = { bakedMeshes: 0, reusedMeshes: 0 };
   /* Помеченные noMerge узлы (стены, пол) в комнату не сливаются: их адресуют
      снаружи — по имени «wall:*» ./index.js считает коллайдер-стены, по узлу
      пола берутся меши луча. Зато внутри себя они сливаются свободно: слитые
@@ -2426,9 +2823,11 @@ export function buildRoom(room, palette, THREE) {
     merge.after += innerMerge.after - innerMerge.before;
     merge.removed += innerMerge.removed;
     merge.groupCount += innerMerge.groupCount;
+    merge.bakedMeshes += innerMerge.bakedMeshes;
+    merge.reusedMeshes += innerMerge.reusedMeshes;
   }
 
-  return { group, colliders, props, warnings, updatables, lights, doors, merge };
+  return { group, colliders, props, warnings, updatables, lights, doors, merge, addEnemy };
 }
 
 /**

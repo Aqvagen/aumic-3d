@@ -1,13 +1,524 @@
 {
+  "q_arrival_registration": {
+    "category": "main",
+    "title": "quest.arrival.title",
+    "summary": "quest.arrival.summary",
+    "stages": [
+      {
+        "event": "fact:registered",
+        "text": "quest.arrival.registration"
+      }
+    ]
+  },
   "q_order": {
     "title": "quest.order.title",
     "summary": "quest.order.summary",
     "requires": "f_shift_open",
     "stages": [
-      { "event": "fact:f_order_taken", "text": "quest.order.mira" },
-      { "event": "any:f_term_ok|f_term_power", "text": "quest.order.terminal" },
-      { "event": "fact:f_order_done", "text": "quest.order.report" }
+      {
+        "event": "fact:f_order_taken",
+        "text": "quest.order.mira"
+      },
+      {
+        "event": "any:f_term_ok|f_term_power",
+        "text": "quest.order.terminal"
+      },
+      {
+        "event": "fact:f_order_done",
+        "text": "quest.order.report"
+      }
     ]
   },
-  "_comment": "Квесты. Стадии засчитываются событиями (event) через Quests.notify. Тексты — ru.json через t()."
+  "q_med": {
+    "title": "quest.med.title",
+    "summary": "quest.med.summary",
+    "requires": "f_shift_open",
+    "stages": [
+      {
+        "event": "fact:f_med_stock",
+        "text": "quest.med.stock"
+      }
+    ]
+  },
+  "_comment": "Квесты. Стадии засчитываются событиями (event) через Quests.notify. Тексты — ru.json через t().",
+  "q_arrival_medcheck": {
+    "category": "main",
+    "title": "quest.medcheck.title",
+    "summary": "quest.medcheck.summary",
+    "stages": [
+      {
+        "event": "fact:f_arrival_medcheck_done",
+        "text": "quest.medcheck.complete"
+      }
+    ],
+    "requires": "registered"
+  },
+  "q_arrival_assignment": {
+    "category": "main",
+    "title": "quest.assignment.title",
+    "summary": "quest.assignment.summary",
+    "stages": [
+      {
+        "event": "fact:f_arrival_assignment_done",
+        "text": "quest.assignment.done"
+      }
+    ],
+    "requires": "registered"
+  },
+  "q_noa_daughter": {
+    "category": "personal",
+    "title": "quest.noa_daughter.title",
+    "summary": "quest.noa_daughter.summary",
+    "stages": [
+      {
+        "text": "quest.noa_daughter.investigate",
+        "event": "fact:f_noa_daughter_resolution"
+      }
+    ],
+    "leads": [
+      {
+        "id": "cross_admin",
+        "knowledge": "cross_admin"
+      },
+      {
+        "id": "vonom_medical",
+        "knowledge": "vonom_medical"
+      },
+      {
+        "id": "mira_archive",
+        "knowledge": "mira_archive"
+      },
+      {
+        "id": "elias_carrier_lists",
+        "knowledge": "elias_carrier_lists"
+      },
+      {
+        "id": "grace_special_permits",
+        "knowledge": "grace_special_permits"
+      },
+      {
+        "id": "sq12_identity_cases",
+        "knowledge": "sq12_identity_cases"
+      },
+      {
+        "id": "sq12_mira_index",
+        "knowledge": "sq12_mira_index"
+      },
+      {
+        "id": "sq01_samir_rosters",
+        "knowledge": "sq01_samir_rosters"
+      },
+      {
+        "id": "noa_soltrans_notice",
+        "knowledge": "noa_soltrans_notice"
+      },
+      {
+        "id": "noa_elias_flight_ref",
+        "knowledge": "noa_elias_flight_ref"
+      },
+      {
+        "id": "noa_mira_flight_index",
+        "knowledge": "noa_mira_flight_index"
+      }
+    ]
+  },
+  "q_vonom_followup": {
+    "category": "side",
+    "title": "quest.vonom_followup.title",
+    "summary": "quest.vonom_followup.summary",
+    "stages": [
+      {
+        "event": "fact:f_arrival_onboarding_complete",
+        "text": "quest.vonom_followup.onboarding"
+      },
+      {
+        "event": "fact:f_vonom_office_visit",
+        "text": "quest.vonom_followup.visit"
+      }
+    ]
+  },
+  "q_sq07_hidden_route": {
+    "category": "side",
+    "title": "quest.sq07_hidden_route.title",
+    "summary": "quest.sq07_hidden_route.summary",
+    "stages": [
+      {
+        "text": "quest.sq07_hidden_route.pending_maps",
+        "event": "fact:f_sq07_maps_found"
+      }
+    ],
+    "rewards": {
+      "xp": 30
+    },
+    "leads": [
+      {
+        "id": "ines_dock_logs",
+        "knowledge": "ines_dock_logs"
+      },
+      {
+        "id": "sq07_elias_dock_records",
+        "knowledge": "sq07_elias_dock_records"
+      }
+    ]
+  },
+  "q_sq09_off_contract": {
+    "category": "side",
+    "title": "quest.sq09_off_contract.title",
+    "summary": "quest.sq09_off_contract.summary",
+    "graph": {
+      "entry": "start"
+    },
+    "stages": [
+      {
+        "id": "start",
+        "text": "quest.sq09_off_contract.find_instruments",
+        "event": "fact:f_sq09_instruments_found",
+        "next": "tell_tarek"
+      },
+      {
+        "id": "tell_tarek",
+        "text": "quest.sq09_off_contract.tell_tarek",
+        "event": "fact:f_sq09_told_tarek",
+        "next": "admin_pending"
+      },
+      {
+        "id": "admin_pending",
+        "text": "quest.sq09_off_contract.admin_pending",
+        "cond": {
+          "flag": "f_sq09_admin_resolved"
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 30
+    },
+    "leads": [
+      {
+        "id": "sq09_instruments_lin",
+        "knowledge": "sq09_instruments_lin"
+      },
+      {
+        "id": "sq09_instruments_ines",
+        "knowledge": "sq09_instruments_ines"
+      },
+      {
+        "id": "sq09_instruments_grace",
+        "knowledge": "sq09_instruments_grace"
+      },
+      {
+        "id": "sq09_warehouse_duplicate",
+        "knowledge": "sq09_warehouse_duplicate"
+      },
+      {
+        "id": "sq09_dispatch_tag",
+        "knowledge": "sq09_dispatch_tag"
+      }
+    ]
+  },
+  "q_sq10_last_filter": {
+    "category": "side",
+    "title": "quest.sq10_last_filter.title",
+    "summary": "quest.sq10_last_filter.summary",
+    "stages": [
+      {
+        "event": "any:f_sq10_issued|f_sq10_refused",
+        "text": "quest.sq10_last_filter.talk_lin"
+      }
+    ],
+    "rewards": {
+      "xp": 20
+    }
+  },
+  "q_sq11_side_effects": {
+    "category": "side",
+    "title": "quest.sq11.title",
+    "summary": "quest.sq11.summary",
+    "graph": {
+      "entry": "emil"
+    },
+    "stages": [
+      {
+        "id": "emil",
+        "text": "quest.sq11.emil",
+        "cond": {
+          "any": [
+            {
+              "flag": "f_sq11_route_raul"
+            },
+            {
+              "flag": "f_sq11_route_lev"
+            }
+          ]
+        },
+        "branches": [
+          {
+            "cond": {
+              "flag": "f_sq11_route_raul"
+            },
+            "goto": "raul"
+          },
+          {
+            "cond": {
+              "flag": "f_sq11_route_lev"
+            },
+            "goto": "lev"
+          }
+        ]
+      },
+      {
+        "id": "raul",
+        "text": "quest.sq11.raul",
+        "cond": {
+          "flag": "f_sq11_raul_contact_found"
+        }
+      },
+      {
+        "id": "lev",
+        "text": "quest.sq11.lev",
+        "cond": {
+          "flag": "f_sq11_lev_contact_found"
+        },
+        "next": "lev_freeport"
+      },
+      {
+        "id": "lev_freeport",
+        "text": "quest.sq11.lev_freeport",
+        "cond": {
+          "flag": "f_sq11_freeport_contact_found"
+        }
+      }
+    ],
+    "leads": [
+      {
+        "id": "sq11_emil_raul",
+        "knowledge": "sq11_emil_raul"
+      },
+      {
+        "id": "sq11_emil_lev",
+        "knowledge": "sq11_emil_lev"
+      },
+      {
+        "id": "sq11_korda_freeport_heard",
+        "knowledge": "sq11_korda_freeport_heard"
+      },
+      {
+        "id": "sq11_korda_manifest",
+        "knowledge": "sq11_korda_manifest"
+      },
+      {
+        "id": "sq11_emil_lev_location",
+        "knowledge": "sq11_emil_lev_location"
+      }
+    ]
+  },
+  "q_sq01_shortage": {
+    "category": "side",
+    "title": "quest.sq01.title",
+    "summary": "quest.sq01.summary",
+    "stages": [
+      {
+        "text": "quest.sq01.investigate",
+        "cond": {
+          "flag": "f_sq01_resolved"
+        }
+      }
+    ],
+    "leads": [
+      {
+        "id": "sq01_signed",
+        "knowledge": "sq01_signed"
+      },
+      {
+        "id": "sq01_worker_order",
+        "knowledge": "sq01_worker_order"
+      },
+      {
+        "id": "sq01_worker_witness",
+        "knowledge": "sq01_worker_witness"
+      },
+      {
+        "id": "sq01_lucas_order",
+        "knowledge": "sq01_lucas_order"
+      },
+      {
+        "id": "sq01_duplicate",
+        "knowledge": "sq01_duplicate"
+      },
+      {
+        "id": "sq01_ledger_failed",
+        "knowledge": "sq01_ledger_failed"
+      },
+      {
+        "id": "sq01_freeport_shipping",
+        "knowledge": "sq01_freeport_shipping"
+      },
+      {
+        "id": "sq01_tarek_link",
+        "knowledge": "sq01_tarek_link"
+      },
+      {
+        "id": "sq01_manager_admission",
+        "knowledge": "sq01_manager_admission"
+      },
+      {
+        "id": "sq01_service_copy",
+        "knowledge": "sq01_service_copy"
+      },
+      {
+        "id": "sq01_physical_match",
+        "knowledge": "sq01_physical_match"
+      }
+    ]
+  },
+  "q_sq04_closed_airlock": {
+    "category": "side",
+    "title": "quest.sq04.title",
+    "summary": "quest.sq04.summary",
+    "graph": {
+      "entry": "investigate"
+    },
+    "stages": [
+      {
+        "id": "investigate",
+        "text": "quest.sq04.investigate",
+        "cond": {
+          "any": [
+            {
+              "flag": "f_sq04_bypass_known"
+            },
+            {
+              "flag": "f_sq04_rescue_done"
+            }
+          ]
+        },
+        "branches": [
+          {
+            "cond": {
+              "flag": "f_sq04_rescue_done"
+            },
+            "goto": "report"
+          },
+          {
+            "cond": {
+              "flag": "f_sq04_bypass_known"
+            },
+            "goto": "reserve"
+          }
+        ]
+      },
+      {
+        "id": "reserve",
+        "text": "quest.sq04.reserve",
+        "cond": {
+          "flag": "f_sq04_rescue_done"
+        },
+        "next": "report"
+      },
+      {
+        "id": "report",
+        "text": "quest.sq04.report",
+        "cond": {
+          "flag": "f_sq04_reported"
+        }
+      }
+    ],
+    "leads": [
+      {
+        "id": "sq04_panel_warning",
+        "knowledge": "sq04_panel_warning"
+      },
+      {
+        "id": "sq04_worker_warning",
+        "knowledge": "sq04_worker_warning"
+      },
+      {
+        "id": "sq04_failed_panel",
+        "knowledge": "sq04_failed_panel"
+      },
+      {
+        "id": "sq04_direct_event",
+        "knowledge": "sq04_direct_event"
+      },
+      {
+        "id": "sq04_reserve_event",
+        "knowledge": "sq04_reserve_event"
+      },
+      {
+        "id": "sq04_nav_connection",
+        "knowledge": "sq04_nav_connection"
+      },
+      {
+        "id": "sq04_maintenance_card",
+        "knowledge": "sq04_maintenance_card"
+      }
+    ]
+  },
+  "q_sq12_double_record": {
+    "category": "side",
+    "title": "quest.sq12.title",
+    "summary": "quest.sq12.summary",
+    "graph": {
+      "entry": "records"
+    },
+    "stages": [
+      {
+        "id": "records",
+        "text": "quest.sq12.records",
+        "cond": {
+          "all": [
+            {
+              "flag": "f_sq12_case_read"
+            },
+            {
+              "any": [
+                {
+                  "flag": "f_sq12_carrier"
+                },
+                {
+                  "flag": "f_sq12_cross"
+                },
+                {
+                  "flag": "f_sq12_medical"
+                }
+              ]
+            }
+          ]
+        },
+        "next": "report"
+      },
+      {
+        "id": "report",
+        "text": "quest.sq12.report",
+        "cond": {
+          "flag": "f_sq12_resolved"
+        }
+      }
+    ],
+    "leads": [
+      {
+        "id": "sq12_case",
+        "knowledge": "sq12_case"
+      },
+      {
+        "id": "sq12_cross",
+        "knowledge": "sq12_cross"
+      },
+      {
+        "id": "sq12_carrier",
+        "knowledge": "sq12_carrier"
+      },
+      {
+        "id": "sq12_claim",
+        "knowledge": "sq12_claim"
+      },
+      {
+        "id": "sq12_alias",
+        "knowledge": "sq12_alias"
+      },
+      {
+        "id": "sq12_medical",
+        "knowledge": "sq12_medical"
+      }
+    ]
+  }
 }

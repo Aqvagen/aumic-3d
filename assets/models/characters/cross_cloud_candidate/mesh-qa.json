@@ -1,0 +1,89 @@
+{
+  "accepted": true,
+  "before": {
+    "triangles": 1620877,
+    "vertices": 810435,
+    "bounds": [
+      [
+        -0.7684149742126465,
+        -0.18499107073865306,
+        -0.9502500223878283
+      ],
+      [
+        0.7688050270080566,
+        0.1854340423545783,
+        0.9502090190257555
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 9.254249397085652e-06,
+    "uvSeamVertices": 105456,
+    "boundaryEdges": 1,
+    "nonManifoldEdges": 2,
+    "regionTriangles": {
+      "left_hand": 51423,
+      "right_hand": 51295,
+      "left_elbow": 62409,
+      "right_elbow": 62465,
+      "knees": 204854,
+      "ankles": 181821,
+      "shoulders": 252115,
+      "head": 213904
+    }
+  },
+  "after": {
+    "triangles": 74999,
+    "vertices": 37496,
+    "bounds": [
+      [
+        -0.7684451341629028,
+        -0.1844915242412332,
+        -0.9501649668016496
+      ],
+      [
+        0.7689704895019531,
+        0.18621101917432958,
+        0.950228569459351
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 0.0,
+    "uvSeamVertices": 12832,
+    "boundaryEdges": 1,
+    "nonManifoldEdges": 2,
+    "regionTriangles": {
+      "left_hand": 6872,
+      "right_hand": 6918,
+      "left_elbow": 3759,
+      "right_elbow": 3789,
+      "knees": 13909,
+      "ankles": 11980,
+      "shoulders": 15122,
+      "head": 9051
+    }
+  },
+  "ratio": 0.046270630035468455,
+  "sampledSurfacePoints": 384,
+  "maxSurfaceDrift": 0.0017344515260798226,
+  "p95SurfaceDrift": 0.0006501354255966204,
+  "reversedSampleNormals": 1,
+  "collapseProtection": {
+    "invert": true,
+    "factor": 1.0,
+    "seam": 0.15,
+    "head": 0.25,
+    "joint": 0.35,
+    "hand": 0.65
+  },
+  "stagedMaps": {
+    "base": "model.png",
+    "normal": "model_normal.png",
+    "roughness": "model_roughness.png",
+    "metallic": "model_metallic.png"
+  },
+  "limitations": "Checks only summary distribution, UV degeneracy, boundary and sampled source surface; visual seam/fingers/joints still require review."
+}

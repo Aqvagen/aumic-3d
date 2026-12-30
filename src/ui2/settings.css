@@ -1,82 +1,98 @@
-/* =========================================================
-   ui2 · настройки и плеер. Перенесено из styles.css
-   (.p2d-rows/.p2d-row, .set-row, .mplayer, .mtrack) и режимов вида.
-   Своё: группы контролов (.p2d-group), безопасные зоны телефона
-   и узкая раскладка панели.
-   ========================================================= */
+/* Навигация и активная группа остаются в одной панели. */
+#settings2d {
+  --steel:var(--r7-seam);--paper:var(--r7-paper);--action:var(--r7-gold);--muted-ink:var(--r7-soft);
+}
+#settings2d .p2d-panel { width:900px;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--r7-face);border:1px solid var(--r7-edge);border-radius:4px;box-shadow:var(--r7-depth),0 24px 64px #0009 }
+#settings2d .p2d-head { background:var(--r7-face);border-color:var(--r7-edge) }
+#settings2d .p2d-head h2 { font:650 clamp(20px,1.4vw,24px)/1.2 var(--font-ui);letter-spacing:.035em }
+#settings2d .p2d-foot { background:var(--r7-inset);font:500 13px/1.3 var(--font-ui);letter-spacing:.015em }
+#settings2d :is(.btn,.p2d-close) { background:var(--r7-key);border-color:var(--r7-edge);border-radius:3px }
+#settings2d .btn-primary { background:var(--r7-pressed);border-color:var(--action);color:var(--action) }
+#settings2d :is(button,input,select):focus-visible { outline:var(--r7-ring);outline-offset:-3px }
+#settings2d .settings-layout {
+  display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  min-height:0;height:min(480px,60vh);
+}
+#settings2d .settings-tabs {
+  display:flex;flex-direction:column;gap:2px;padding:16px 0;
+  border-right:1px solid var(--steel);background:var(--r7-inset);overflow:auto;
+}
+#settings2d .settings-tab {
+  display:flex;align-items:center;gap:14px;padding:16px 20px;min-height:52px;
+  border:0;border-left:3px solid transparent;color:var(--muted-ink);background:transparent;
+  text-align:left;font:500 calc(var(--row-size) - 1px)/1.3 var(--font-ui);cursor:pointer;
+}
+#settings2d .settings-tab b { letter-spacing:.07em;font-weight:600;overflow-wrap:anywhere }
+#settings2d .settings-tab span { font:12px var(--font-mono);color:var(--r7-soft) }
+#settings2d .settings-tab:hover { background:var(--r7-key);color:var(--paper) }
+#settings2d .settings-tab[aria-selected=true] {
+  border-left-color:var(--action);background:var(--r7-pressed);color:var(--action);
+}
+#settings2d .settings-tab[aria-selected=true] span { color:inherit }
+#settings2d .p2d-rows { overflow:auto;overscroll-behavior:contain;padding:12px 24px 22px }
+#settings2d .p2d-rows[hidden] { display:none }
+#settings2d .p2d-row {
+  display:flex;align-items:center;gap:16px;min-height:68px;padding:12px 8px;
+  border-bottom:1px solid var(--steel);color:var(--paper);cursor:pointer;
+  font:500 var(--row-size)/1.4 var(--font-ui);
+}
+#settings2d .p2d-row:hover, #settings2d .p2d-row:focus-within { background:var(--r7-key) }
+#settings2d .p2d-row > span { flex:1;min-width:0;overflow-wrap:anywhere }
+#settings2d select {
+  width:220px;max-width:55%;min-height:42px;padding:8px 12px;
+  font:inherit;color:var(--paper);background:#101616;border:1px solid var(--r7-edge);border-radius:3px;
+}
+#settings2d input { accent-color:var(--action);cursor:pointer }
+#settings2d input[type=checkbox] { width:22px;height:22px;flex:none }
+#settings2d input[type=range] { min-width:0;width:46%;height:38px }
+#settings2d .p2d-row b, #settings2d #plVolVal { min-width:3ch;text-align:right;color:var(--action);font:14px var(--font-mono) }
 
-#settings2d{padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px))}
-#settings2d .p2d-panel{max-height:100%}
+#settings2d .mplayer { margin-top:18px;min-width:0 }
+#settings2d .mplayer__head {
+  display:flex;justify-content:space-between;gap:12px;
+  color:var(--r7-soft);font:550 13px/1.4 var(--font-ui);letter-spacing:.03em;
+}
+#settings2d .mplayer__now {
+  margin:8px 0 12px;color:var(--paper);font:600 calc(var(--row-size) + 3px)/1.35 var(--font-ui);overflow-wrap:anywhere;
+}
+#settings2d .mplayer__ctrl { display:flex;align-items:center;gap:6px;flex-wrap:wrap }
+#settings2d .mplayer__ctrl .btn { min-width:44px;min-height:44px }
+#settings2d .mplayer__vol {
+  display:flex;align-items:center;gap:10px;flex:1 1 270px;padding-inline:8px;
+  color:var(--muted-ink);font-size:14px;
+}
+#settings2d .mplayer__vol input { flex:1 }
+#settings2d .mplayer__list { display:grid;margin-top:12px;border-top:1px solid var(--steel) }
+#settings2d .mtrack {
+  display:grid;align-items:center;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;
+  padding:10px 12px;min-height:44px;cursor:pointer;text-align:left;background:transparent;
+  color:var(--muted-ink);font:500 calc(var(--row-size) - 1px)/1.35 var(--font-ui);
+  border:0;border-left:2px solid transparent;border-bottom:1px solid var(--r7-seam);
+}
+#settings2d .mtrack__t { overflow-wrap:anywhere }
+#settings2d :is(.mtrack__n,.mtrack__b) { font:12px var(--font-mono);color:var(--r7-soft) }
+#settings2d .mtrack:hover { background:var(--r7-key);color:var(--paper) }
+#settings2d .mtrack.on { background:var(--r7-pressed);border-left-color:var(--action);color:var(--paper) }
+#settings2d .mtrack.playing .mtrack__n { color:var(--action) }
 
-.p2d-group{padding:12px 12px 5px;font-family:var(--mono);font-size:9px;letter-spacing:.26em;
-  text-transform:uppercase;color:var(--amber-soft);border-bottom:1px solid var(--line-2);margin:2px 8px 0}
-.p2d-rows{display:flex;flex-direction:column;gap:2px;padding:10px 8px}
-.p2d-row{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:8px;
-  font:500 13px/1.2 var(--ui);letter-spacing:.06em;color:var(--dim);cursor:pointer}
-.p2d-row:hover{background:rgba(255,179,71,.07)}
-.p2d-row>span:first-child{flex:1 1 auto;min-width:150px}
-.p2d-row input[type=range]{flex:1 1 200px;min-width:120px;accent-color:var(--amber)}
-.p2d-row input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px}
-.p2d-row select{flex:0 0 190px;background:#0b0716;color:var(--warm);border:1px solid rgba(255,179,71,.3);
-  border-radius:6px;padding:7px 9px;font:500 12px var(--ui);max-width:none}
-.p2d-row b{font:500 11px/1 var(--ui);letter-spacing:.1em;color:var(--amber);min-width:30px;text-align:right}
-
-/* ── плеер ── */
-.mplayer{
-  display:flex;flex-direction:column;margin:8px;
-  border:1px solid var(--line-2);border-left:2px solid var(--amber);
-  background:linear-gradient(180deg,rgba(11,21,35,.9),rgba(6,12,22,.96));
-}
-.mplayer__head{
-  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  padding:10px 12px 7px;font-family:var(--mono);font-size:9px;letter-spacing:.26em;
-  text-transform:uppercase;color:var(--amber-soft);border-bottom:1px solid var(--line-2);
-}
-.mplayer__src{color:var(--faint);letter-spacing:.12em}
-.mplayer__now{
-  padding:9px 12px 4px;font-family:var(--ui);font-size:13.5px;color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.mplayer__ctrl{display:flex;align-items:center;gap:6px;padding:6px 12px 10px;flex-wrap:wrap}
-#ui2-screens .mplayer__ctrl .btn{padding:5px 10px!important;font-size:11px!important}
-#ui2-screens .mplayer__ctrl .btn:disabled{opacity:.4;cursor:default}
-.mplayer__vol{flex:1 1 150px;display:flex;align-items:center;gap:7px;padding:0 12px 10px;
-  font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
-.mplayer__vol input{flex:1 1 auto;accent-color:var(--amber);height:3px;min-width:60px}
-.mplayer__vol span{font-size:9.5px;color:var(--faint);min-width:26px;text-align:right}
-.mplayer__list{
-  max-height:196px;overflow-y:auto;padding:4px 6px 8px;display:flex;flex-direction:column;gap:3px;
-  border-top:1px solid var(--line-2);
-}
-.mtrack{
-  display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;
-  padding:7px 9px;border:1px solid transparent;border-left:2px solid rgba(111,227,255,.25);
-  background:rgba(10,20,32,.5);color:var(--dim);font:inherit;font-size:12px;text-align:left;cursor:pointer;
-  transition:background .15s,border-color .15s,color .15s;
-}
-.mtrack:hover{background:rgba(26,38,48,.8);border-left-color:var(--amber);color:#fff}
-.mtrack__n{font-family:var(--mono);font-size:9px;color:var(--faint)}
-.mtrack__t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mtrack__b{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--faint)}
-.mtrack.on{border-color:rgba(255,180,87,.3);border-left-color:var(--amber);background:rgba(255,180,87,.08);color:var(--warm)}
-.mtrack.playing .mtrack__n{color:var(--amber)}
-
-/* режимы вида: крупный шрифт, скан-линии */
+/* Существующие режимы вида. */
 body.big-font{font-size:17px}
 body.big-font #dlgText{font-size:16.5px}
 body.big-font .jr-item__t{font-size:15px}
-body.big-font .p2d-row{font-size:14.5px}
-body.big-font .mtrack{font-size:13.5px}
 
-/* ── телефон: панель уже, контролы не выпирают ── */
-@media (max-width:560px){
-  .p2d-rows{padding:6px 4px}
-  .p2d-row{gap:10px;padding:9px 8px;font-size:12.5px}
-  .p2d-row>span:first-child{min-width:0;flex:1 1 46%}
-  .p2d-row select{flex:1 1 48%;min-width:0;font-size:11.5px}
-  .p2d-row input[type=range]{flex:1 1 60px;min-width:60px}
-  .p2d-group{margin:2px 4px 0;padding:10px 8px 4px}
-  .mplayer{margin:4px}
-  .mplayer__now{font-size:12.5px}
-  .mplayer__list{max-height:150px}
+@media (max-width:740px) {
+  #settings2d .settings-layout { grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);height:min(570px,67vh) }
+  #settings2d .settings-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border:0 }
+  #settings2d .settings-tab { gap:8px;min-height:44px;padding:8px;font-size:13px }
+  #settings2d .settings-tab b { letter-spacing:.035em }
+  #settings2d .p2d-rows { padding:4px 12px 16px }
+  #settings2d .p2d-row { padding:10px 4px;gap:8px;min-height:56px }
+  #settings2d .p2d-row:has(select) { display:grid;grid-template-columns:minmax(0,1fr) }
+  #settings2d select { max-width:100%;width:100%;min-height:44px }
+}
+@media (max-height:490px) {
+  #settings2d .p2d-panel { display:block;overflow:auto }
+  #settings2d .settings-layout { height:auto;grid-template-rows:auto }
+  #settings2d .p2d-rows { overflow:visible }
 }

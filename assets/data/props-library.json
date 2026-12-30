@@ -1,5 +1,43 @@
 {
   "_comment": "Библиотека объектов: ключ = id определения. Объект комнаты берёт определение полем kind: { type: 'library', kind: 'table_metal' }. source.type 'json' → parts (коробки, как boxes у типа primitive); source.type 'glb' → url + scale (как у типа glb); source.type 'js' → file (имя кода в assets/props-code без .js, исполняет src/world/fabrics/jscode.js). Ключи с «_» — пояснения для людей, в игру не идут.",
+  "_finish": {
+    "_comment": "loc_main. Значения 0–1. Поля finish экземпляра заменяют одноимённые поля определения. finish: false отключает отделку.",
+    "defaults": {
+      "wear": 0.55,
+      "grime": 0.4,
+      "scratches": 0.45,
+      "edgeWear": 0.65,
+      "reflection": 0.5
+    },
+    "terminal": {
+      "wear": 0.4,
+      "grime": 0.28,
+      "reflection": 0.68
+    },
+    "locker": {
+      "wear": 0.38,
+      "grime": 0.23,
+      "scratches": 0.32
+    },
+    "crate": {
+      "wear": 0.72,
+      "scratches": 0.7,
+      "edgeWear": 0.85
+    },
+    "cover": {
+      "edgeWear": 0.8,
+      "scratches": 0.6
+    },
+    "barrier": {
+      "wear": 0.68,
+      "grime": 0.53,
+      "edgeWear": 0.82
+    },
+    "obstacle": {
+      "grime": 0.58,
+      "reflection": 0.36
+    }
+  },
   "cabinet_metal": {
     "name": "Металлический шкаф",
     "tags": [
@@ -172,6 +210,12 @@
     }
   },
   "arrival_checkpoint_kiosk": {
+    "finish": {
+      "profile": "arrival_checkpoint_kiosk",
+      "wear": 0.46,
+      "grime": 0.31,
+      "reflection": 0.64
+    },
     "name": "arrival_checkpoint_kiosk",
     "tags": [],
     "source": {
@@ -188,6 +232,9 @@
     }
   },
   "bench_locker_arrival": {
+    "finish": {
+      "profile": "bench_locker_arrival"
+    },
     "name": "bench_locker_arrival",
     "tags": [
       "шкаф",
@@ -199,6 +246,12 @@
     }
   },
   "supply_dispenser": {
+    "finish": {
+      "profile": "supply_dispenser",
+      "wear": 0.52,
+      "scratches": 0.6,
+      "reflection": 0.58
+    },
     "name": "Диспенсер припасов",
     "tags": [
       "диспенсер",
@@ -210,6 +263,12 @@
     }
   },
   "bioring_a1_unit": {
+    "finish": {
+      "profile": "bioring_a1_unit",
+      "grime": 0.48,
+      "wear": 0.37,
+      "reflection": 0.75
+    },
     "name": "Воздуходув",
     "tags": [
       "воздух",
@@ -221,6 +280,13 @@
     }
   },
   "grailtool_bench": {
+    "finish": {
+      "profile": "grailtool_bench",
+      "wear": 0.75,
+      "grime": 0.61,
+      "scratches": 0.8,
+      "edgeWear": 0.86
+    },
     "name": "Верстак",
     "tags": [
       "верстак",
@@ -233,6 +299,13 @@
     }
   },
   "tubular-transport-benches": {
+    "finish": {
+      "profile": "tubular-transport-benches",
+      "wear": 0.62,
+      "grime": 0.36,
+      "edgeWear": 0.76,
+      "reflection": 0.57
+    },
     "name": "Лавки зоны ожидания",
     "tags": [
       "мебель",
@@ -244,6 +317,13 @@
     }
   },
   "coreweave_os_board": {
+    "finish": {
+      "profile": "coreweave_os_board",
+      "grime": 0.25,
+      "wear": 0.32,
+      "scratches": 0.25,
+      "reflection": 0.6
+    },
     "name": "Табло прибытия",
     "tags": [
       "табло",
@@ -256,6 +336,18 @@
     }
   },
   "mycofarms-shelf-k2": {
+    "finish": {
+      "profile": "mycofarms-shelf-k2",
+      "wear": 0.48,
+      "grime": 0.68,
+      "reflection": 0.65,
+      "clusters": {
+        "capOpacity": 0.92,
+        "dropOpacity": 0.3,
+        "potStepM": 0.22,
+        "rimDepthM": 0.09
+      }
+    },
     "name": "Грибная ферма",
     "tags": [
       "корень",
@@ -265,6 +357,130 @@
     "source": {
       "type": "glb",
       "url": "assets/models/props/root/mycofarms-shelf-k2.glb"
+    }
+  },
+  "cocoon_table": {
+    "name": "Стол столовой",
+    "tags": [
+      "cocoon",
+      "интерьер"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-table-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_bench": {
+    "name": "Мягкая лавка",
+    "tags": [
+      "cocoon",
+      "интерьер"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-bench-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_berth_shell": {
+    "name": "Оболочка спального модуля",
+    "tags": [
+      "cocoon",
+      "интерьер"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-berth-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_privacy": {
+    "name": "Перегородка жилого сектора",
+    "tags": [
+      "cocoon",
+      "интерьер"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-privacy-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_chair": {
+    "name": "Стул",
+    "tags": [
+      "cocoon",
+      "интерьер",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-chair-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_locker": {
+    "name": "Личный шкафчик",
+    "tags": [
+      "cocoon",
+      "интерьер",
+      "хранение"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-locker-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_counter": {
+    "name": "Стойка",
+    "tags": [
+      "cocoon",
+      "интерьер",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-counter-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_counter_corner": {
+    "name": "Угловая стойка",
+    "tags": [
+      "cocoon",
+      "интерьер",
+      "мебель"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-counter-corner-c01.glb",
+      "scale": 1
+    }
+  },
+  "cocoon_water_distribution": {
+    "name": "Локальный распределитель воды",
+    "tags": [
+      "станция",
+      "оборудование"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/cocon/cocoon-water-distribution-c01.glb",
+      "scale": 1
+    }
+  },
+  "heart_workstation": {
+    "name": "Рабочая станция связи",
+    "tags": [
+      "станция",
+      "оборудование"
+    ],
+    "source": {
+      "type": "glb",
+      "url": "assets/models/props/heart/heart-workstation-c01.glb",
+      "scale": 1
     }
   }
 }

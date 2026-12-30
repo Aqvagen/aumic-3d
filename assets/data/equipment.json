@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "compatibility": {
+    "light": {
+      "light": {},
+      "medium": { "attrs": { "body": -1, "reflex": -1 } },
+      "heavy": { "attrs": { "body": -2, "reflex": -2 } }
+    },
+    "medium": {
+      "light": {},
+      "medium": {},
+      "heavy": { "ap": -2, "initiative": -2 }
+    },
+    "heavy": {
+      "light": { "defense": -2, "resistPP": -25 },
+      "medium": {},
+      "heavy": {}
+    }
+  },
+  "sets": {
+    "flex": {
+      "thresholds": {
+        "3": { "attrs": { "reflex": 1 }, "effects": [{ "id": "set_attr_reflex", "value": 1 }] },
+        "4": { "attrs": { "perception": 1 }, "effects": [{ "id": "set_attr_perception", "value": 1 }, { "id": "first_enemy_reaction_aim_penalty", "value": -2, "oncePerTurn": true }] },
+        "5": { "attrs": {}, "effects": [{ "id": "after_attack_free_move", "value": 2, "unit": "m", "oncePerTurn": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "first_move_before_attack_free", "value": 10, "unit": "m", "splitAllowed": true }] }
+      }
+    },
+    "ap": {
+      "thresholds": {
+        "3": { "attrs": { "perception": 1 }, "effects": [{ "id": "set_attr_perception", "value": 1 }] },
+        "4": { "attrs": { "reflex": 1 }, "effects": [{ "id": "set_attr_reflex", "value": 1 }, { "id": "damage_vs_negative_status_target", "value": 1 }] },
+        "5": { "attrs": {}, "effects": [{ "id": "negative_status_combo_extra_damage", "dice": "1d4", "asStatus": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "first_negative_status_extra_missing_combo_component", "duration": 1, "oncePerTurn": true, "noRecursion": true }] }
+      }
+    },
+    "monolith": {
+      "thresholds": {
+        "3": { "attrs": { "body": 1 }, "effects": [{ "id": "set_attr_body", "value": 1 }] },
+        "4": { "attrs": { "will": 1 }, "effects": [{ "id": "set_attr_will", "value": 1 }, { "id": "below_half_hp_dr", "thresholdPercent": 50, "value": 1 }] },
+        "5": { "attrs": {}, "effects": [{ "id": "first_incoming_crit_damage_reduction", "value": 25, "unit": "percent", "oncePerRound": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "stack_dr_after_hits", "perHit": 1, "max": 3, "untilNextTurn": true }] }
+      }
+    },
+    "lavoisier": {
+      "thresholds": {
+        "3": { "attrs": { "will": 1 }, "effects": [{ "id": "set_attr_will", "value": 1 }] },
+        "4": { "attrs": { "tech": 1 }, "effects": [{ "id": "set_attr_tech", "value": 1 }, { "id": "resist_thermal_chemical", "value": 15, "unit": "pp" }] },
+        "5": { "attrs": {}, "effects": [{ "id": "dot_duration_self", "value": -1, "min": 1, "incoming": ["burning", "toxin"] }, { "id": "direct_dot_duration", "value": 1, "statuses": ["burning", "toxin"], "excludeFields": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "immune_to_own_fire_acid_zones", "value": true }] }
+      }
+    },
+    "kepler": {
+      "thresholds": {
+        "3": { "attrs": { "perception": 1 }, "effects": [{ "id": "set_attr_perception", "value": 1 }, { "id": "weapon_range", "value": 1, "unit": "m" }] },
+        "4": { "attrs": { "reflex": 1 }, "effects": [{ "id": "set_attr_reflex", "value": 1 }, { "id": "damage_distance_10m", "value": 2 }] },
+        "5": { "attrs": {}, "effects": [{ "id": "crit_threshold_distance_stationary", "threshold": 18, "distance": 10, "stationary": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "crit_damage_distance_10m_multiplier", "multiplier": 3 }] }
+      }
+    },
+    "maul": {
+      "thresholds": {
+        "3": { "attrs": { "body": 1 }, "effects": [{ "id": "set_attr_body", "value": 1 }] },
+        "4": { "attrs": { "reflex": 1 }, "effects": [{ "id": "set_attr_reflex", "value": 1 }, { "id": "melee_damage", "value": 1 }] },
+        "5": { "attrs": {}, "effects": [{ "id": "sequential_melee_hit_damage", "perHit": 1, "max": 3, "sameTarget": true, "resetOnTurnEnd": true }] },
+        "6": { "attrs": {}, "effects": [{ "id": "repeated_melee_attack_ap_reduction", "value": 1, "min": 1, "sameTarget": true, "afterFirstHit": true }] }
+      }
+    }
+  },
+  "items": {
+    "suit_transit": { "kind": "suit", "slot": "body", "suitType": "light", "initiative": 1, "set": null, "effects": [{ "id": "suit_initiative", "value": 1 }] },
+    "suit_evam4": { "kind": "suit", "slot": "body", "suitType": "medium", "initiative": 0, "set": null, "effects": [] },
+    "suit_goliath": { "kind": "suit", "slot": "body", "suitType": "heavy", "initiative": -2, "set": null, "effects": [{ "id": "suit_initiative", "value": -2 }] },
+
+    "layer_foundation": { "kind": "layer", "slot": "layer", "layerType": "light", "def": 0, "dr": 1, "resist": { "chemical": 15 }, "set": null, "effects": [{ "id": "resist_chemical", "value": 15, "unit": "percent" }] },
+    "layer_flex": { "kind": "layer", "slot": "layer", "layerType": "light", "def": 2, "dr": 0, "initiative": 1, "set": "flex", "effects": [{ "id": "equip_initiative", "value": 1 }] },
+    "layer_stp3": { "kind": "layer", "slot": "layer", "layerType": "light", "def": 1, "dr": 0, "resist": { "acoustic": 25, "chemical": 15 }, "set": null, "effects": [{ "id": "resist_acoustic", "value": 25, "unit": "percent" }, { "id": "resist_chemical", "value": 15, "unit": "percent" }] },
+    "layer_ap6": { "kind": "layer", "slot": "layer", "layerType": "medium", "def": 1, "dr": 2, "resist": { "kinetic": 25 }, "set": "ap", "effects": [{ "id": "resist_kinetic", "value": 25, "unit": "percent" }] },
+    "layer_seal": { "kind": "layer", "slot": "layer", "layerType": "medium", "def": 1, "dr": 1, "resist": { "chemical": 50 }, "set": null, "effects": [{ "id": "resist_chemical", "value": 50, "unit": "percent" }, { "id": "incoming_toxin_duration", "value": -1, "min": 1 }] },
+    "layer_th9": { "kind": "layer", "slot": "layer", "layerType": "medium", "def": 1, "dr": 1, "resist": { "thermal": 50, "tech": 25 }, "set": null, "effects": [{ "id": "resist_thermal", "value": 50, "unit": "percent" }, { "id": "resist_tech", "value": 25, "unit": "percent" }, { "id": "incoming_burning_duration", "value": -1, "min": 1 }] },
+    "layer_lavoisier": { "kind": "layer", "slot": "layer", "layerType": "medium", "def": 1, "dr": 1, "resist": { "thermal": 25, "chemical": 25 }, "set": "lavoisier", "effects": [{ "id": "resist_thermal", "value": 25, "unit": "percent" }, { "id": "resist_chemical", "value": 25, "unit": "percent" }] },
+    "layer_monolith": { "kind": "layer", "slot": "layer", "layerType": "heavy", "def": 2, "dr": 3, "resist": { "kinetic": 35, "tech": 25 }, "set": "monolith", "effects": [{ "id": "resist_kinetic", "value": 35, "unit": "percent" }, { "id": "resist_tech", "value": 25, "unit": "percent" }] },
+    "layer_bulwark": { "kind": "layer", "slot": "layer", "layerType": "heavy", "def": 3, "dr": 2, "resist": { "kinetic": 40 }, "set": null, "effects": [{ "id": "resist_kinetic", "value": 40, "unit": "percent" }] },
+    "layer_faraday": { "kind": "layer", "slot": "layer", "layerType": "heavy", "def": 1, "dr": 2, "resist": { "tech": 50, "acoustic": 25 }, "set": null, "effects": [{ "id": "resist_tech", "value": 50, "unit": "percent" }, { "id": "resist_acoustic", "value": 25, "unit": "percent" }] },
+    "layer_kepler": { "kind": "layer", "slot": "layer", "layerType": "light", "def": 0, "dr": 0, "initiative": 2, "set": "kepler", "effects": [{ "id": "equip_initiative", "value": 2 }] },
+    "layer_maul": { "kind": "layer", "slot": "layer", "layerType": "heavy", "def": 2, "dr": 2, "resist": { "kinetic": 25, "acoustic": 15 }, "set": "maul", "effects": [{ "id": "resist_kinetic", "value": 25, "unit": "percent" }, { "id": "resist_acoustic", "value": 15, "unit": "percent" }] },
+
+    "head_flex": { "kind": "head", "slot": "head", "set": "flex", "effects": [{ "id": "observe_range", "value": 3, "unit": "m" }] },
+    "head_ap": { "kind": "head", "slot": "head", "set": "ap", "effects": [{ "id": "hit_vs_negative_status_target", "value": 1 }] },
+    "head_monolith": { "kind": "head", "slot": "head", "set": "monolith", "effects": [{ "id": "status_resist_stunned", "value": 2 }] },
+    "head_lavoisier": { "kind": "head", "slot": "head", "set": "lavoisier", "effects": [{ "id": "dot_tick_damage_reduction", "value": 1, "min": 0, "statuses": ["burning", "toxin"] }] },
+    "head_cf9000": { "kind": "head", "slot": "head", "set": null, "effects": [{ "id": "disoriented_hit_penalty_replacement", "from": -2, "to": -1 }] },
+    "head_optic7": { "kind": "head", "slot": "head", "set": null, "effects": [{ "id": "hit_ranged", "value": 1 }] },
+    "head_vmh08": { "kind": "head", "slot": "head", "resist": { "acoustic": 25 }, "set": null, "effects": [{ "id": "resist_acoustic", "value": 25, "unit": "percent" }] },
+    "head_stv3": { "kind": "head", "slot": "head", "initiative": 2, "set": null, "effects": [{ "id": "equip_initiative", "value": 2 }] },
+    "head_gtbr04": { "kind": "head", "slot": "head", "set": null, "effects": [{ "id": "incoming_toxin_duration", "value": -1, "min": 1 }] },
+    "head_kepler": { "kind": "head", "slot": "head", "set": "kepler", "effects": [{ "id": "hit_distance_10m", "value": 1 }] },
+    "head_maul": { "kind": "head", "slot": "head", "set": "maul", "effects": [{ "id": "hit_melee", "value": 1 }] },
+
+    "implant_flex": { "kind": "implant", "slot": "implant", "set": "flex", "effects": [{ "id": "after_move_first_attack_damage", "metres": 3, "value": 1 }] },
+    "implant_ap": { "kind": "implant", "slot": "implant", "set": "ap", "effects": [{ "id": "first_negative_status_duration", "value": 1, "excludes": ["stunned", "pinned", "hacked"] }] },
+    "implant_monolith": { "kind": "implant", "slot": "implant", "set": "monolith", "effects": [{ "id": "stunned_ap_floor", "value": 2, "oncePerBattle": true }] },
+    "implant_lavoisier": { "kind": "implant", "slot": "implant", "set": "lavoisier", "effects": [{ "id": "first_direct_dot_extra_tick", "statuses": ["burning", "toxin"] }] },
+    "suppression_module": { "kind": "implant", "slot": "implant", "set": null, "effects": [{ "id": "weapon_hit_status", "status": "suppressed", "duration": 1 }], "onHitStatuses": [{ "status": "suppressed", "duration": 1 }] },
+    "implant_n42": { "kind": "implant", "slot": "implant", "set": null, "effects": [{ "id": "reroll_status_resist_fumble", "oncePerBattle": true }] },
+    "implant_mr3": { "kind": "implant", "slot": "implant", "set": null, "effects": [{ "id": "below_half_hp_next_turn_ap", "thresholdPercent": 50, "value": 2, "once": true }] },
+    "implant_k9": { "kind": "implant", "slot": "implant", "set": null, "effects": [{ "id": "first_kill_reduce_cooldowns", "value": 1, "oncePerBattle": true }] },
+    "implant_vita6": { "kind": "implant", "slot": "implant", "set": null, "effects": [{ "id": "after_heal_dr", "value": 1, "untilNextTurn": true }] },
+    "implant_nexus": { "kind": "implant", "slot": "implant", "set": null, "rarity": "rare", "attrs": { "tech": 1 }, "effects": [{ "id": "set_attr_tech", "value": 1 }, { "id": "hack_success_extra_duration", "value": 1 }] },
+    "implant_homeostat": { "kind": "implant", "slot": "implant", "set": null, "rarity": "rare", "effects": [{ "id": "low_hp_start_turn_heal_percent", "thresholdPercent": 25, "healPercent": 20, "oncePerBattle": true }] },
+    "implant_switch": { "kind": "implant", "slot": "implant", "set": null, "rarity": "rare", "effects": [{ "id": "first_weapon_switch_ap_cost", "value": 0 }] },
+    "implant_kepler": { "kind": "implant", "slot": "implant", "set": "kepler", "effects": [{ "id": "full_hp_target_damage_distance_10m", "value": 2 }] },
+    "implant_maul": { "kind": "implant", "slot": "implant", "set": "maul", "effects": [{ "id": "melee_damage_vs_pinned_or_stunned", "value": 2 }] },
+
+    "belt_flex": { "kind": "belt", "slot": "belt", "set": "flex", "effects": [{ "id": "move_6m_cooldown_reduction", "metres": 6, "value": 1, "oncePerTurn": true }] },
+    "belt_ap": { "kind": "belt", "slot": "belt", "set": "ap", "effects": [{ "id": "hostile_status_resist_dc", "value": 1 }] },
+    "belt_monolith": { "kind": "belt", "slot": "belt", "set": "monolith", "effects": [{ "id": "consumable_chance_not_spent", "percent": 50 }] },
+    "belt_lavoisier": { "kind": "belt", "slot": "belt", "set": "lavoisier", "effects": [{ "id": "own_grenade_zone_duration", "value": 1 }] },
+    "belt_medb4": { "kind": "belt", "slot": "belt", "set": null, "effects": [{ "id": "medkit_ap_cost", "value": -1, "min": 1 }] },
+    "belt_stb8": { "kind": "belt", "slot": "belt", "set": null, "effects": [{ "id": "grenade_throw_range", "value": 2, "unit": "m" }] },
+    "belt_utility": { "kind": "belt", "slot": "belt", "set": null, "effects": [{ "id": "shove_push_distance", "value": 1, "unit": "m" }] },
+    "belt_dose2": { "kind": "belt", "slot": "belt", "set": null, "effects": [{ "id": "stimulator_next_turn_ap", "from": 1, "to": 2 }] },
+    "belt_gemini": { "kind": "belt", "slot": "belt", "set": null, "rarity": "rare", "effects": [{ "id": "ally_medkit_heal_self_percent", "percent": 50 }] },
+    "belt_salvager": { "kind": "belt", "slot": "belt", "set": null, "rarity": "rare", "effects": [{ "id": "victory_refund_random_spent_consumable", "count": 1 }] },
+    "belt_kepler": { "kind": "belt", "slot": "belt", "set": "kepler", "effects": [{ "id": "weapon_range_stationary", "value": 2, "unit": "m" }] },
+    "belt_maul": { "kind": "belt", "slot": "belt", "set": "maul", "effects": [{ "id": "after_shove_melee_damage", "value": 2 }] },
+
+    "acc_flex_a2": { "kind": "accessory", "slot": "accessory", "set": "flex", "effects": [{ "id": "enemy_reaction_damage", "value": -25, "unit": "percent" }] },
+    "acc_flex_r2": { "kind": "accessory", "slot": "accessory", "set": "flex", "effects": [{ "id": "after_weapon_switch_first_attack_hit", "value": 1 }] },
+    "acc_ap_a6": { "kind": "accessory", "slot": "accessory", "set": "ap", "effects": [{ "id": "damage_vs_target_two_negative_statuses", "value": 1 }] },
+    "acc_ap_a7": { "kind": "accessory", "slot": "accessory", "set": "ap", "effects": [{ "id": "crit_applies_marked", "duration": 2 }] },
+    "acc_monolith_a12": { "kind": "accessory", "slot": "accessory", "set": "monolith", "effects": [{ "id": "incoming_area_damage", "value": -25, "unit": "percent" }] },
+    "acc_monolith_r12": { "kind": "accessory", "slot": "accessory", "set": "monolith", "effects": [{ "id": "stack_damage_after_hits", "perHit": 1, "max": 3, "expiresAfterAttack": true }] },
+    "acc_lavoisier_a18": { "kind": "accessory", "slot": "accessory", "set": "lavoisier", "resist": { "thermal": 10, "chemical": 10 }, "effects": [{ "id": "resist_thermal_chemical", "value": 10, "unit": "pp" }] },
+    "acc_lavoisier_r18": { "kind": "accessory", "slot": "accessory", "set": "lavoisier", "effects": [{ "id": "damage_vs_burning_with_chemical_or_toxin_with_thermal", "value": 2 }] },
+    "acc_kepler_a21": { "kind": "accessory", "slot": "accessory", "set": "kepler", "effects": [{ "id": "crit_damage_bonus", "value": 2 }] },
+    "acc_kepler_r21": { "kind": "accessory", "slot": "accessory", "set": "kepler", "effects": [{ "id": "ranged_kill_restore_ap", "value": 1, "distance": 10 }] },
+    "acc_maul_a16": { "kind": "accessory", "slot": "accessory", "set": "maul", "effects": [{ "id": "melee_damage_per_metre_since_turn_or_attack", "value": 0.5, "resetAfterAttack": true }] },
+    "acc_maul_r16": { "kind": "accessory", "slot": "accessory", "set": "maul", "effects": [{ "id": "melee_hit_vs_ranged_weapon", "value": 3 }] },
+
+    "acc_hemo3": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "incoming_bleeding_duration", "value": -1, "min": 1 }] },
+    "acc_a117": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "reaction_attack_damage", "value": 1 }] },
+    "acc_lv426": { "kind": "accessory", "slot": "accessory", "set": null, "resist": { "chemical": 15 }, "effects": [{ "id": "resist_chemical", "value": 15, "unit": "pp" }] },
+    "acc_relay4": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "healing_ability_range", "value": 1, "unit": "m" }] },
+    "acc_cq47": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "point_blank_penalty_removed", "value": true }] },
+    "acc_pen4": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "attacks_ignore_dr", "value": 1 }] },
+    "acc_e84": { "kind": "accessory", "slot": "accessory", "set": null, "resist": { "tech": 20 }, "effects": [{ "id": "resist_tech", "value": 20, "unit": "pp" }] },
+    "acc_phoenix": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "revived_ally_hp_percent", "value": 100 }] },
+    "acc_gtb_s3": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "first_ally_heal_cleanse_statuses", "value": 1, "oncePerBattle": true }] },
+    "acc_cf_t04": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "shove_collision_damage", "dice": "1d4" }] },
+    "acc_los3": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "hit_target_in_cover", "value": 1 }] },
+    "acc_service2": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "skill_out_of_combat_tech", "value": 1 }] },
+    "acc_social4": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "dialog_check_charisma", "value": 1 }] },
+    "acc_fp_k2": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "first_successful_hack_ap", "value": 1, "oncePerBattle": true }] },
+    "acc_st_e6": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "escape_distance_reduction", "value": 2, "unit": "m" }] },
+    "acc_hd_charge3": { "kind": "accessory", "slot": "accessory", "set": null, "effects": [{ "id": "first_overload_ap_penalty", "value": -1, "oncePerBattle": true }] }
+  }
+}

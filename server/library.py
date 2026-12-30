@@ -155,6 +155,10 @@ def serve_save_library(handler, data):
         handler._json(409, {"ok": False, "error": str(err)})
         return
     known = lib_id in library
+    # Форма меняет только имя, теги и источник. Сохраняем отделку и при смене id.
+    previous = library.get(lib_id)
+    if isinstance(previous, dict) and "finish" in previous:
+        entry["finish"] = previous["finish"]
     renaming = new_id != lib_id
     # Занятый id — отказ до записи: чужое определение не затирается.
     if renaming and new_id in library:

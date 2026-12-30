@@ -196,7 +196,83 @@
       "heightDeg": 4
     }
   },
+  "stationVoid": {
+    "pitch": 4.65, "wallOffset": 6.8, "wellDepth": 19, "outerOffset": 15.5,
+    "tiers": [-5.4, -10.3, -15.6],
+    "frame": "#384449", "skin": "#444e51", "rim": "#687175",
+    "pipe": "#645748", "shaft": "#202c32", "gap": "#121e23",
+    "lamp": "#ffb773", "pilot": "#c2dfdf", "emission": 2.35,
+    "skinTileM": 0.67, "normalStrength": 0.64, "joint": "#182124",
+    "cast": "#576064", "collar": "#746e63", "boot": "#252d30"
+  },
+  "passage": {
+    "reachM": 5.2, "cutM": 0.7, "heightM": 3, "underM": 0.42,
+    "door": { "widthM": 3, "bays": 4 },
+    "airlock": { "widthM": 3.4, "bays": 3 },
+    "lift": { "widthM": 3.6, "bays": 2 }
+  },
+  "terminalHall": {
+    "model": "r7gate.glb", "gain": 0.64,
+    "haze": "#27373f", "hazeStartM": 1.5, "hazeEndM": 15, "hazeMix": 0.62
+  },
+  "r7Slice": {
+    "room": "loc_main",
+    "model": "r7slice.glb", "bake": "r7bake.png",
+    "roomModel": "r7room.glb", "roomBake": "r7room.png",
+    "warm": [2.54, 0.89, 0.183], "cool": [0.62, 1.16, 1.76],
+    "ao": 0.97,
+    "threshold": { "size": [1.25, 0.06, 0.68], "position": [0, 0.03, 4.83] },
+    "emission": { "Warm": 2.46, "Cool": 2.07 },
+    "tread": { "color": "#65777f", "roughness": 1.32, "metalness": 0.79, "normal": 0.27,
+      "film": 0.82, "streak": 0.56, "spread": 0.28 },
+    "surfaces": {
+      "steel": { "prefix": "img/r7slice-steel", "roughness": 1.19, "metalness": 0.96, "gain": 0.84, "normal": 0.39 },
+      "paint": { "prefix": "img/r7slice-paint", "roughness": 0.84, "metalness": 1, "gain": 0.98, "normal": 0.71 }
+    },
+    "finishes": {
+      "SteelGun": { "roughness": 1.39, "metalness": 0.87, "gain": 0.96, "normal": 0.25 },
+      "SteelCopper": { "roughness": 1.09, "metalness": 0.91, "gain": 1.08, "normal": 0.28 },
+      "PaintDark": { "roughness": 1.03, "gain": 1.28 },
+      "PaintOchre": { "roughness": 0.79, "gain": 1.56 }
+    },
+    "header": {
+      "position": [0, 2.53, 4.29], "aim": [-0.38, 0, 3.38],
+      "color": "#c1e2f6", "intensity": 5.4, "distance": 4.45, "angle": 0.87,
+      "penumbra": 0.72, "shadowMap": 512, "near": 0.09,
+      "bias": -0.00042, "normalBias": 0.009
+    },
+    "jamb": {
+      "positions": [[-0.91, 1.45, 4.318], [0.91, 1.45, 4.318]],
+      "color": "#ff993e", "intensity": 0.73, "distance": 2.32
+    }
+  },
   "deckReflection": {
+    "grade": { "shadowGain": 0.16, "highlightRollOff": 0.43, "chroma": 0.99, "cyanShoulder": 0.68, "bloomScale": 0.43,
+      "hazeDensity": 0.034, "hazeColor": "#495d69", "midtoneGain": 0.17, "scatterGain": 1.08,
+      "contactGain": 1.14, "fxaaContrast": 0.098 },
+    "intake": {
+      "_note": "Отпечатки существующих приборов на палубе. Смещение от лампы X/Z и полуоси в метрах, поворот от +X в градусах, вклад в линейный RGB. Последняя пара — шаг и контраст отсекателей.",
+      "base": [0.77,0.81,0.85],
+      "pools": {
+        "workbench": [[-0.32,1.48],[2.52,2.13],0,[0.59,0.34,0.14]],
+        "north": [[0,1.15],[1.72,1.73],0,[0.32,0.22,0.12]],
+        "aisle": [[-0.71,-0.42],[2.94,5.14],4,[0.17,0.22,0.25]],
+        "exam_work": [[0.44,0.12],[2.15,2.06],-9,[0.18,0.41,0.42]],
+        "exam_entry": [[-0.26,-0.12],[3.62,1.87],-12,[0.14,0.32,0.34]],
+        "mira_work": [[-0.09,0.18],[2.49,2.16],7,[0.52,0.35,0.19]],
+        "office_entry": [[-0.85,-0.28],[2.92,1.68],-4,[0.38,0.27,0.13]],
+        "east": [[-1.77,0.03],[4.15,1.61],7,[0.18,0.27,0.37],[0.83,0.18]],
+        "access": [[-0.11,0.42],[1.94,3.03],-4,[0.37,0.21,0.09]],
+        "corner_west": [[1.28,-0.06],[2.97,1.84],-16,[0.41,0.22,0.085],[0.71,0.16]],
+        "corner_south": [[0.24,-0.82],[2.78,1.92],-12,[0.16,0.24,0.28]],
+        "south": [[-0.56,-1.68],[4.52,2.84],-23,[0.16,0.26,0.31],[0.94,0.15]]
+      },
+      "beams": {
+        "workbench": [0.78,0.88], "mira_work": [0.77,0.68],
+        "exam_work": [0.73,0.66], "east": [0.83,0.92], "access": [0.81,0.89]
+      },
+      "airflow": { "access": 22, "east": 19, "aisle": 17 }
+    },
     "environment": {
       "base": { "color": "#61696b", "intensity": 1.04, "groundDim": 0.61 },
       "warm": { "color": "#ffdfb6", "intensity": 2.28, "azimuthDeg": 37, "elevationDeg": 51, "spreadDeg": 42, "falloff": 2 },
@@ -210,31 +286,32 @@
       { "azimuthDeg": -24, "elevationDeg": -17, "width": 5, "height": 26, "color": "#c4dce1", "intensity": 2.2 },
       { "azimuthDeg": 153, "elevationDeg": -21, "width": 6, "height": 28, "color": "#ffe9c9", "intensity": 1.6 }
     ],
-    "actors": { "max": true },
-    "actorColor": "#253341",
-    "actorParts": [
-      [0, 1.68, 0.15, 0.18, 0.16], [0, 1.15, 0.33, 0.5, 0.21],
-      [-0.14, 0.42, 0.13, 0.45, 0.14], [0.14, 0.42, 0.13, 0.45, 0.14]
-    ],
+    "actors": { "max": true, "opt": true },
+    "figure": {
+      "radiusM": 1.35, "centerM": 0.94, "motionM": 0.023, "turnRad": 0.065,
+      "poseM": 0.14, "fill": 0.78, "diffuse": 0.63, "bounceGain": 2.4
+    },
+    "film": { "roughSpread": 0.34, "dampSpread": 0.009, "maxHeightM": 2.6, "warp": 0.39 },
     "probeDensity": 16,
-    "contactHeight": 0.48,
+    "contactHeight": 0.38,
     "bounce": 0.42,
     "floorAlbedo": "#99a6ae",
     "wallAlbedo": "#708093",
     "spreadM": 1.8,
     "softnessM": 0.23,
     "stripFlux": 1.25,
+    "movingShadowMs": 48,
     "idleShadowMs": 185,
     "minReflectionMs": 42,
     "room": "loc_main",
-    "width": { "potato": 0, "opt": 384, "max": 640 },
-    "maxTriangles": 17500,
+    "width": { "potato": 0, "opt": 512, "max": 640 },
+    "maxTriangles": 150000,
     "minAreaM2": 0.00115,
     "tolerancePx": 0.32,
     "maxMeshTriangles": 12000,
     "baseTolerance": 0.025,
-    "screenCoverage": 0.16,
-    "strength": 0.58,
+    "screenCoverage": 0.21,
+    "strength": 0.76,
     "body": 0.16,
     "emission": 0.58,
     "screen": "#9bd3da"
@@ -242,6 +319,67 @@
   "lighting3": {
     "_comment": "Свет из трёх уровней: key — снаружи кадра, strips — встроен в стены, accents — в объектах. Ни одной лампы над полом.",
     "arrival": {
+      "roomRig": {
+        "loc_arena_builds": {
+          "_note": "Секция проверки приводов. Рабочие пучки на парный и одиночный стенды, рассеянный боковой свет на обоих концах полосы. Линейные приборы только над и под общей шиной.",
+          "key": { "azimuth": 32, "angle": 59, "color": "#e3edf2", "intensity": 2.31 },
+          "ambient": { "color": "#c2ced6", "intensity": 0.2 },
+          "hemi": { "sky": "#d5e0e2", "ground": "#a99a8c", "intensity": 0.93 },
+          "strips": { "sides": ["n"], "insetM": 3.65, "color": "#efdbb8", "intensity": 0.63, "lowerGain": 0.26, "lightScale": 0.22 },
+          "warm": {
+            "overrides": {
+              "workbench": { "x": -0.1, "z": -0.64, "drop": 0.16, "aimX": 0, "aimZ": -0.69, "angle": 1.22, "penumbra": 0.47, "color": "#ffe0ad", "intensity": 18.6, "distance": 6.8, "decay": 1.8 },
+              "access": { "x": -0.2, "z": 0.67, "drop": 0.2, "aimX": 0, "aimZ": 0.9, "angle": 1.06, "penumbra": 0.56, "color": "#ffdfae", "intensity": 12.4, "distance": 5.7, "decay": 1.8 },
+              "corner_west": { "x": -0.77, "z": -0.24, "drop": 0.67, "color": "#c6dcea", "intensity": 7.2, "distance": 5.8, "decay": 2 },
+              "corner_south": { "x": 0.69, "z": -0.1, "drop": 0.51, "color": "#c6dcea", "intensity": 8.1, "distance": 6.5, "decay": 2 }
+            }
+          }
+        },
+        "loc_arena_ares": {
+          "_note": "Поперечный рабочий свет над парами опор, тёплый отсвет у фильтров торцевых переборок. Штатные четыре прибора и дальние полосы.",
+          "key": { "azimuth": 57, "angle": 52, "color": "#f9edd7", "intensity": 2.22 },
+          "ambient": { "color": "#bfcdd4", "intensity": 0.21 },
+          "hemi": { "sky": "#ccdeea", "ground": "#ada093", "intensity": 0.96 },
+          "strips": { "color": "#c5d9d7", "intensity": 0.57, "lowerGain": 0.37, "lightScale": 0.24, "insetM": 0.4 },
+          "warm": {
+            "overrides": {
+              "workbench": { "x": -0.2, "z": -0.47, "drop": 0.17, "aimX": 1.15, "aimZ": 1.45, "angle": 1.03, "penumbra": 0.71, "intensity": 14.7, "distance": 6.4, "decay": 2, "color": "#c3dfe6" },
+              "access": { "x": 0.2, "z": 0.47, "drop": 0.17, "aimX": -1.15, "aimZ": -1.45, "angle": 1.03, "penumbra": 0.71, "intensity": 14.7, "distance": 6.4, "decay": 2, "color": "#c3dfe6" },
+              "corner_west": { "x": -0.87, "z": 0, "drop": 0.86, "color": "#ffd098", "intensity": 7.8, "distance": 5.6, "decay": 2 },
+              "corner_south": { "x": 0.87, "z": 0, "drop": 0.86, "color": "#ffd098", "intensity": 7.8, "distance": 5.6, "decay": 2 }
+            }
+          }
+        },
+        "loc_main": {
+          "_note": "Холодный верхний свет палубы. Рабочие пятна с северной шины, локальная подсветка из трёх перемычек и двух боковых плафонов. Координаты в метрах от палубы, aimX и aimZ задают смещение цели у пола. Экспозиция и множитель 1.07 берутся из arrival.json.",
+          "key": { "color": "#d9e8f0", "azimuth": 61, "angle": 47, "intensity": 2.13, "penumbra": 0.78, "shadowMargin": 2.55 },
+          "trim": { "lensGain": 0.34, "diffuserGain": 0.66, "sconceGain": 0.56, "shutterEnamel": "#6f807e", "inlay": "#699299" },
+          "ambient": { "color": "#afc4ce", "intensity": 0.22 },
+          "hemi": { "intensity": 1.05, "sky": "#ccdde6", "ground": "#cbb39a" },
+          "strips": { "on": false },
+          "accents": { "terminal": { "color": "#a1d9df", "intensity": 1.39, "distance": 3.45 } },
+          "warm": {
+            "overrides": {
+              "workbench": { "position": [0.32,2.85,-7.76], "color": "#ffd09a", "intensity": 19.2, "distance": 5.1, "decay": 2, "angle": 0.87, "penumbra": 0.61, "aimX": -0.32, "aimZ": 3.3 },
+              "mira_work": { "position": [6.27,2.81,-7.94], "color": "#ffdfb5", "intensity": 16.9, "distance": 4.8, "angle": 1.02, "penumbra": 0.42, "aimX": -0.21, "aimZ": -0.68 },
+              "corner_south": { "color": "#bddde9", "position": [-4.91,2.95,2.42], "intensity": 10.2, "distance": 6.15, "decay": 2 },
+              "corner_west": { "color": "#ffcb89", "position": [-10.83,2.53,2.8], "intensity": 10.6, "distance": 5.45, "decay": 2 },
+              "access": { "color": "#ffbf7c", "intensity": 13.6, "distance": 5.65, "decay": 1.85, "angle": 1.15, "penumbra": 0.70, "aimX": 1.17, "aimZ": -0.78 }
+            },
+            "additional": [
+              { "id": "aisle", "kind": "spot", "position": [0.75,3.14,-0.9], "color": "#d4e3e8", "intensity": 19.5, "distance": 6.6, "decay": 2, "angle": 1.04, "penumbra": 0.73, "aimX": -0.75, "aimZ": -2.4 },
+              { "id": "east", "kind": "spot", "position": [10.68,2.62,-2.5], "aimX": -2.35, "aimZ": -0.84, "color": "#b6ddf4", "intensity": 19, "distance": 6.1, "decay": 2, "angle": 0.96, "penumbra": 0.86 },
+              { "id": "north", "kind": "point", "position": [0,2.405,-5.619], "color": "#ffebcd", "intensity": 2.85, "distance": 3.95, "decay": 1.7 },
+              { "id": "bay", "kind": "point", "position": [-5.8,1.82,-7.99], "color": "#c2e2e8", "intensity": 2.05, "distance": 2.4, "decay": 2 },
+              { "id": "eastJamb", "kind": "point", "position": [10.78,1.53,-1.52], "color": "#ff882f", "intensity": 1.75, "distance": 2.75 },
+              { "id": "south", "kind": "point", "position": [7.36,2.59,4.89], "color": "#c4dfe7", "intensity": 14.7, "distance": 7.6, "decay": 2 },
+              { "id": "exam_work", "kind": "spot", "position": [-6.81,2.76,-7.49], "aimX": 0.55, "aimZ": -0.98, "color": "#c2ebea", "intensity": 15.2, "distance": 4.6, "decay": 2, "angle": 1.05, "penumbra": 0.43 },
+              { "id": "exam_entry", "kind": "point", "position": [-6.15,2.28,-3.62], "color": "#a6dfea", "intensity": 4.8, "distance": 4.6, "decay": 2 },
+              { "id": "office_entry", "kind": "point", "position": [9.135,2.28,-5.25], "color": "#ffdaab", "intensity": 6.4, "distance": 5.2, "decay": 2 }
+            ]
+          }
+        }
+      },
       "ambient": {
         "_note": "Слабый рассеянный свет сохраняет детали в тенях стыков и костюмов.",
         "color": "#a4aab0",

@@ -1,0 +1,75 @@
+{
+  "accepted": true,
+  "before": {
+    "triangles": 746744,
+    "vertices": 373360,
+    "bounds": [
+      [
+        -0.8121200203895569,
+        -0.16042804282746131,
+        -0.9514099913020164
+      ],
+      [
+        0.8121240139007568,
+        0.15971300527345939,
+        0.9514679908939964
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 1.3391470169161052e-06,
+    "uvSeamVertices": 51750,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "regionTriangles": {
+      "left_hand": 19540,
+      "right_hand": 18826,
+      "left_elbow": 24002,
+      "right_elbow": 26268,
+      "knees": 95458,
+      "ankles": 78449,
+      "shoulders": 101333,
+      "head": 106589
+    }
+  },
+  "after": {
+    "triangles": 70000,
+    "vertices": 34988,
+    "bounds": [
+      [
+        -0.8120911717414856,
+        -0.1608750033961386,
+        -0.9513942547938102
+      ],
+      [
+        0.8122569918632507,
+        0.1616973927182988,
+        0.9514637590665147
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 0.0,
+    "uvSeamVertices": 9494,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "regionTriangles": {
+      "left_hand": 6634,
+      "right_hand": 6525,
+      "left_elbow": 3551,
+      "right_elbow": 3616,
+      "knees": 14027,
+      "ankles": 9613,
+      "shoulders": 14591,
+      "head": 9423
+    }
+  },
+  "ratio": 0.09374029118412736,
+  "sampledSurfacePoints": 384,
+  "maxSurfaceDrift": 0.0015302460544207,
+  "p95SurfaceDrift": 0.0006127946560806701,
+  "reversedSampleNormals": 0,
+  "limitations": "Checks only summary distribution, UV degeneracy, boundary and sampled source surface; visual seam/fingers/joints still require review."
+}

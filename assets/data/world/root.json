@@ -7,16 +7,16 @@
       "module": "root",
       "name": "room.loc_root_hub.name",
       "rect": {
-        "x": 32,
-        "z": 32,
+        "x": -1.4,
+        "z": -59.1,
         "w": 14,
         "d": 14
       },
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 32,
-        "z": 32,
+        "x": -1.4,
+        "z": -59.1,
         "facing": 0
       },
       "objects": [],

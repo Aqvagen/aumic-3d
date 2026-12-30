@@ -21,6 +21,11 @@
       "description": "Задания. Ключ — id задания.",
       "additionalProperties": { "$ref": "#/definitions/quest" }
     },
+    "knowledge": {
+      "type": "object",
+      "description": "Реестр сведений-показаний (knowledge.json). Ключ — устойчивый id записи. Запись — сообщение источника, а не каноническая правда.",
+      "additionalProperties": { "$ref": "#/definitions/knowledgeEntry" }
+    },
     "items": {
       "type": "object",
       "description": "Предметы. Ключ — id предмета.",
@@ -84,6 +89,7 @@
         "role": { "type": "string", "description": "Переопределение роли в шапке диалога." },
         "color": { "type": "string", "description": "Цвет имени/шапки." },
         "next": { "type": "string", "description": "id следующего узла при автоматическом переходе." },
+        "entryRedirect": { "type": "object", "description": "Условное начало общей сцены при открытии диалога; внутренние переходы к узлу не перенаправляются.", "required": ["next"], "properties": { "next": { "type": "string" }, "cond": { "$ref": "#/definitions/cond" } } },
         "end": { "type": "boolean", "description": "Признак конца диалога." },
         "effect": { "$ref": "#/definitions/effect", "description": "Эффект при входе в узел." },
         "onEnter": { "$ref": "#/definitions/effect", "description": "Синоним effect — срабатывает при входе." },
@@ -122,6 +128,21 @@
         "location": { "type": "string" },
         "access": { "type": "integer" },
         "hero": { "type": "string" },
+        "knowledge": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ],
+          "description": "Найденные сведения: id или массив id (все перечисленные найдены). Неизвестный id — условие ложно. OR — через any."
+        },
+        "knowledgeMissing": { "type": "string", "description": "Knowledge ID must not have been discovered yet." },
+        "knowledgeRead": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ],
+          "description": "Прочитанные найденные сведения: id или массив id (все прочитаны). До находки запись не прочитана."
+        },
         "always": { "type": "boolean" },
         "any": { "type": "array", "items": { "$ref": "#/definitions/cond" } },
         "all": { "type": "array", "items": { "$ref": "#/definitions/cond" } }
@@ -131,8 +152,10 @@
       "type": "object",
       "required": ["attr", "dc"],
       "properties": {
-        "attr": { "type": "string", "description": "Атрибут игрока (body/reflex/tech/mind)." },
+        "attr": { "type": "string", "description": "Атрибут игрока (body/reflex/tech/perception/charisma/will)." },
         "dc": { "type": "integer", "description": "Класс сложности проверки." },
+        "storyId": { "type": "string", "minLength": 1, "pattern": "^[^:]+$", "description": "Опциональный устойчивый ID одноразовой сюжетной проверки. При его наличии требуются success и fail." },
+        "context": { "type": ["string", "null"], "minLength": 1, "pattern": "^[^:]+$", "description": "Опциональный контекст проверки; самостоятельный сохранённый результат." },
         "success": { "type": "string", "description": "id узла при успехе." },
         "fail": { "type": "string", "description": "id узла при провале." }
       }
@@ -148,9 +171,23 @@
         "xp": { "type": "integer" },
         "credits": { "type": "integer" },
         "hp": { "type": "integer" },
-        "energy": { "type": "integer" },
+
         "access": { "type": "integer" },
         "codex": { "type": "string", "description": "Отметить запись кодекса как прочитанную." },
+        "codexFound": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ],
+          "description": "Открыть запись кодекса (found:<id>), не отмечая её прочитанной."
+        },
+        "knowledgeFound": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ],
+          "description": "Доверенный сюжетный эффект: открыть сведение из knowledge.json (идемпотентно, не отмечая прочитанным). Неизвестный id игнорируется."
+        },
         "quest": { "type": "string", "description": "'start|advance|complete:id'" },
         "event": { "type": "string", "description": "Событие Game.notify для квестов." },
         "sfx": { "type": "string" }
@@ -164,15 +201,28 @@
         "title": { "type": "string" },
         "summary": { "type": "string" },
         "optional": { "type": "boolean" },
+        "category": { "enum": ["main", "personal", "side"] },
+        "leads": {
+          "type": "array",
+          "description": "Независимые зацепки. Ссылка на реестр сведений: { id, knowledge } (текст и источник берутся из knowledge.json, видны после находки). Старый формат { id, source, text, cond } продолжает работать.",
+          "items": { "$ref": "#/definitions/questLead" }
+        },
+        "graph": { "type": "object", "description": "Опциональный граф. entry — ID стартовой стадии.", "properties": { "entry": { "type": "string", "minLength": 1 } } },
         "stages": {
           "type": "array",
-          "description": "Стадии. Каждая — event или any: (перечисляются факты через |), награды, ветвление.",
+          "description": "Стадии. Каждая — event или any: (перечисляются факты через |), награды, ветвление. event понимает fact:<id>, knowledge:<id>, knowledgeRead:<id>.",
           "items": {
             "type": "object",
             "required": ["text"],
             "properties": {
               "text": { "type": "string" },
-              "event": { "type": "string", "description": "Событие, закрывающее стадию." },
+              "id": { "type": "string", "minLength": 1, "description": "Устойчивый ID стадии графа." },
+              "cond": { "$ref": "#/definitions/cond" },
+              "next": { "type": ["string", "null"] },
+              "goto": { "type": ["string", "null"] },
+              "hidden": { "type": "boolean" },
+              "branches": { "type": "array", "items": { "type": "object", "properties": { "cond": { "$ref": "#/definitions/cond" }, "next": { "type": "string" }, "goto": { "type": "string" } } } },
+              "event": { "type": "string", "description": "Событие, закрывающее стадию: fact:<id>, knowledge:<id>, knowledgeRead:<id> или иное из Game.notify." },
               "any": { "type": "string", "description": "fact:a|fact:b — несколько равноценных фактов." },
               "optional": { "type": "boolean" }
             }
@@ -185,6 +235,37 @@
           "items": { "type": "object" }
         }
       }
+    },
+    "questLead": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "description": "Устойчивый id зацепки в журнале." },
+        "knowledge": { "type": "string", "description": "Ссылка на id записи в knowledge.json: источник и текст не дублируются." },
+        "source": { "type": "string", "description": "Старый формат: ключ источника." },
+        "text": { "type": "string", "description": "Старый формат: ключ текста." },
+        "cond": { "$ref": "#/definitions/cond", "description": "Старый формат: условие видимости." }
+      },
+      "anyOf": [
+        { "required": ["knowledge"] },
+        { "required": ["text", "cond"] }
+      ]
+    },
+    "knowledgeEntry": {
+      "type": "object",
+      "required": ["topicId", "sourceId", "sourceType", "textKey"],
+      "description": "Показание источника по теме. Без truth/accuracy/canonical: текст — сообщение источника, а не приговор.",
+      "properties": {
+        "topicId": { "type": "string", "description": "Устойчивый id темы (записи одной темы группируются в Кодексе)." },
+        "sourceId": { "type": "string", "description": "id источника (персонаж/документ/наблюдение)." },
+        "sourceFaction": { "type": "string", "description": "Фракция источника, если известна." },
+        "sourceType": { "type": "string", "description": "Тип источника: dialogue, document, observation и т.п." },
+        "sourceKey": { "type": "string", "description": "Ключ локализованного имени источника." },
+        "topicKey": { "type": "string", "description": "Ключ локализованного названия темы." },
+        "textKey": { "type": "string", "description": "Ключ локализованного текста показания." },
+        "ties": { "type": "array", "items": { "type": "string" }, "description": "Связи с другими темами/показаниями." }
+      },
+      "not": { "anyOf": [{ "required": ["truth"] }, { "required": ["accuracy"] }, { "required": ["canonical"] }] }
     },
     "item": {
       "type": "object",
@@ -200,7 +281,7 @@
           "description": "Что даёт применение предмета.",
           "properties": {
             "hp": { "type": "integer" },
-            "energy": { "type": "integer" },
+
             "xp": { "type": "integer" },
             "access": { "type": "integer" }
           }

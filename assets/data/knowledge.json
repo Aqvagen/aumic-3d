@@ -1,0 +1,595 @@
+{
+  "_comment": "Реестр сведений: устойчивый id -> тема, источник, тип источника, ключи текста. Без поля truth и без канонической правды: запись — показание источника, а не приговор.",
+  "cross_admin": {
+    "topicId": "noa_daughter",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "quest.noa_daughter.clue.admin"
+  },
+  "vonom_medical": {
+    "topicId": "noa_daughter",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "quest.noa_daughter.clue.medical"
+  },
+  "mira_archive": {
+    "topicId": "noa_daughter",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "quest.noa_daughter.clue.archive"
+  },
+  "sq09_instruments_lin": {
+    "topicId": "sq09_instruments",
+    "sourceId": "lin_zhao",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.lin_zhao.name",
+    "topicKey": "quest.sq09_off_contract.title",
+    "textKey": "quest.sq09_off_contract.clue.lin_instruments"
+  },
+  "sq09_instruments_ines": {
+    "topicId": "sq09_instruments",
+    "sourceId": "ines_moreno",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.ines_moreno.name",
+    "topicKey": "quest.sq09_off_contract.title",
+    "textKey": "quest.sq09_off_contract.clue.ines_instruments"
+  },
+  "sq09_instruments_grace": {
+    "topicId": "sq09_instruments",
+    "sourceId": "grace",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.grace.name",
+    "topicKey": "quest.sq09_off_contract.title",
+    "textKey": "quest.sq09_off_contract.clue.grace_instruments"
+  },
+  "ines_dock_logs": {
+    "topicId": "sq07_hidden_route",
+    "sourceId": "ines_moreno",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.ines_moreno.name",
+    "topicKey": "quest.sq07_hidden_route.title",
+    "textKey": "quest.sq07_hidden_route.clue.ines_logs"
+  },
+  "elias_carrier_lists": {
+    "topicId": "noa_daughter",
+    "sourceId": "elias_reed",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.elias_reed.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "quest.noa_daughter.clue.carrier_lists"
+  },
+  "grace_special_permits": {
+    "topicId": "noa_daughter",
+    "sourceId": "grace",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.grace.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "quest.noa_daughter.clue.special_permits"
+  },
+  "samir_hands_intro": {
+    "topicId": "worker_solidarity",
+    "sourceId": "samir_bek",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.samir_hands_intro.source",
+    "topicKey": "knowledge.samir_hands_intro.topic",
+    "textKey": "knowledge.samir_hands_intro.text"
+  },
+  "sq11_emil_raul": {
+    "topicId": "implant_contacts",
+    "sourceId": "emil_sato",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq11_emil_raul.source",
+    "topicKey": "knowledge.sq11_emil_raul.topic",
+    "textKey": "knowledge.sq11_emil_raul.text"
+  },
+  "sq11_emil_lev": {
+    "topicId": "implant_contacts",
+    "sourceId": "emil_sato",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq11_emil_lev.source",
+    "topicKey": "knowledge.sq11_emil_lev.topic",
+    "textKey": "knowledge.sq11_emil_lev.text"
+  },
+  "sq11_korda_freeport_heard": {
+    "topicId": "implant_contacts",
+    "sourceId": "lev_korda",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq11_korda_freeport_heard.source",
+    "topicKey": "knowledge.sq11_korda_freeport_heard.topic",
+    "textKey": "knowledge.sq11_korda_freeport_heard.text"
+  },
+  "sq11_korda_manifest": {
+    "topicId": "implant_contacts",
+    "sourceId": "lev_korda",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq11_korda_manifest.source",
+    "topicKey": "knowledge.sq11_korda_manifest.topic",
+    "textKey": "knowledge.sq11_korda_manifest.text"
+  },
+  "sq01_signed": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "martin_wexler",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_signed.source",
+    "topicKey": "knowledge.sq01_signed.topic",
+    "textKey": "knowledge.sq01_signed.text"
+  },
+  "sq01_worker_order": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "rashid_najjar",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_worker_order.source",
+    "topicKey": "knowledge.sq01_worker_order.topic",
+    "textKey": "knowledge.sq01_worker_order.text"
+  },
+  "sq01_worker_witness": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "anton_lem",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_worker_witness.source",
+    "topicKey": "knowledge.sq01_worker_witness.topic",
+    "textKey": "knowledge.sq01_worker_witness.text"
+  },
+  "sq01_lucas_order": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "lucas_ferreira",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_lucas_order.source",
+    "topicKey": "knowledge.sq01_lucas_order.topic",
+    "textKey": "knowledge.sq01_lucas_order.text"
+  },
+  "sq01_duplicate": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "warehouse_ledger",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_duplicate.source",
+    "topicKey": "knowledge.sq01_duplicate.topic",
+    "textKey": "knowledge.sq01_duplicate.text"
+  },
+  "sq01_ledger_failed": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "warehouse_ledger",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_ledger_failed.source",
+    "topicKey": "knowledge.sq01_ledger_failed.topic",
+    "textKey": "knowledge.sq01_ledger_failed.text"
+  },
+  "sq01_freeport_shipping": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "lucas_ferreira",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_freeport_shipping.source",
+    "topicKey": "knowledge.sq01_freeport_shipping.topic",
+    "textKey": "knowledge.sq01_freeport_shipping.text"
+  },
+  "sq01_tarek_link": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "warehouse_ledger",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_tarek_link.source",
+    "topicKey": "knowledge.sq01_tarek_link.topic",
+    "textKey": "knowledge.sq01_tarek_link.text"
+  },
+  "sq01_manager_admission": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "martin_wexler",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_manager_admission.source",
+    "topicKey": "knowledge.sq01_manager_admission.topic",
+    "textKey": "knowledge.sq01_manager_admission.text"
+  },
+  "sq09_warehouse_duplicate": {
+    "topicId": "sq09_instruments",
+    "sourceId": "warehouse_ledger",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq09_warehouse_duplicate.source",
+    "topicKey": "knowledge.sq09_warehouse_duplicate.topic",
+    "textKey": "knowledge.sq09_warehouse_duplicate.text"
+  },
+  "sq04_panel_warning": {
+    "topicId": "dock_anomaly",
+    "sourceId": "dock_main_panel",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq04_panel_warning.source",
+    "topicKey": "knowledge.sq04_panel_warning.topic",
+    "textKey": "knowledge.sq04_panel_warning.text"
+  },
+  "sq04_worker_warning": {
+    "topicId": "dock_anomaly",
+    "sourceId": "anna_zhang",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq04_worker_warning.source",
+    "topicKey": "knowledge.sq04_worker_warning.topic",
+    "textKey": "knowledge.sq04_worker_warning.text"
+  },
+  "sq04_failed_panel": {
+    "topicId": "dock_anomaly",
+    "sourceId": "dock_main_panel",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq04_failed_panel.source",
+    "topicKey": "knowledge.sq04_failed_panel.topic",
+    "textKey": "knowledge.sq04_failed_panel.text"
+  },
+  "sq04_direct_event": {
+    "topicId": "dock_anomaly",
+    "sourceId": "dock_main_panel",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq04_direct_event.source",
+    "topicKey": "knowledge.sq04_direct_event.topic",
+    "textKey": "knowledge.sq04_direct_event.text"
+  },
+  "sq04_reserve_event": {
+    "topicId": "dock_anomaly",
+    "sourceId": "dock_reserve_panel",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq04_reserve_event.source",
+    "topicKey": "knowledge.sq04_reserve_event.topic",
+    "textKey": "knowledge.sq04_reserve_event.text"
+  },
+  "sq04_nav_connection": {
+    "topicId": "dock_anomaly",
+    "sourceId": "ines_moreno",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq04_nav_connection.source",
+    "topicKey": "knowledge.sq04_nav_connection.topic",
+    "textKey": "knowledge.sq04_nav_connection.text"
+  },
+  "sq12_case": {
+    "topicId": "double_record",
+    "sourceId": "security_case_terminal",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq12_case.source",
+    "topicKey": "knowledge.sq12_case.topic",
+    "textKey": "knowledge.sq12_case.text"
+  },
+  "sq12_cross": {
+    "topicId": "double_record",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_cross.source",
+    "topicKey": "knowledge.sq12_cross.topic",
+    "textKey": "knowledge.sq12_cross.text"
+  },
+  "sq12_carrier": {
+    "topicId": "double_record",
+    "sourceId": "elias_reed",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_carrier.source",
+    "topicKey": "knowledge.sq12_carrier.topic",
+    "textKey": "knowledge.sq12_carrier.text"
+  },
+  "sq12_claim": {
+    "topicId": "double_record",
+    "sourceId": "luis_costa",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_claim.source",
+    "topicKey": "knowledge.sq12_claim.topic",
+    "textKey": "knowledge.sq12_claim.text"
+  },
+  "sq12_alias": {
+    "topicId": "double_record",
+    "sourceId": "luis_costa",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_alias.source",
+    "topicKey": "knowledge.sq12_alias.topic",
+    "textKey": "knowledge.sq12_alias.text"
+  },
+  "sq12_identity_cases": {
+    "topicId": "noa_daughter",
+    "sourceId": "luis_costa",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_identity_cases.source",
+    "topicKey": "knowledge.sq12_identity_cases.topic",
+    "textKey": "knowledge.sq12_identity_cases.text"
+  },
+  "sq12_medical": {
+    "topicId": "double_record",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_medical.source",
+    "topicKey": "knowledge.sq12_medical.topic",
+    "textKey": "knowledge.sq12_medical.text"
+  },
+  "sq12_mira_index": {
+    "topicId": "noa_daughter",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq12_mira_index.source",
+    "topicKey": "knowledge.sq12_mira_index.topic",
+    "textKey": "knowledge.sq12_mira_index.text"
+  },
+  "sq01_samir_rosters": {
+    "topicId": "noa_daughter",
+    "sourceId": "samir_bek",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq01_samir_rosters.source",
+    "topicKey": "knowledge.sq01_samir_rosters.topic",
+    "textKey": "knowledge.sq01_samir_rosters.text"
+  },
+  "sq07_elias_dock_records": {
+    "topicId": "sq07_hidden_route",
+    "sourceId": "elias_reed",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq07_elias_dock_records.source",
+    "topicKey": "knowledge.sq07_elias_dock_records.topic",
+    "textKey": "knowledge.sq07_elias_dock_records.text"
+  },
+  "sq11_emil_lev_location": {
+    "topicId": "implant_contacts",
+    "sourceId": "emil_sato",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.sq11_emil_lev_location.source",
+    "topicKey": "knowledge.sq11_emil_lev_location.topic",
+    "textKey": "knowledge.sq11_emil_lev_location.text"
+  },
+  "sq09_dispatch_tag": {
+    "topicId": "sq09_instruments",
+    "sourceId": "wh_crate_4",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq09_dispatch_tag.source",
+    "topicKey": "knowledge.sq09_dispatch_tag.topic",
+    "textKey": "knowledge.sq09_dispatch_tag.text"
+  },
+  "sq01_service_copy": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "wh_crate_5",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_service_copy.source",
+    "topicKey": "knowledge.sq01_service_copy.topic",
+    "textKey": "knowledge.sq01_service_copy.text"
+  },
+  "sq01_physical_match": {
+    "topicId": "warehouse_shortage",
+    "sourceId": "warehouse_ledger",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq01_physical_match.source",
+    "topicKey": "knowledge.sq01_physical_match.topic",
+    "textKey": "knowledge.sq01_physical_match.text"
+  },
+  "sq04_maintenance_card": {
+    "topicId": "dock_anomaly",
+    "sourceId": "dock_crate_1",
+    "sourceType": "document",
+    "sourceKey": "knowledge.sq04_maintenance_card.source",
+    "topicKey": "knowledge.sq04_maintenance_card.topic",
+    "textKey": "knowledge.sq04_maintenance_card.text"
+  },
+  "noa_soltrans_notice": {
+    "topicId": "noa_daughter",
+    "sourceId": "bag_soltrans_terminal",
+    "sourceType": "document",
+    "sourceKey": "knowledge.noa_soltrans_notice.source",
+    "topicKey": "knowledge.noa_soltrans_notice.topic",
+    "textKey": "knowledge.noa_soltrans_notice.text"
+  },
+  "noa_elias_flight_ref": {
+    "topicId": "noa_daughter",
+    "sourceId": "elias_reed",
+    "sourceType": "dialogue",
+    "sourceKey": "knowledge.noa_elias_flight_ref.source",
+    "topicKey": "knowledge.noa_elias_flight_ref.topic",
+    "textKey": "knowledge.noa_elias_flight_ref.text"
+  },
+  "cxlearn_cross_place": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_place.topic",
+    "textKey": "knowledge.cxlearn_cross_place.text"
+  },
+  "cxlearn_cross_station": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_station.topic",
+    "textKey": "knowledge.cxlearn_cross_station.text"
+  },
+  "cxlearn_cross_work": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_work.topic",
+    "textKey": "knowledge.cxlearn_cross_work.text"
+  },
+  "cxlearn_cross_owners": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_owners.topic",
+    "textKey": "knowledge.cxlearn_cross_owners.text"
+  },
+  "cxlearn_cross_comm": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_comm.topic",
+    "textKey": "knowledge.cxlearn_cross_comm.text"
+  },
+  "cxlearn_cross_map": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_map.topic",
+    "textKey": "knowledge.cxlearn_cross_map.text"
+  },
+  "cxlearn_cross_safety": {
+    "topicId": "station_basics",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_safety.topic",
+    "textKey": "knowledge.cxlearn_cross_safety.text"
+  },
+  "cxlearn_cross_mask": {
+    "topicId": "station_life",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_mask.topic",
+    "textKey": "knowledge.cxlearn_cross_mask.text"
+  },
+  "cxlearn_cross_access": {
+    "topicId": "station_life",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_access.topic",
+    "textKey": "knowledge.cxlearn_cross_access.text"
+  },
+  "cxlearn_cross_ucu": {
+    "topicId": "station_life",
+    "sourceId": "cross",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.cross.name",
+    "topicKey": "knowledge.cxlearn_cross_ucu.topic",
+    "textKey": "knowledge.cxlearn_cross_ucu.text"
+  },
+  "cxlearn_mira_cocoon": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_cocoon.topic",
+    "textKey": "knowledge.cxlearn_mira_cocoon.text"
+  },
+  "cxlearn_mira_shifts": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_shifts.topic",
+    "textKey": "knowledge.cxlearn_mira_shifts.text"
+  },
+  "cxlearn_mira_modules": {
+    "topicId": "station_basics",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_modules.topic",
+    "textKey": "knowledge.cxlearn_mira_modules.text"
+  },
+  "cxlearn_mira_ucu": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_ucu.topic",
+    "textKey": "knowledge.cxlearn_mira_ucu.text"
+  },
+  "cxlearn_mira_access": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_access.topic",
+    "textKey": "knowledge.cxlearn_mira_access.text"
+  },
+  "cxlearn_mira_assignment": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_assignment.topic",
+    "textKey": "knowledge.cxlearn_mira_assignment.text"
+  },
+  "cxlearn_mira_about": {
+    "topicId": "station_life",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "knowledge.cxlearn_mira_about.topic",
+    "textKey": "knowledge.cxlearn_mira_about.text"
+  },
+  "cxlearn_vonom_health": {
+    "topicId": "station_med",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "knowledge.cxlearn_vonom_health.topic",
+    "textKey": "knowledge.cxlearn_vonom_health.text"
+  },
+  "cxlearn_vonom_services": {
+    "topicId": "station_med",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "knowledge.cxlearn_vonom_services.topic",
+    "textKey": "knowledge.cxlearn_vonom_services.text"
+  },
+  "cxlearn_vonom_chip": {
+    "topicId": "station_med",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "knowledge.cxlearn_vonom_chip.topic",
+    "textKey": "knowledge.cxlearn_vonom_chip.text"
+  },
+  "cxlearn_vonom_implants": {
+    "topicId": "implant_contacts",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "knowledge.cxlearn_vonom_implants.topic",
+    "textKey": "knowledge.cxlearn_vonom_implants.text"
+  },
+  "cxlearn_vonom_uni": {
+    "topicId": "station_med",
+    "sourceId": "vonom",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.vonom.name",
+    "topicKey": "knowledge.cxlearn_vonom_uni.topic",
+    "textKey": "knowledge.cxlearn_vonom_uni.text"
+  },
+  "cxlearn_uni_joined": {
+    "topicId": "station_med",
+    "sourceId": "uni7",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.uni7.name",
+    "topicKey": "knowledge.cxlearn_uni_joined.topic",
+    "textKey": "knowledge.cxlearn_uni_joined.text"
+  },
+  "cxlearn_tarek_assignment": {
+    "topicId": "sq09_instruments",
+    "sourceId": "tarek_haddad",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.tarek_haddad.name",
+    "topicKey": "knowledge.cxlearn_tarek_assignment.topic",
+    "textKey": "knowledge.cxlearn_tarek_assignment.text"
+  },
+  "cxlearn_ines_dock": {
+    "topicId": "dock_anomaly",
+    "sourceId": "ines_moreno",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.ines_moreno.name",
+    "topicKey": "knowledge.cxlearn_ines_dock.topic",
+    "textKey": "knowledge.cxlearn_ines_dock.text"
+  },
+  "cxlearn_samir_filters": {
+    "topicId": "worker_solidarity",
+    "sourceId": "samir_bek",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.samir_bek.name",
+    "topicKey": "knowledge.cxlearn_samir_filters.topic",
+    "textKey": "knowledge.cxlearn_samir_filters.text"
+  },
+  "noa_mira_flight_index": {
+    "topicId": "noa_daughter",
+    "sourceId": "mira",
+    "sourceType": "dialogue",
+    "sourceKey": "npc.mira.name",
+    "topicKey": "quest.noa_daughter.title",
+    "textKey": "knowledge.noa_mira_flight_index.text"
+  }
+}

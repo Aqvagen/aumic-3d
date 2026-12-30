@@ -1,56 +1,171 @@
-/* =========================================================
-   ui2 · пауза. Оболочка .p2d-* живёт в base.css, здесь — навигация
-   панели и кнопки .mt-btn (перенесены из src/ui-title.css).
-   ========================================================= */
+/* Оболочка для трёх окон управления сеансом. Кнопки навигации общие с постером. */
+:is(#pause2d,#settings2d,#saveSlots) {
+  --steel:#354654; --muted-ink:#b2c4d1; --paper:#e8f0f6; --action:#efb970;
+  --row-size:15px;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+          max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  color:var(--paper);background:rgba(4,9,14,.78);color-scheme:dark;
+}
+body.big-font :is(#pause2d,#settings2d,#saveSlots) { --row-size:17px }
+#pause2d[inert] { display:none }
+#saveSlots { z-index:1300 }
+:is(#pause2d,#settings2d,#saveSlots) .p2d-panel {
+  max-height:100%;max-width:100%;min-width:0;overscroll-behavior:contain;
+  border:1px solid var(--steel);border-top-color:#718393;border-radius:2px;
+  background:linear-gradient(145deg,#19242e,#0e151c 65%);box-shadow:0 24px 64px #03070cb3;
+}
+:is(#pause2d,#settings2d,#saveSlots) .p2d-head {
+  gap:14px;padding:14px 22px;border-color:var(--steel);background:#1b2833;
+}
+:is(#pause2d,#settings2d,#saveSlots) .p2d-head h2 {
+  min-width:0;overflow-wrap:anywhere;color:var(--paper);text-transform:uppercase;
+  font:600 clamp(17px,1.4vw,22px)/1.22 var(--font-ui);letter-spacing:.1em;
+}
+:is(#pause2d,#settings2d,#saveSlots) .p2d-lamp {
+  width:3px;height:20px;border-radius:0;flex:none;background:var(--action);box-shadow:none;
+}
+:is(#pause2d,#settings2d,#saveSlots) .p2d-foot {
+  border-color:var(--steel);padding:14px 22px;letter-spacing:.08em;
+  color:var(--muted-ink);font:11px/1.4 var(--font-mono);
+}
+:is(#pause2d,#settings2d,#saveSlots) :is(.btn,.p2d-close) {
+  min-height:42px;padding:9px 14px;border:1px solid #45596a;border-radius:2px;
+  background:#1a2732;color:var(--paper);font:600 14px/1.2 var(--font-ui);
+  cursor:pointer;letter-spacing:.025em;box-shadow:none;transform:none;
+}
+:is(#settings2d,#saveSlots) .btn-primary { background:#273c4c;border-color:#608099 }
+:is(#pause2d,#saveSlots) .btn.danger { color:#f2b5a4;border-color:#765148;background:transparent }
+:is(#pause2d,#settings2d,#saveSlots) :is(.btn,.p2d-close):enabled:hover {
+  color:#ffcf90;background:#342b21;border-color:var(--action);
+}
+:is(#pause2d,#settings2d,#saveSlots) :is(button,input,select):focus-visible {
+  outline:2px solid var(--action);outline-offset:-2px;
+}
+#pause2d .p2d-info {
+  padding:14px 22px;color:var(--muted-ink);border-color:var(--steel);
+  font:13px/1.5 var(--font-mono);letter-spacing:.015em;
+}
+#pause2d .p2d-nav { padding:16px }
+#pause2d .r7-help{padding:16px;max-height:64vh;overflow:auto;font:var(--row-size)/1.45 var(--font-ui)}
+.r7-help details{border-top:1px solid var(--steel);padding:10px 2px}
+.r7-help summary{cursor:pointer;color:var(--paper)}
+.r7-help p{color:var(--muted-ink);margin:8px 0}
+.r7-help button,.r7-lesson button{cursor:pointer;font:500 13px/1.2 var(--font-ui);color:var(--ink);
+  background:#182531;border:1px solid #435561;min-height:32px;padding:6px 10px}
+.r7-help button{margin:0 8px 12px 0}
+:is(.r7-help,.r7-lesson) button:is(:hover,:focus-visible){border-color:var(--amber);color:var(--amber)}
+.r7-lesson{position:fixed;z-index:1810;left:50%;transform:translateX(-50%);top:max(13vh,72px);
+  width:min(365px,92vw);padding:12px 16px;background:linear-gradient(110deg,#101e29fa,#0b141ef5);
+  border:1px solid #465661;border-left:3px solid #deab67;box-shadow:0 8px 28px #02060a55;
+  font:15px/1.38 var(--font-ui);color:var(--ink);pointer-events:none}
+.r7-lesson[data-layer=panel]{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
+@media(min-width:880px){
+  .r7-lesson[data-lesson=loot]{left:calc(50% + 224px);top:38%;bottom:auto;transform:none;width:min(330px,50vw - 242px)}
+}
+@media(min-width:1360px){
+  .r7-lesson[data-lesson=storage]{left:calc(50% + 448px);top:38%;bottom:auto;transform:none;width:min(330px,50vw - 466px)}
+}
+.r7-lesson[data-layer=dialogue]{top:max(12px,env(safe-area-inset-top))}
+.r7-lesson[data-layer=battle]{left:16px;transform:none;top:21vh}
+.r7-lesson strong{font:600 13px var(--font-ui);color:#edbd80;text-transform:uppercase;letter-spacing:.09em}
+.r7-lesson p{margin:5px 0 10px}
+.r7-lesson button{pointer-events:auto}
+.r7-lesson button+button{margin-left:6px;border-color:transparent;background:none;color:#b3c5d2}
+@media(max-height:600px),(max-width:520px){
+  .r7-lesson{font-size:13px;padding:7px 10px}
+  .r7-lesson p{margin:3px 0 6px}
+  .r7-lesson button{padding:5px 7px}
+}
+#pause2d .tbtn__label { font-size:var(--row-size) }
+#pause2d .tbtn__hint { font-size:calc(var(--row-size) - 2px) }
 
-.p2d-nav{display:flex;flex-direction:column;gap:6px;padding:14px 14px 4px}
-.p2d-nav .mt-btn{animation:none;width:100%}
+/* Список прокручивается отдельно. Подтверждение замещает его на том же слое. */
+#saveSlots .slots-panel { width:840px;display:flex;flex-direction:column;overflow:hidden }
+#saveSlots .slots-note {
+  padding:12px 22px;color:var(--muted-ink);font:14px/1.45 var(--font-ui);border-bottom:1px solid var(--steel);
+}
+#saveSlots .slots-list { overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px }
+#saveSlots .slots-group {
+  display:flex;align-items:center;gap:14px;padding:12px 22px;margin:0;
+  background:#202e39;color:#c1d7e6;font:600 12px/1.4 var(--font-mono);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+#saveSlots .slots-group::before { content:"";height:1px;flex:1;order:1;background:#455968 }
+#saveSlots .slots-group span { order:2;letter-spacing:.04em }
+#saveSlots .slots-row {
+  padding:14px 22px;display:grid;grid-template-columns:minmax(0,1fr) 126px 100px;align-items:center;
+  gap:10px;border-bottom:1px solid #2a3945;border-left:3px solid transparent;
+}
+#saveSlots .slots-row:focus-within { border-left-color:var(--action);background:#1c2832 }
+#saveSlots .slots-info { display:grid;gap:4px;overflow-wrap:anywhere }
+#saveSlots .slots-title { display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 var(--row-size)/1.3 var(--font-ui) }
+#saveSlots .slots-newest { color:#add4ea;font:11px/1.35 var(--font-mono);text-transform:uppercase;letter-spacing:.08em }
+#saveSlots .slots-meta { color:var(--muted-ink);font:calc(var(--row-size) - 1px)/1.35 var(--font-ui) }
+#saveSlots .slots-time { color:#9db4c5;font:12px/1.4 var(--font-mono) }
+#saveSlots [data-status=corrupt] .slots-meta { color:#f2b5a4 }
+#saveSlots [data-status=empty] .slots-title { color:#b0bfcd }
+:is(#pause2d,#saveSlots) .p2d-panel[inert] { display:none }
+:is(#pause2d,#saveSlots) .slots-confirm:not([hidden]) {
+  width:min(460px,100%);max-height:100%;overflow:auto;padding:24px;
+  background:#16212b;border:1px solid #55697a;border-top:2px solid var(--action);
+  display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;
+}
+:is(#pause2d,#saveSlots) .slots-confirm div {
+  flex-basis:100%;font:500 17px/1.5 var(--font-ui);overflow-wrap:anywhere;margin-bottom:10px;
+}
+@media (max-width:620px) {
+  :is(#pause2d,#settings2d,#saveSlots) .p2d-head { padding:10px 12px;gap:10px }
+  :is(#pause2d,#settings2d,#saveSlots) :is(.btn,.p2d-close) { min-height:44px;padding:8px 11px }
+  :is(#pause2d,#settings2d) .p2d-foot, #pause2d .p2d-info, #saveSlots :is(.slots-note,.slots-group) { padding:10px 14px }
+  #pause2d .p2d-nav { padding:8px }
+  #saveSlots .slots-row { padding:12px;grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #saveSlots .slots-info { grid-column:1/-1 }
+  #saveSlots .slots-row button:only-of-type { grid-column:1/-1 }
+}
+@media (max-height:460px) {
+  #saveSlots .slots-panel { display:block;overflow:auto }
+  #saveSlots .slots-list { overflow:visible }
+}
 
-.mt-btn{
-  position:relative;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:14px;
-  padding:12px 20px 12px 14px;border:0;border-left:1px solid var(--line);
-  background:linear-gradient(90deg,rgba(12,24,40,.52) 0%,rgba(12,24,40,.1) 62%,rgba(12,24,40,0) 100%);
-  color:var(--ink);font-family:var(--font-ui);text-align:left;cursor:pointer;overflow:hidden;
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
-  transition:transform .45s var(--ease),border-color .35s ease,background .35s ease;
+/* Only the explicit local developer pause page; ordinary pause is unchanged. */
+#pause2d :is(.p2d-cheats,.p2d-nav,.p2d-info)[hidden]{display:none}
+#pause2d .p2d-cheats{display:grid;gap:12px;padding:16px;min-width:0;overflow:auto;max-height:65vh}
+#pause2d .p2d-cheats__warning{margin:0;color:var(--action);font:500 13px/1.4 var(--font-ui)}
+#pause2d .p2d-cheats .p2d-info{padding:8px;margin:0}
+#pause2d .p2d-cheats__group{display:grid;gap:8px}
+#pause2d .p2d-cheats__row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pause2d .p2d-cheats__input{min-width:0;padding:9px;color:var(--paper);background:#0e151c;border:1px solid var(--steel)}
+#pause2d .p2d-cheats__notice{margin:0;min-height:1.2em;color:var(--muted-ink)}
+
+
+/* Arrival lesson uses peripheral real estate, never the central toast/signage.
+   Small viewports retain the existing responsive layout. */
+@media(min-width:1000px) and (min-height:650px){
+  .r7-lesson[data-arrival=true]:is([data-layer=world],[data-layer=dialogue]){
+    box-sizing:border-box;left:16px;transform:none;width:min(310px,calc(50vw - 236px))
+  }
+  .r7-lesson[data-arrival=true][data-layer=world]{top:max(90px,13vh)}
+  .r7-lesson[data-arrival=true][data-layer=dialogue]{top:max(12px,env(safe-area-inset-top))}
 }
-.mt-btn::before{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(100deg,transparent 22%,rgba(140,220,255,.16) 46%,transparent 70%);
-  transform:translateX(-130%);transition:transform .85s var(--ease);
+
+
+/* Static contextual emphasis of actionable existing controls, no click capture. */
+body:has(.r7-lesson[data-lesson=interact]:not([hidden])) #prompt,
+body:has(.r7-lesson[data-lesson=journal][data-layer=world]:not([hidden])) #h2dJournal,
+body:has(.r7-lesson[data-lesson=journal][data-layer=panel]:not([hidden])) #journalList [data-quest]:first-child,
+body:has(.r7-lesson[data-lesson=clues]:not([hidden])) #journalList [data-source],
+body:has(.r7-lesson[data-lesson=dialogue]:not([hidden])) #dlgChoices .choice:not(.locked):first-child,
+body:has(.r7-lesson[data-lesson=skill_check]:not([hidden])) #dlgChoices .choice.check:not(.locked),
+body:has(.r7-lesson[data-lesson=registration]:not([hidden])) #dlgChoices .choice:not(.locked),
+body:has(.r7-lesson[data-lesson=terminal]:not([hidden])) .arrival-info-tabs .tab,
+body:has(.r7-lesson[data-lesson=equipment]:not([hidden])) #invList [data-equip]:not([disabled]){
+  outline:2px solid var(--amber);outline-offset:2px
 }
-.mt-btn::after{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amber);
-  transform:scaleY(0);transform-origin:top;transition:transform .4s var(--ease);
+.r7-help details small{display:block;color:var(--muted-ink);font-size:12px;margin:5px 0}
+
+
+body:has(.r7-lesson[data-lesson=combat_ap]:not([hidden])) .b2d-pips,
+body:has(.r7-lesson[data-lesson=combat_action]:not([hidden])) .b2d-slots,
+body:has(.r7-lesson[data-lesson=combat_wait_end]:not([hidden])) :is(.b2d-end,.b2d-delay):not([disabled]){
+  outline:2px solid var(--amber);outline-offset:2px
 }
-.mt-btn>*{position:relative;z-index:1}
-.mt-btn:hover,.mt-btn:focus-visible{
-  outline:none;transform:translateX(9px);border-left-color:var(--amber);
-  background:linear-gradient(90deg,rgba(34,56,82,.68) 0%,rgba(22,42,66,.22) 62%,rgba(12,24,40,0) 100%);
-}
-.mt-btn:hover::before,.mt-btn:focus-visible::before{transform:translateX(130%)}
-.mt-btn:hover::after,.mt-btn:focus-visible::after{transform:scaleY(1)}
-.mt-btn__idx{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:rgba(150,200,240,.42);transition:color .3s}
-.mt-btn:hover .mt-btn__idx{color:var(--amber-soft)}
-.mt-btn__txt{display:grid;gap:3px;min-width:0}
-.mt-btn__label{
-  font-size:clamp(14px,1.1vw,16px);font-weight:600;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(236,244,252,.92);transition:letter-spacing .45s var(--ease),color .3s;
-}
-.mt-btn:hover .mt-btn__label{letter-spacing:.235em}
-.mt-btn__hint{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:rgba(150,190,230,.4);transition:color .3s}
-.mt-btn:hover .mt-btn__hint{color:rgba(170,210,245,.62)}
-.mt-btn__edge{width:18px;height:1px;background:rgba(140,200,255,.2);transition:width .45s ease,background .3s ease}
-.mt-btn:hover .mt-btn__edge{width:34px;background:var(--amber)}
-.mt-btn--primary .mt-btn__label{color:var(--amber)}
-.mt-btn--primary{
-  border-left-color:rgba(255,180,87,.5);
-  background:linear-gradient(90deg,rgba(38,32,26,.64) 0%,rgba(24,26,34,.2) 62%,transparent 100%);
-}
-.mt-btn--primary::after{transform:scaleY(1)}
-.mt-btn--ghost .mt-btn__label{color:rgba(200,216,234,.55);font-weight:400}
-.mt-btn[disabled]{opacity:.34;cursor:not-allowed}
-.mt-btn[disabled]:hover{transform:none;border-left-color:var(--line)}
-.mt-btn[disabled]:hover::before{transform:translateX(-130%)}
-.mt-btn[disabled]:hover::after{transform:scaleY(0)}
-.mt-btn[disabled]:hover .mt-btn__label{letter-spacing:.18em}

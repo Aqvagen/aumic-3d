@@ -29,10 +29,12 @@ function positive(v, dflt) {
  * textures.json. metal — панели как у стены комнаты, grate — решётка с
  * прорезями, bulkhead — толще и с рёбрами жёсткости, glass — прозрачное стекло
  * (MeshPhysicalMaterial, transmission = 0). Незнакомый style — ошибка данных.
- * @param {{ w: number, h: number, palette: { metal: string, panel: string, accent: string, light: string, grime: string }, axis?: 'x' | 'z', style?: string }} spec
+ * thickness — толщина полотна из объекта комнаты (поле thickness): главнее
+ * толщины типа, чтобы стены-арены были в метр независимо от вида.
+ * @param {{ w: number, h: number, palette: { metal: string, panel: string, accent: string, light: string, grime: string }, axis?: 'x' | 'z', style?: string, thickness?: number }} spec
  * @returns {THREE.Group}
  */
-export function createWall({ w, h, palette, axis, style, recessed = false }) {
+export function createWall({ w, h, palette, axis, style, recessed = false, thickness }) {
   const along = axis === undefined ? 'x' : axis;
   if (along !== 'x' && along !== 'z') throw new Error('[wall] axis: ожидается «x» или «z», получено «' + along + '»');
   if (!(w > 0) || !(h > 0)) throw new Error('[wall] w и h должны быть больше нуля');
@@ -45,7 +47,7 @@ export function createWall({ w, h, palette, axis, style, recessed = false }) {
   const W = FABRICS.wall;
   const def = wallStyleDef(style);
   const alongX = along === 'x';
-  const t = positive(def && def.thicknessM, W.thicknessM);
+  const t = positive(thickness, positive(def && def.thicknessM, W.thicknessM));
   const surface = def && def.material && typeof def.material === 'object' ? def.material : {};
   /* прозрачное полотно (у стекла в данных есть opacity): одна поверхность на
      все грани и без тени — тень от стекла была бы тенью монолита */

@@ -8,7 +8,12 @@
    модуль не создаёт.
    ══════════════════════════════════════════════════════════════════════════ */
 
-import { isMeleeAttack, isWeaponAbility } from './core.js';
+import {isCivilian,isFoe} from './relations.js';
+import {resolveClassAbility,classReviveReach} from './class-effects.js';
+import {talentAttackCost} from '../core/talent-effects.js';
+import {effectOf,effectValue} from '../core/equipment-effects.js';
+import {droneAbility} from '../core/drone-system.js';
+import { isMeleeAttack, isWeaponAbility,comboAbilityCost,directionalCoverOf } from './core.js';
 
 /* восемь соседей клетки: укрытие и путь считаются по ним, диагональ тоже
    сторона */
@@ -36,6 +41,29 @@ export function cellAtPoint(grid, x, z) {
   const j = Math.floor((z - grid.z0) / grid.cell);
   if (i < 0 || j < 0 || i >= grid.w || j >= grid.h) return null;
   return { i, j };
+}
+
+// The cheap flood fill estimates the whole board. For the single cell under
+// the pointer use the click planner, including corner smoothing and gear.
+export function moveFocusOf(battle, actor, cell) {
+  const grid = battle?.grid;
+  if (!grid || !actor || !cell || grid.blocked[cell.j * grid.w + cell.i]) return null;
+  const start = cellAtPoint(grid, actor.x, actor.z);
+  if (!start || (start.i === cell.i && start.j === cell.j)
+    || battle.isCellOccupied(cell.i, cell.j, actor.id)) return null;
+  const goal = cellCentreOf(grid, cell.i, cell.j);
+  const plan = battle.previewMove(actor.id, goal.x, goal.z);
+  const cells = plan.path ? [start, ...plan.path.map(p => cellAtPoint(grid, p.x, p.z))] : null;
+  return { cell, cells, cost: plan.cost, error: plan.error, ok: plan.ok };
+}
+
+export function reconcileMoveFocus(moveCells, focus) {
+  if (!focus) return moveCells;
+  if (['pinned', 'stationary', 'bastion'].includes(focus.error)) return [];
+  const index = moveCells.findIndex(c => c.i === focus.cell.i && c.j === focus.cell.j);
+  if (index < 0 && focus.ok) return [...moveCells, focus.cell];
+  if (index >= 0 && !focus.ok) return moveCells.filter((_, i) => i !== index);
+  return moveCells;
 }
 
 /* ── очередь A* для подсветки: по f, параллельные массивы ────────────────── */
@@ -128,6 +156,7 @@ export function coverCells(grid) {
     for (let i = 0; i < grid.w; i += 1) {
       const index = j * grid.w + i;
       if (grid.blocked[index]) continue;
+      if(grid.coverBlocked){if(coverDirectionsOf(grid,{i,j}).length)out.push({i,j});continue;}
       /* сетка старого снапшота без флагов: клетка у стены считается так же */
       if (flags) { if (flags[index]) out.push({ i, j }); continue; }
       for (const [di, dj] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
@@ -279,7 +308,8 @@ export function abilityDefOf(id, unit, combatData) {
   const heroes = data.abilities && typeof data.abilities === 'object' ? data.abilities : {};
   const enemies = data.enemyAbilities && typeof data.enemyAbilities === 'object' ? data.enemyAbilities : {};
   const found = unit && unit.kind === 'hero' ? (heroes[id] || enemies[id]) : (enemies[id] || heroes[id]);
-  return found && typeof found === 'object' ? found : null;
+  const resolved=found?.drone?droneAbility(id,unit,found):(found && typeof found === 'object' ? resolveClassAbility(found,unit,combatData) : null);
+  return comboAbilityCost(resolved,unit,combatData);
 }
 
 /* Оружие в руках: слот атаки на каждую руку, но двуручное (заняло обе руки —
@@ -289,14 +319,15 @@ export function battleWeaponsOf(unit, combatData) {
   const data = combatData && combatData.weapons && typeof combatData.weapons === 'object' ? combatData.weapons : {};
   const hands = unit && unit.weapons ? unit.weapons : {};
   const seen = [];
-  for (const hand of ['handR', 'handL']) {
+  for (const hand of unit?.weaponMode==='reserve'?['handR']:['handR', 'handL']) {
     const key = hands[hand];
     if (typeof key !== 'string' || !key) continue;
     if (seen.indexOf(key) >= 0) continue;
     const def = data[key];
     if (!def || typeof def !== 'object') continue;
     seen.push(key);
-    out.push({ hand, key, def });
+    const reach=num(def.range)+effectValue(unit,'weapon_range')+(!unit?.movedThisTurn?effectValue(unit,'weapon_range_stationary'):0);
+    out.push({ hand, key, def:{...def,range:reach} });
   }
   return out;
 }
@@ -327,7 +358,9 @@ export function battleReachOf(unit, options, combatData) {
   let reach = arm ? num(arm.def.range, 0) : 0;
   if (typeof opts.ability === 'string' && opts.ability) {
     const def = abilityDefOf(opts.ability, unit, combatData);
-    const abilityReach = num(def && def.range, 0);
+    const abilityReach = uiAbilityRange(unit,def);
+    if (def?.effect?.activeWeaponRange) return num((arms.find(a=>a.hand==='handR')||arms[0])?.def?.range,0);
+    if (def?.effect?.weaponRange) return reach;
     if (isWeaponAbility(def)) return abilityReach;
     if (abilityReach > reach) reach = abilityReach;
   }
@@ -336,14 +369,27 @@ export function battleReachOf(unit, options, combatData) {
 
 /* Цена действия в ОД — для строки «не хватает ОД»: атака стоит rules.attackAp,
    способность — свой ap из combat.json. */
+function uiAbilityRange(unit,def){
+  const e=def?.effect||{};
+  return num(def?.range)+(typeof e.requiresItem==='string'&&e.requiresItem.startsWith('grenade_')?effectValue(unit,'grenade_throw_range'):0)+(e.heal!=null||e.healAllies?effectValue(unit,'healing_ability_range'):0);
+}
+function uiMedkitCost(unit,base,id){
+  const e=id==='medkit'?effectOf(unit,'medkit_ap_cost'):null;
+  return e&&base>0?Math.max(num(e.min,1),base+num(e.value)):base;
+}
+function uiAttackCost(unit,base,melee,targetId=null){
+  const cost=talentAttackCost(unit,base),e=effectOf(unit,'repeated_melee_attack_ap_reduction');
+  return e&&melee&&((targetId&&(unit?.gearRuntime?.meleeHitTargets||[]).includes(targetId))||(!targetId&&(unit?.gearRuntime?.meleeHitTargets||[]).length))&&cost>0?Math.max(num(e.min,1),cost-num(e.value)):cost;
+}
 export function battleActionCost(unit, options, combatData) {
   const opts = options && typeof options === 'object' ? options : {};
   const rules = combatData && combatData.rules && typeof combatData.rules === 'object' ? combatData.rules : {};
   if (typeof opts.ability === 'string' && opts.ability) {
     const def = abilityDefOf(opts.ability, unit, combatData);
-    return num(def && def.ap, 0);
+    const weapon=battleWeaponsOf(unit,combatData)[0]?.def;
+    return isWeaponAbility(def)?uiAttackCost(unit,num(def?.ap),isMeleeAttack(weapon,def,num(rules.gridCellM,1)),opts.targetId):uiMedkitCost(unit,num(def?.ap),def?.effect?.requiresItem);
   }
-  return num(rules.attackAp, 0);
+  return uiAttackCost(unit,num(rules.attackAp,0),isMeleeAttack(battleWeaponsOf(unit,combatData)[0]?.def,null,num(rules.gridCellM,1)),opts.targetId);
 }
 
 /* Рывок с выбором клетки: у способности effect.pickCell и effect.move — её
@@ -354,6 +400,8 @@ export function isCellAbility(id, unit, combatData) {
   if (!effect || effect.pickCell !== true) return false;
   /* голограмма и переносное укрытие тоже ставятся в клетку, но героя не двигают */
   if (effect.decoy || effect.portableCover) return true;
+  /* граната: бросок на пустую клетку - область, дым или опасная зона */
+  if (effect.area || effect.smoke || effect.hazard) return true;
   return Number.isFinite(effect.move) && effect.move > 0;
 }
 
@@ -385,7 +433,7 @@ export function battleSlotsOf(unit, ctx) {
   const selection = world.selection || null;
   const nameOf = typeof world.nameOf === 'function' ? world.nameOf : (u) => ((u && (u.name || u.id)) || '');
   const out = [];
-  const attackAp = num(rules.attackAp, 0);
+  const attackAp = battleActionCost(unit,null,combatData);
   const attackHand = selectedAttackHand(selection);
   const arms = battleWeaponsOf(unit, combatData);
   const cellM = num(rules.gridCellM, 1);
@@ -431,6 +479,9 @@ export function battleSlotsOf(unit, ctx) {
       selected: attackHand === arm.hand
     });
   }
+  if(unit?.weaponMode==='reserve'&&unit.weapons?.handL&&unit.weapons.handL!==unit.weapons.handR){
+    const reserve=combatData.weapons?.[unit.weapons.handL];if(reserve)out.push({kind:'swap',id:'swap_weapon',label:'combat.swap_weapon',vars:{weapon:reserve.name},hint:'combat.swap_weapon_hint',ap:world.inBattle===false?0:effectOf(unit,'first_weapon_switch_ap_cost')&&!unit?.gearRuntime?.firstSwitchUsed?effectValue(unit,'first_weapon_switch_ap_cost'):num(rules.reserveSwapAp,1),cooldown:0,selected:false});
+  }
   const ids = Array.isArray(unit && unit.abilities)
     ? unit.abilities
     : (Array.isArray(world.abilities) ? world.abilities : []);
@@ -439,20 +490,25 @@ export function battleSlotsOf(unit, ctx) {
     if (!def) continue;
     /* способности, зависящие от оружия, без стрелкового оружия не показываются */
     const weaponRange = !!(def.effect && def.effect.weaponRange);
+    const activeRange = def.effect?.activeWeaponRange ? num((arms.find(a=>a.hand==='handR')||arms[0])?.def?.range,0) : null;
+    if(activeRange!==null&&activeRange<=0)continue;
     if (weaponRange && !(shotReach > 0)) continue;
+    /* расходник кончился - слот исчезает (гранаты, аптечка) */
+    const needItem = def.effect && def.effect.requiresItem;
+    if (needItem && !(num(unit && unit.items && unit.items[needItem]) > 0)) continue;
     out.push({
       kind: 'ability',
       id,
       label: def.name,
       hint: def.desc,
-      ap: num(def.ap, 0),
+      ap: battleActionCost(unit,{ability:id},combatData),
       cooldown: Math.max(0, Math.round(Number(unit.cooldowns && unit.cooldowns[id]) || 0)),
       usedOnce: Array.isArray(unit.usedOnce) && unit.usedOnce.indexOf(id) >= 0,
       oncePerBattle: def.oncePerBattle === true,
       requiresStill: !!(def.effect && def.effect.requiresStill),
       target: typeof def.target === 'string' ? def.target : 'self',
       cooldownMax: num(def.cooldown),
-      range: weaponRange ? shotReach : num(def.range),
+      range: activeRange!==null ? activeRange : weaponRange ? shotReach : uiAbilityRange(unit,def),
       /* рывок целится в клетку: ждёт клика по сетке, а не цели-юниту */
       picksCell: isCellAbility(id, unit, combatData),
       selected: !!selection && selection.kind === 'ability' && selection.id === id
@@ -461,7 +517,7 @@ export function battleSlotsOf(unit, ctx) {
   /* подъём павшего: не способность класса, а действие у лежащего рядом
      союзника. Цену AP, долю HP и дальность считает ядро (rules.reviveAp,
      reviveHpPercent, gridCellM), движок только выставляет слот и аптечку */
-  const fallen = battleReviveTargetOf(unit, world.units, rules.gridCellM);
+  const fallen = battleReviveTargetOf(unit,world.units,classReviveReach(unit,combatData,rules.gridCellM)+effectValue(unit,'healing_ability_range'));
   if (fallen) {
     out.push({
       kind: 'revive',
@@ -470,12 +526,31 @@ export function battleSlotsOf(unit, ctx) {
       label: 'combat.revive',
       vars: { name: nameOf(fallen) },
       hint: 'combat.revive_hint',
-      ap: num(rules.reviveAp, 0),
+      ap: uiMedkitCost(unit,num(rules.reviveAp,0),'medkit'),
       cooldown: 0,
       usedOnce: false,
       oncePerBattle: false,
       requiresStill: false,
       needsMedkit: true,
+      selected: false
+    });
+  }
+  /* вентиляция: стоит на решётке - можно спрятаться и выйти на парной клетке
+     в свой следующий ход (ядро: useVent, правила ventAp) */
+  const ventPoints = Array.isArray(world.ventPoints) ? world.ventPoints : [];
+  const onVent = !!unit && ventPoints.some((p) => p
+    && Math.hypot(Number(p.x) - unit.x, Number(p.z) - unit.z) <= cellM / 2 + 1e-6);
+  if (onVent) {
+    out.push({
+      kind: 'vent',
+      id: 'vent',
+      label: 'combat.vent',
+      hint: 'combat.vent_hint',
+      ap: num(rules.ventAp, 1),
+      cooldown: 0,
+      usedOnce: false,
+      oncePerBattle: false,
+      requiresStill: false,
       selected: false
     });
   }
@@ -489,6 +564,7 @@ export function battleSlotsOf(unit, ctx) {
 export function battleQueueStateOf(unit) {
   if (!unit) return null;
   if (unit.dead) return 'combat.state_dead';
+  if(isCivilian(unit))return 'combat.state_civilian';
   return unit.downed ? 'combat.state_downed' : null;
 }
 
@@ -498,16 +574,20 @@ export function battleQueueStateOf(unit) {
 export function battleQueueObserverOf(unit, battle) {
   if (!battle || !unit) return null;
   const cur = battle.current();
-  const hostile = (u) => !!u && u.side !== unit.side && !u.dead;
+  const hostile = (u) => isFoe(u,unit) && !u.dead;
+  /* наблюдатель только тот, кого реально видно: враг за стеной не должен
+     дёргать позу укрытия */
+  const seen = (u) => hostile(u) && (typeof battle.hasLineOfSight !== 'function'
+    || battle.hasLineOfSight(unit.x, unit.z, u.x, u.z));
   if (unit.side !== 'party') {
-    if (hostile(cur) && cur.kind === 'hero') return cur;
-    return battle.units.find((u) => hostile(u) && u.kind === 'hero') || null;
+    if (hostile(cur) && cur.kind === 'hero' && seen(cur)) return cur;
+    return battle.units.find((u) => seen(u) && u.kind === 'hero') || null;
   }
-  if (hostile(cur)) return cur;
+  if (hostile(cur) && seen(cur)) return cur;
   let best = null;
   let bestGap = Infinity;
   for (const u of battle.units) {
-    if (!hostile(u)) continue;
+    if (!seen(u)) continue;
     const gap = Math.hypot(u.x - unit.x, u.z - unit.z);
     if (gap < bestGap) { bestGap = gap; best = u; }
   }
@@ -545,6 +625,8 @@ export function battleQueueBrief(unit, seen, ctx) {
     downed: !!unit.downed,
     dead: !!unit.dead,
     state: battleQueueStateOf(unit),
+    /* поза боя: укрытие/присед/стойка/бег — видно в карточке очереди */
+    pose: unit.battlePose || null,
     /* В карточке остаётся снимок хода, даже если ядро уже сняло эффект. */
     statuses: (Array.isArray(unit.statuses) ? unit.statuses : [])
       .filter(status => status && status.id && status.turns > 0)
@@ -558,7 +640,18 @@ export function battleQueueBrief(unit, seen, ctx) {
   const data = seen === undefined && world.battle
     ? battleQueueForecastOf(unit, world.battle, world.selection)
     : seen;
-  if (data) { brief.cover = data.forecast.cover; brief.flanked = !!data.forecast.flanked; }
+  if (data) {
+    brief.cover = data.forecast.cover;
+    brief.flanked = !!data.forecast.flanked;
+    if (data.observer) brief.observerName = nameOf(data.observer);
+  }
+  /* клетка помечена как укрытие самой сеткой: видно, совпадает ли она с
+     направленным укрытием от наблюдателя */
+  const grid = world.battle && world.battle.grid;
+  const cell = grid ? cellAtPoint(grid, unit.x, unit.z) : null;
+  if (grid && cell && grid.coverCells) {
+    brief.cellCover = !!grid.coverCells[cell.j * grid.w + cell.i];
+  }
   return brief;
 }
 
@@ -570,7 +663,8 @@ export function battleQueueView(battle, ctx) {
   const out = [];
   for (const id of battle.queue) {
     const unit = battle.unit(id);
-    if (!unit) continue;
+    /* мертвец в очереди хода только мешает: его карточка ничего не открывает */
+    if (!unit || unit.dead || unit.escaped || unit.observed===false) continue;
     const brief = battleQueueBrief(unit, undefined, Object.assign({}, world, { battle }));
     out.push(Object.assign(brief, {
       current: id === curId,
@@ -596,22 +690,74 @@ export function battleCellGap(a, b, grid) {
 
 /* ── укрытие, фланг и геометрия тактик ──────────────────────────────────── */
 
-/* Сила укрытия клетки от героя — правило ядра coverOf по клеткам прямой:
-   препятствие на линии от клетки к герою; первое же за клеткой юнита даёт
-   full (если оно не полу-), дальше или полу- — half; иначе none. */
+/* Сила укрытия клетки от героя — то же правило ядра coverOf: защищает только
+   объект укрытия в непосредственно прилегающей к клетке клетке луча к
+   атакующему. Он даёт full (или half для halfCover); боковые, дальние
+   препятствия и стены (они отдельно режут LOS) укрытия не дают. */
 export function coverAtCellFor(grid, cell, hero) {
-  if (!grid || !cell || !hero) return 'none';
-  const heroCell = cellAtPoint(grid, hero.x, hero.z);
-  if (!heroCell) return 'none';
-  const cells = lineCellsOf(cell, heroCell);
-  for (let k = 1; k < cells.length - 1; k += 1) {
-    const c = cells[k];
-    const index = c.j * grid.w + c.i;
-    const half = !!(grid.halfCover && grid.halfCover[index]);
-    if (grid.blocked[index]) return k === 1 && !half ? 'full' : 'half';
-    if (half) return 'half';
+  return directionalCoverOf(grid,cell,hero&&cellAtPoint(grid,hero.x,hero.z)).cover;
+}
+
+/* Directional potential shields: only real cover cells, never a side wall.
+   The bright marker uses exactly the same blocker as the combat forecast. */
+export function coverDirectionsOf(grid,cell) {
+  if(!grid||!cell)return [];
+  const list=[],holder=grid.coverBlocked||grid.blocked;
+  for(const [di,dj] of BATTLE_NEIGHBOURS){
+    const i=cell.i+di,j=cell.j+dj;
+    if(i<0||j<0||i>=grid.w||j>=grid.h)continue;
+    const idx=j*grid.w+i;
+    if(!holder?.[idx]||grid.wallBlocked?.[idx])continue;
+    list.push({i:cell.i,j:cell.j,di,dj,cover:grid.halfCover?.[idx]?'half':'full',blocker:{i,j}});
   }
-  return 'none';
+  return list;
+}
+export function activeCoverMarker(grid,cell,attacker){
+  if(!grid||!cell||!attacker)return null;
+  const from=cellAtPoint(grid,attacker.x,attacker.z);
+  const {cover,blocker}=directionalCoverOf(grid,cell,from);
+  return blocker?{...cell,di:blocker.i-cell.i,dj:blocker.j-cell.j,cover,blocker}:null;
+}
+
+/* One focused cell, no map-wide shield markers. Only known, living
+   opponents with line of sight can contribute a directional cue.
+   A mixed direction is conservatively marked open: cover cannot be
+   promised when another known enemy from that side has an exposed shot. */
+export function focusedCoverCueOf(battle,current,hoverCell,moveCells=[]) {
+  const grid=battle?.grid;
+  if(!grid||!current||current.dead||current.downed||typeof battle.hasLineOfSight!=='function')return null;
+  const valid=c=>c&&c.i>=0&&c.j>=0&&c.i<grid.w&&c.j<grid.h&&!grid.blocked[c.j*grid.w+c.i];
+  const same=(a,b)=>!!a&&!!b&&a.i===b.i&&a.j===b.j;
+  const known=(battle.units||[]).filter(u=>u&&!u.dead&&!u.downed&&!u.escaped&&
+    (u.side===current.side||(u.observed!==false&&typeof battle.visibleToParty==='function'&&battle.visibleToParty(u))));
+  const own=cellAtPoint(grid,current.x,current.z);
+  const focus=hoverCell||own;
+  if(!valid(focus))return null;
+  const occupant=known.find(u=>same(cellAtPoint(grid,u.x,u.z),focus));
+  // A hovered empty cell must actually be a legal reachable destination.
+  // An unobserved occupant is deliberately indistinguishable from empty.
+  if(hoverCell&&!occupant&&!same(focus,own)&&!moveCells.some(c=>same(c,focus)))return null;
+  const point=cellCentreOf(grid,focus.i,focus.j);
+  const attackers=occupant&&isFoe(occupant,current)?[current]:known.filter(u=>isFoe(u,current));
+  const byDirection=new Map(),kinds=new Set();
+  for(const attacker of attackers){
+    if(!battle.hasLineOfSight(attacker.x,attacker.z,point.x,point.z))continue;
+    const source=cellAtPoint(grid,attacker.x,attacker.z);if(!source)continue;
+    const di=source.i-focus.i,dj=source.j-focus.j;
+    if(!di&&!dj)continue;
+    const marker=activeCoverMarker(grid,focus,attacker);
+    // Same major-axis rule as directional cover, even for exposed short range.
+    const ax=Math.abs(di),az=Math.abs(dj);
+    const cue=marker||{i:focus.i,j:focus.j,di:ax>=az?Math.sign(di):0,dj:az>=ax?Math.sign(dj):0,cover:'none'};
+    const key=cue.di+','+cue.dj;
+    kinds.add(cue.cover);
+    const old=byDirection.get(key),severity={none:0,half:1,full:2};
+    if(!old||severity[cue.cover]<severity[old.cover])byDirection.set(key,cue);
+  }
+  if(!byDirection.size)return null;
+  const markers=[...byDirection.values()].sort((a,b)=>a.di-b.di||a.dj-b.dj);
+  const summary=kinds.size>1?'mixed':kinds.has('none')?'exposed':kinds.has('full')?'full':'half';
+  return {cell:{i:focus.i,j:focus.j},markers,summary};
 }
 
 /* Цель фланга: противник, которого в прошлом действии бил союзник, — из
@@ -880,9 +1026,9 @@ export function peaceD20(rng = Math.random) {
    всегда, натуральное провисание промахивается при любых бонусах. */
 export function attackRollOf({ roll, mod, dc, critRoll = 20, fumbleRoll = 1 }) {
   const total = roll + mod;
-  const crit = roll === critRoll;
   const fumble = roll === fumbleRoll;
-  const hit = crit || (!fumble && total >= dc);
+  const hit = !fumble && (roll === 20 || total >= dc);
+  const crit = hit && (roll === 20 || roll >= critRoll);
   return { total, crit, fumble, hit };
 }
 

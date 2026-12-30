@@ -13,11 +13,11 @@
    api.ready (и дублируется в group.userData.glb.ready, как раньше).
    Ошибка загрузки пробрасывается отказом этого обещания (и повтором при
    следующем вызове: неудачный url из кеша вылетает).
-   Файла нет по пути (проверка HEAD ответила 404/410) — это не ошибка сборки:
+   Файла нет по пути (GET модели вернул 404/410) — это не ошибка сборки:
    объекта в комнате не должно пропадать из-за пропавшей модели, а 404 не
    должен повторяться на каждый вызов. Такой url разрешается пустой сценой
    (шаблон остаётся в кеше, второй проверки нет), а предупреждение печатается
-   один раз за сессию (см. probeOf и missing ниже).
+   один раз за сессию (см. warnedMissing ниже).
    Анимации клипов из файла (gltf.animations у .glb, animations у .fbx) —
    вместе с кешем сцены: клипы
    клонам не принадлежат, они общие на url. По готовности у копии создаётся
@@ -51,7 +51,8 @@
 import * as THREE from 'three';
 /* файл грузит одна точка на все форматы — ./model.js (.glb — GLTFLoader,
    .fbx — FBXLoader), клон даёт ./skinned.js (скелет — свой у каждой копии) */
-import { loadModel } from './model.js';
+import { loadModel, missingModelStatus, retireModelRequest } from './model.js';
+import { modelLoadTrace } from '../../engine/model-load-trace.js';
 import { paletteKey, markGlbTemplate } from './materials.js';
 import { cloneModel } from '../skinned.js';
 
@@ -63,62 +64,47 @@ const MODE_LOOP = 'loop';
 const MODE_ONCE = 'once';
 const MODE_ONCE_RETURN = 'onceReturn';
 
-/* url → Promise<{ scene, clips }>: одна загрузка на файл, клон на каждый
-   объект; клипы кладутся рядом со сценой и живут столько же.
-   Неудачная загрузка из кеша удаляется — следующий вызов пробует файл снова. */
+/* Один запрос через loadModel и одна подготовка общих материалов на URL.
+   У каждого потребителя по-прежнему собственные узлы и микшер. */
 const templates = new Map();
+const warnedMissing = new Set();
 
-/* url, про который сервер уже сказал «файла нет»: одно предупреждение на url
-   за сессию. Шаблон с пустой сценой остаётся в templates, поэтому повторной
-   проверки HEAD и повтора 404 нет: объект с пропавшей моделью тихо стоит в
-   комнате пустой группой. */
-const missing = new Set();
-
-/* Файл есть ли: HEAD отдаёт заголовки, не отдавая байтов модели (serve.py
-   отвечает на HEAD так же, как на GET). 404/410 — файла нет, грузить нечего.
-   Прочий ответ (405 «HEAD не умею», 5xx, обрыв сети) — неизвестно: решает сама
-   загрузка. Проверка не имеет права запретить модель, которая на самом деле
-   есть. */
-function probeOf(url) {
-  return fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (res) {
-    return !!res && (res.status === 404 || res.status === 410);
-  }, function () {
-    return false;
-  });
-}
-
-/* Шаблон url: { scene, clips }. Нет файла — шаблон с пустой сценой и без
-   клипов: createGlb получает обычную готовность, объект остаётся на месте
-   (и встроенный вид по типу не подставляется — грузить вместо пропавшей
-   модели нечего), а 404 не повторяется. */
 function templateOf(url) {
   const cached = templates.get(url);
-  if (cached) return cached;
-  const pending = probeOf(url).then(function (gone) {
-    if (gone) {
-      if (!missing.has(url)) {
-        missing.add(url);
-        console.warn('[glb] файла модели «' + url + '» нет (404) — объект остаётся пустой группой');
-      }
-      return { scene: new THREE.Group(), clips: [] };
+  if (cached) { if(modelLoadTrace)modelLoadTrace.event('prop-template-cache',{url,state:cached.state}); return cached.ready; }
+  const entry = { state: 'loading', ready: null };
+  templates.set(url, entry);
+  entry.ready = loadModel(url).then(loaded => {
+    if (templates.get(url) !== entry) return null;
+    const scene = markGlbTemplate(loaded.group);
+    const clips = loaded.animations.slice();
+    entry.state = 'ready';
+    return { scene, clips };
+  }).catch(err => {
+    if (templates.get(url) !== entry) return null;
+    const status = missingModelStatus(url, err);
+    if (!status) {
+      templates.delete(url);
+      throw err;
     }
-    /* формат выбирает ./model.js по расширению: .glb и .fbx идут одним путём,
-       собственной ветки по формату у объекта нет */
-    return loadModel(url).then(function (loaded) {
-      const scene = loaded.group;
-      const clips = loaded.animations.slice();
-      /* клоны делят с шаблоном геометрию и материалы (см. ниже cloneModel) —
-         при смене комнаты их не освобождают (./materials.js: markShared) */
-      markGlbTemplate(scene);
-      return { scene: scene, clips: clips };
-    });
-  }).catch(function (err) {
-    templates.delete(url);
-    /* текст отказа даёт ./model.js: имя файла и причина уже в нём */
-    throw err;
+    entry.state = 'missing';
+    if (!warnedMissing.has(url)) {
+      warnedMissing.add(url);
+      console.warn('[glb] файла модели «' + url + '» нет (' + status + ') — объект остаётся пустой группой');
+    }
+    return { scene: new THREE.Group(), clips: [] };
   });
-  templates.set(url, pending);
-  return pending;
+  return entry.ready;
+}
+
+// Только для пересборки редактора. Обычные входы и смена графики сохраняют
+// даже отрицательный результат. Смена версии URL всегда даёт новый ключ.
+export function refreshUnresolvedGlbs() {
+  for (const [url, entry] of templates) {
+    if (entry.state === 'ready') continue;
+    templates.delete(url);
+    if (entry.state === 'loading') retireModelRequest(url);
+  }
 }
 
 function scaleOf(raw, tag) {
@@ -292,7 +278,7 @@ export function createGlb(kind, spec) {
     currentMode: MODE_LOOP,   /* режим current: по нему возврат onceReturn */
     currentSpeed: 1,          /* темп current: им же идёт обратный ход */
     returning: false,         /* current сейчас идёт назад (onceReturn) */
-    url: url, scale: scale, palette: opts.palette || null, loaded: false, error: null, ready: null
+    url: url, scale: scale, palette: opts.palette || null, loaded: false, disposed: false, error: null, ready: null
   };
   /* просьба проиграть до готовности файла: play/playAction зовут сразу после
      createGlb, а клипы появляются по загрузке — запоминаем и играем позже.
@@ -337,7 +323,13 @@ export function createGlb(kind, spec) {
      находит обещание готовности у вида и у определения библиотеки */
   group.userData.glb = info;
 
+  const trace=modelLoadTrace?.begin('prop-load',{url,prop:tag});
   info.ready = templateOf(url).then(function (template) {
+    if (!template || info.disposed) {
+      if(trace)modelLoadTrace.mark(trace,'not-attached',{disposed:info.disposed});
+      info.disposed = true;
+      return info;
+    }
     /* клон с учётом скелета: скиннед-модель (../skinned.js) копируется через
        cloneSkinned, иначе две копии делили бы скелет и двигались синхронно */
     const copy = cloneModel(url, template.scene);
@@ -366,8 +358,11 @@ export function createGlb(kind, spec) {
       if (asked.action) startAction(info, asked.action);
       else startClip(info, asked.name, asked.opts);
     }
+    if(trace)modelLoadTrace.attach(trace,group);
     return info;
   }, function (err) {
+    if(trace)modelLoadTrace.mark(trace,'failed');
+    if (info.disposed) return info;
     info.error = err;
     throw err;
   });

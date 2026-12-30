@@ -38,5 +38,10 @@ python serve.py
 - `vendor/` — Three.js и аддоны
 - `tests/` — тесты для `node --test`
 - `tools/` — редактор уровней, проверки мира и слоёв, симулятор боя, скриншот
-- `docs/` — план (`PLAN.md`), форматы (`FORMATS.md`), редактор (`EDITOR.md`), бой (`COMBAT.md`), известные дефекты (`KNOWN-ISSUES.md`), канон и лор
+- `docs/` — план (`PLAN.md`), текущие задачи (`CURRENT.md`), подробные задания (`BACKLOG.md`), карта (`DOCS_INDEX.md`), форматы (`docs/design/FORMATS.md`), редактор (`EDITOR.md`), бой (`COMBAT.md`), известные дефекты (`KNOWN-ISSUES.md`), канон и лор
 - `serve.py` — точка входа локального сервера (логика в `server/`): статика, редактор, hot-reload, кооп
+
+## Карта исходников R-7
+
+Локальный инструмент: http://localhost:8000/tools/code-map.html (можно открыть tools/code-map.html напрямую).
+Обновить индекс — node tools/code-map.mjs build. Для агентов: find, file, slice — точечный доступ к символам и строкам.

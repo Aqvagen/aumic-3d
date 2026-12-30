@@ -1,0 +1,69 @@
+{
+  "vendors": {
+    "vonom": {
+      "enabled": true,
+      "requiresFlags": [
+        "registered"
+      ],
+      "items": {
+        "medkit": {
+          "stock": 5,
+          "buyPrice": 8,
+          "sellPrice": 3
+        },
+        "stimulator": {
+          "stock": 2,
+          "buyPrice": 12,
+          "sellPrice": 4
+        }
+      },
+      "placements": {
+        "loc_main": {
+          "forbiddenFlags": [
+            "f_arrival_onboarding_complete"
+          ],
+          "dialogues": [
+            "vonom.hub",
+            "vonom.after.hub"
+          ]
+        },
+        "loc_medbay": {
+          "requiresFlags": [
+            "f_arrival_onboarding_complete"
+          ],
+          "dialogues": [
+            "vonom.office.first",
+            "vonom.office.hub"
+          ]
+        }
+      }
+    },
+    "martin_wexler": {
+      "enabled": true,
+      "location": "loc_cargo_warehouse",
+      "requiresFlags": [
+        "registered"
+      ],
+      "forbiddenFlags": [
+        "f_sq01_fight_manager",
+        "f_sq01_manager_removed"
+      ],
+      "dialogues": [
+        "martin_wexler.hub",
+        "martin_wexler.after"
+      ],
+      "items": {
+        "grenade_smoke": {
+          "stock": 2,
+          "buyPrice": 12,
+          "sellPrice": 4
+        },
+        "grenade_flash": {
+          "stock": 2,
+          "buyPrice": 10,
+          "sellPrice": 4
+        }
+      }
+    }
+  }
+}

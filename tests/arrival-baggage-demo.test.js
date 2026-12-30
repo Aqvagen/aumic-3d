@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+globalThis.window={};globalThis.location={search:'?play=1&demo=1&room=loc_main'};
+const storage=new Map([['campaign-sentinel','keep']]);
+globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+const {loadModule}=await import('../src/world/loader.js');await loadModule('arrival');
+const {Game,State,Items,Baggage,Save,host,Facts,Dialogue,setBaggageMutationGuard}=await import('../src/core.js');
+test('isolated Arrival demo baggage has memory-only state and never writes real save storage',()=>{
+ assert.equal(Save.isDemo(),true);Game.newGame(1,{intro:false});
+ Facts.set('f_arrival_queue_first_done',true);Facts.set('f_arrival_queue_done',true);
+ Dialogue.start('cross.hub');Dialogue.choose('reg_start');Dialogue.choose('verify_help');Dialogue.advance();Dialogue.end();
+ assert.equal(State.flags.registered,true);
+ setBaggageMutationGuard(()=>true);const n=Items.count('medkit'),memberId=Items.activeMemberId();
+ const move=(direction,count)=>host().dispatch({name:'baggageTransfer',payload:{direction,count,id:'medkit',roomId:'loc_main',tag:'library_3',memberId}});
+ assert.equal(move('deposit',2).ok,true);assert.equal(Items.count('medkit'),n-2);
+ const snapshot=JSON.parse(Save.serialize());assert.equal(Save.save(true),false);
+ assert.equal(Save.has(),false);assert.equal(move('withdraw',2).ok,true);
+ assert.equal(Save.apply(snapshot),true);assert.deepEqual(Baggage.rows().stored,[{id:'medkit',count:2}]);
+ assert.equal(Items.count('medkit'),n-2);assert.equal(move('withdraw',2).ok,true);
+ assert.equal(Items.count('medkit'),n);assert.deepEqual([...storage],[['campaign-sentinel','keep']]);
+ setBaggageMutationGuard(null);Game.newGame(1,{intro:false});assert.deepEqual(Baggage.rows().stored,[]);
+});

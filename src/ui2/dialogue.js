@@ -6,8 +6,11 @@
    цвете говорящего — поэтому 404 в консоли не появляется.
    Строки — через t('ключ'), числа — константами модуля.
    ========================================================= */
-import { Dialogue, sfx } from '../core.js';
+import { Dialogue, State, sfx, toast } from '../core.js';
+import {isArrivalFramedSpeaker} from '../engine/arrival-dialogue-focus.js';
 import { t } from '../i18n.js';
+import { dialogueTopicLayout } from './dialogue-topics.js';
+import {merchantDialogueChoiceText} from './merchant.js';
 import CODEX_DATA from '../../assets/data/codex.json' with { type: 'json' };
 
 const TYPE_MS = 18;
@@ -39,8 +42,13 @@ const PORTRAIT_FILES = (() => {
   return set;
 })();
 
+/* id говорящего не всегда совпадает с именем файла портрета: UNI-7 в
+   диалогах зовётся uni7, а картинка кодекса лежит в uni.png */
+const PORTRAIT_ALIAS = { uni7: 'uni' };
+
 const portraitSrc = (speaker) => {
-  const id = String(speaker || '').toLowerCase();
+  const raw = String(speaker || '').toLowerCase();
+  const id = PORTRAIT_ALIAS[raw] || raw;
   return id && PORTRAIT_FILES.has(id) ? portraitUrl(id) : null;
 };
 
@@ -92,7 +100,8 @@ export function mountDialogue(host, opts = {}) {
   root.appendChild(btns);
   host.appendChild(root);
 
-  let view = null, timer = null, full = '', pos = 0, typing = false, gen = 0;
+  let view = null, timer = null, full = '', pos = 0, typing = false, gen = 0, activeTopic=null, checkWatch=null;
+  const visitedNodes=new Set(), topicsByNode=new Map();
 
   /* ── портрет ── */
   function maskPortrait(whoName) {
@@ -114,6 +123,8 @@ export function mountDialogue(host, opts = {}) {
     if (!src) { maskPortrait(v.name); return; }
     const img = new Image();
     img.className = 'dlg-face';
+    const rawId = String(v.speaker || '').toLowerCase();
+    img.dataset.portrait = PORTRAIT_ALIAS[rawId] || rawId;
     img.alt = v.name || '';
     img.decoding = 'async';
     img.onload = () => {
@@ -179,40 +190,107 @@ export function mountDialogue(host, opts = {}) {
        проскакивает мимо игрока. */
     const advanceByText = !v.choices.length && !viewer;
     text.classList.toggle('dlg-adv-can', advanceByText);
-    v.choices.forEach((c, slot) => {
+    const layout=dialogueTopicLayout(v.choices,activeTopic);
+    opts.onVisibleChoices?.(locked?[]:layout.filter(item=>item.kind!=='back').map(item=>item.choice||item));
+    layout.forEach((item,slot)=>{
+      if(item.kind!=='choice'){
+        const off=!!opts.locked();
+        const picked=item.kind==='topic'&&item.picked;
+        const topic=el('button','choice choice--topic'+(off?' locked':'')+(picked?' picked':''));
+        topic.type='button';
+        topic.appendChild(el('kbd',null,String(slot+1)));
+        topic.appendChild(el('span','choice__t',item.kind==='back'?t('dlg.topic_back'):item.label));
+        if(picked){topic.dataset.picked='1';topic.appendChild(el('span','choice__seen',t('dlg.picked')));}
+        else if(item.seen>0)topic.appendChild(el('span','choice__seen',item.seen+'/'+item.total));
+        topic.appendChild(el('span','choice__topic-arrow',item.kind==='back'?'‹':'›'));
+        if(off)topic.setAttribute('aria-disabled','true');
+        topic.addEventListener('click',()=>activateSlot(slot));
+        choices.appendChild(topic);
+        return;
+      }
+      const c=item.choice;
       const off = !c.enabled || locked;
-      const b = el('button', 'choice' + (off ? ' locked' : '') + (c.check ? ' check' : ''));
+      const picked = !!c.picked && !off;
+      const b = el('button', 'choice' + (off ? ' locked' : '') + (picked ? ' picked' : '') + (c.check ? ' check' : ''));
       b.type = 'button';
       b.dataset.i = String(c.index);
       if (off) b.setAttribute('aria-disabled', 'true');
+      if (picked) b.dataset.picked = '1';
       /* Номер варианта — его место в списке: ровно это число движок
          принимает цифрой. Выбор уходит в ядро по индексу ДАННЫХ (c.index —
          позиция в node.choices), иначе once-варианты сдвигают ветку. */
       const kbd = el('kbd', null, String(slot + 1));
-      const label = el('span', 'choice__t', c.text);
+      const label = el('span', 'choice__t', merchantDialogueChoiceText(c));
       b.appendChild(kbd);
       b.appendChild(label);
+      if (picked) b.appendChild(el('span', 'choice__seen', t('dlg.picked')));
       const why = c.check ? t('attr.' + c.check.attr) + ' d20≥' + c.check.dc
         : (off ? (c.reason ? (t(c.reason, c.reasonVars || undefined) || c.reason) : (viewer ? '' : t('dlg.locked'))) : '');
       if (why) b.appendChild(el('span', 'req', why));
-      b.addEventListener('click', () => { if (!off) activate(c); });
+      b.addEventListener('click', () => { if (!off) activateSlot(slot); });
       choices.appendChild(b);
     });
   }
 
   /* выбор: сперва допечатать реплику, затем отдать ядру индекс данных.
      Проверка d20 блокирует список до прихода ветки. */
+  function activateSlot(slot){
+    if(!view||opts.locked())return;
+    const item=dialogueTopicLayout(view.choices,activeTopic)[slot];
+    if(!item)return;
+    if(typing)finishTyping();
+    if(item.kind==='topic'){activeTopic=item.id;topicsByNode.set(view.id,item.id);renderChoices(view);return;}
+    if(item.kind==='back'){activeTopic=null;topicsByNode.delete(view.id);renderChoices(view);return;}
+    if(!view.view)activate(item.choice);
+  }
+  function relock() {
+    choices.querySelectorAll('.choice').forEach(b=>{
+      b.classList.add('locked');b.setAttribute('aria-disabled','true');
+    });
+  }
+  function disarmCheck(){if(checkWatch!==null){clearTimeout(checkWatch);checkWatch=null;}}
+  function unlockRejected(expected,notify=true){
+    if(view!==expected)return;
+    disarmCheck();opts.setLocked?.(false);renderChoices(view);
+    if(notify)toast(t('dlg.check_retry'),'warn');
+  }
   function activate(c) {
-    if (!c || !c.enabled || opts.locked()) return;
+    if (!c || !c.enabled || opts.locked()||view?.view) return;
     if (typing) finishTyping();
-    if (c.check) { opts.setLocked?.(true); relock(); }
-    Dialogue.choose(c.index);
+    const chosen={check:!!c.check,registration:view?.id==='cross.registration.verify'};
+    if (!c.check){if(Dialogue.choose(c.index))opts.onCommittedChoice?.(chosen);return;}
+    const expected=view;
+    opts.setLocked?.(true);
+    relock();
+    // If the request is rejected or its response disappears, never leave inert choices behind.
+    disarmCheck();checkWatch=setTimeout(()=>unlockRejected(expected),4000);
+    try{
+      const reply=Dialogue.chooseRequest(c.index);
+      if(reply?.ok===false){unlockRejected(expected);return;}
+      if(reply?.ok===true)opts.onCommittedChoice?.(chosen);
+      if(reply?.ok===undefined)Promise.resolve(reply).then(r=>{
+        if(!r?.ok)unlockRejected(expected);
+        else opts.onCommittedChoice?.(chosen);
+      }).catch(()=>unlockRejected(expected));
+      // On successful local or shared check, the next dialog view disarms the watchdog.
+    }catch(e){console.error('[dialogue check]',e);unlockRejected(expected);}
   }
 
   /* ── открытие / закрытие ── */
   function openDialog(v) {
+    // Keep the topic while visiting its dialogue branches; layout falls back to
+    // the current node's choices until the topic hub is reached again.
+    if(!view || (v.depth < view.depth)){activeTopic=null;visitedNodes.clear();topicsByNode.clear();}
+    if(topicsByNode.has(v.id))activeTopic=topicsByNode.get(v.id);
+    else if(activeTopic&&v.choices.some(c=>c.topic?.id===activeTopic))topicsByNode.set(v.id,activeTopic);
+    // Do not replay a hub's first greeting on every return; the previous answer stays visible.
+    const returning=!!view && view.id!==v.id && view.speaker===v.speaker && v.id.endsWith('.hub') && (visitedNodes.has(v.id) || (activeTopic && v.choices.some(c=>c.topic?.id===activeTopic))) && v.choices.length>0;
+    const previousText=full;
+    visitedNodes.add(v.id);
     view = v;
-    opts.setLocked?.(false);
+    disarmCheck();opts.setLocked?.(!!v.pendingCheck);
+    if(v.pendingCheck)checkWatch=setTimeout(()=>unlockRejected(v),4000);
+    root.classList.toggle('arrival-staged',isArrivalFramedSpeaker(v.speaker,State.player.location));
     root.classList.add('open');
     portrait.style.color = v.color || '';
     name.style.color = v.color || '';
@@ -222,7 +300,8 @@ export function mountDialogue(host, opts = {}) {
     setPortrait(v);
     const n = Math.min(8, Math.max(1, v.depth));
     dots.innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i === n - 1 ? ' on' : '') + '"></i>').join('');
-    typeText(v.text);
+    if(returning){full=previousText;finishTyping();}
+    else typeText(v.text);
     root.focus({ preventScroll: true });
     /* open вызывается на каждый узел, а слушатель нужен по одному */
     removeEventListener('keydown', onKey);
@@ -232,10 +311,11 @@ export function mountDialogue(host, opts = {}) {
 
   function closeDialog() {
     clearInterval(timer);
+    disarmCheck();opts.setLocked?.(false);
     typing = false;
-    view = null;
+    view = null;activeTopic=null;visitedNodes.clear();topicsByNode.clear();
     removeEventListener('keydown', onKey);
-    root.classList.remove('open');
+    root.classList.remove('open','arrival-staged');
     opts.onOpenChange?.(false);
   }
 
@@ -254,9 +334,7 @@ export function mountDialogue(host, opts = {}) {
     const pad = /^Numpad([1-9])$/.exec(e.code);
     if (pad) {
       e.preventDefault();
-      if (typing) { finishTyping(); return; }
-      const c = view.choices[+pad[1] - 1];
-      if (c) activate(c);
+      activateSlot(+pad[1]-1);
       return;
     }
     if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !onBtn) {
@@ -287,12 +365,8 @@ export function mountDialogue(host, opts = {}) {
     open: openDialog,
     close: closeDialog,
     finish: () => { if (typing) finishTyping(); },
+    activateSlot,
     get typing() { return typing; },
-    relock() {
-      choices.querySelectorAll('.choice').forEach((b) => {
-        b.classList.add('locked');
-        b.setAttribute('aria-disabled', 'true');
-      });
-    },
+    relock,
   };
 }

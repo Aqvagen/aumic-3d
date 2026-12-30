@@ -30,6 +30,19 @@
    дистанции и смещения берутся из cfg (сейчас lighting3.arrival).
    ══════════════════════════════════════════════════════════════════════════ */
 
+import MODULES from '../../assets/data/world/modules.json' with { type: 'json' };
+
+// Профиль относится к архитектуре, не к объектам и моделям комнаты.
+// У loc_main собственные материалы, запечённый свет и точная раскладка.
+export function roomVisual(room) {
+  if (room?.id === 'loc_main' || room?.visual === false) return null;
+  const profile = MODULES.styles[room?.module]?.visual;
+  if (!profile) return null;
+  const enclosed = room.visualSpace ? room.visualSpace === 'enclosed'
+    : profile.enclosedRooms?.includes(room.id);
+  return enclosed ? { ...profile, local: profile.enclosed } : profile;
+}
+
 /* имена узлов — контракт fabrics: seat() называет корень пропса типом,
    у терминала в textures.json объявлен узел экрана */
 const SCREEN_NODE = 'screen';
@@ -53,7 +66,7 @@ function colorOf(THREE, value) {
 
 /* ── свет комнаты поверх модульного ─────────────────────────────────────── */
 /* Комната может нести свой блок light (assets/data/world/<модуль>.json):
-    key — { color, intensity, angle, azimuth }, strips — { color, intensity, on },
+    key — { color, intensity, angle, azimuth, penumbra, shadowMargin }, strips — { color, intensity, on },
     ambient — { intensity }, hemi — { intensity }, warm — { on, scale },
     exposure. Значения накладываются на узел lighting3.<модуля> поверх: чего
     в блоке нет, то берётся из модуля.
@@ -107,24 +120,30 @@ function withRoomLight(cfg, roomLight) {
 
   const amb = isObj(cfg.ambient) ? cfg.ambient : null;
   const ambIn = isObj(roomLight.ambient) ? roomLight.ambient : null;
-  if (amb && ambIn && Number.isFinite(ambIn.intensity)) {
-    out.ambient = Object.assign({}, amb, { intensity: ambIn.intensity });
+  if (amb && ambIn) {
+    out.ambient = { ...amb, intensity: num(ambIn.intensity, amb.intensity) };
+    if (typeof ambIn.color === 'string') out.ambient.color = ambIn.color;
   }
 
   /* hemi — вторая половина заливки: без наложения комната не могла бы срезать
      фон, не трогая ambient, а именно вдвоём они и дают ровный свет */
   const hemi = isObj(cfg.hemi) ? cfg.hemi : null;
   const hemiIn = isObj(roomLight.hemi) ? roomLight.hemi : null;
-  if (hemi && hemiIn && Number.isFinite(hemiIn.intensity)) {
-    out.hemi = Object.assign({}, hemi, { intensity: hemiIn.intensity });
+  if (hemi && hemiIn) {
+    out.hemi = { ...hemi, intensity: num(hemiIn.intensity, hemi.intensity) };
+    if (typeof hemiIn.sky === 'string') out.hemi.sky = hemiIn.sky;
+    if (typeof hemiIn.ground === 'string') out.hemi.ground = hemiIn.ground;
   }
 
   const key = isObj(cfg.key) ? cfg.key : null;
-  const keyIn = isObj(roomLight.key) ? roomLight.key : null;
+  const keyIn = { color: roomLight.color, intensity: roomLight.intensity,
+    ...(isObj(roomLight.key) ? roomLight.key : {}) };
   if (key && keyIn) {
     const next = Object.assign({}, key);
     if (typeof keyIn.color === 'string' && keyIn.color.trim() !== '') next.color = keyIn.color.trim();
     if (Number.isFinite(keyIn.intensity)) next.intensity = keyIn.intensity;
+    if (Number.isFinite(keyIn.penumbra)) next.penumbra = clampNum(keyIn.penumbra, 0, 1);
+    if (Number.isFinite(keyIn.shadowMargin)) next.shadowMargin = Math.max(0, keyIn.shadowMargin);
     /* угол/азимут комнаты — направление: position key считается заново,
        недостающий из пары угол берётся из модульной позиции */
     const slope = keySlope(key);
@@ -145,7 +164,11 @@ function withRoomLight(cfg, roomLight) {
       const next = Object.assign({}, strips);
       if (typeof stripsIn.color === 'string' && stripsIn.color.trim() !== '') next.color = stripsIn.color.trim();
       if (Number.isFinite(stripsIn.intensity)) next.intensity = stripsIn.intensity;
-      next.baked = stripsIn.baked === true;
+      if (typeof stripsIn.baked === 'boolean') next.baked = stripsIn.baked;
+      if (Number.isFinite(stripsIn.lightScale)) next.lightScale = clampNum(stripsIn.lightScale, 0, 1);
+      if (Number.isFinite(stripsIn.lowerGain)) next.lowerGain = Math.max(0, stripsIn.lowerGain);
+      if (Array.isArray(stripsIn.sides)) next.sides = [...new Set(stripsIn.sides)];
+      if (Number.isFinite(stripsIn.insetM)) next.insetM = Math.max(0, stripsIn.insetM);
       out.strips = next;
     }
   }
@@ -161,10 +184,18 @@ function withRoomLight(cfg, roomLight) {
       if (Number.isFinite(warmIn.scale)) out.warm.scale = warmIn.scale;
       if (isObj(warmIn.overrides)) out.warm.fixtures = asArray(warm.fixtures).map(f =>
         ({ ...f, ...warmIn.overrides[f.id] }));
+      if (Array.isArray(warmIn.additional)) {
+        out.warm.fixtures = asArray(out.warm.fixtures).concat(warmIn.additional);
+      }
     }
   }
 
-  if (isObj(roomLight.accents)) out.accents = { ...cfg.accents, ...roomLight.accents };
+  if (isObj(roomLight.accents)) {
+    out.accents = { ...cfg.accents };
+    for (const [type, spec] of Object.entries(roomLight.accents)) {
+      out.accents[type] = isObj(spec) ? { ...out.accents[type], ...spec } : spec;
+    }
+  }
   if (Number.isFinite(roomLight.exposure)) out.exposure = roomLight.exposure;
   return out;
 }
@@ -378,11 +409,11 @@ function addStrips(scene, room, strips, THREE, out) {
   if (!(h > 0) || !(width > 0)) return;   /* без высоты стен полосы некуда ставить */
 
   const color = colorOf(THREE, strips.color);
-  const intensity = num(strips.intensity, 0);
+  const baseIntensity = num(strips.intensity, 0);
   /* Рассеиватель сам светится. Белый диффузный слой раньше повторно
      прибавлял свет от собственной лампы и выбеливал центр полосы. */
-  const material = new THREE.MeshBasicMaterial({ color: color.clone().multiplyScalar(intensity) });
-  material.name = 'lighting3:strip';
+  const diffusers = new Map();
+  const shell = Number.isFinite(strips.insetM) && scene.getObjectByName('room:' + room.id);
 
   /* верх полосы ограничен высотой стен: выше room.h не строим */
   const limit = Math.max(0, h - width / 2);
@@ -394,8 +425,27 @@ function addStrips(scene, room, strips, THREE, out) {
   for (const side of asArray(strips.sides)) {
     const span = sideSpan(side, rect);
     if (!span || !(span.len > 0)) continue;
+    // Один прибор на уровень и сторону. Разрыв стены дверью не множит лампы.
+    if (shell) {
+      let mount;
+      for (const wall of shell.children) {
+        const part = wall.userData.lightSpan;
+        if (wall.name === 'wall:' + side && part && (!mount || part.length > mount.length)) mount = part;
+      }
+      if (!mount || mount.length <= 2 * strips.insetM) continue;
+      span.len = mount.length - 2 * strips.insetM;
+      span.center = mount.center;
+      span.fixed += mount.face * (mount.thickness + width) / 2;
+    }
 
     for (const level of levels) {
+      const intensity = baseIntensity * (level.key === 'bottom' ? num(strips.lowerGain, 1) : 1);
+      let material = diffusers.get(intensity);
+      if (!material) {
+        material = new THREE.MeshBasicMaterial({ color: color.clone().multiplyScalar(intensity) });
+        material.name = 'lighting3:strip';
+        diffusers.set(intensity, material);
+      }
       const geo = span.axis === 'x'
         ? new THREE.BoxGeometry(span.len, width, width)
         : new THREE.BoxGeometry(width, width, span.len);
@@ -456,7 +506,10 @@ function addWarm(scene, room, warm, THREE, out) {
     const decay = num(fixture.decay, 2);
     const id = typeof fixture.id === 'string' && fixture.id.trim() !== ''
       ? fixture.id.trim() : '?';
-    const at = [
+    // Привязанные к GLB плафоны задаются в метрах относительно уровня
+    // палубы. Независимая от модели раскладка остаётся в долях комнаты.
+    const fixed = fixture.position;
+    const at = Array.isArray(fixed) && fixed.length === 3 && fixed.every(Number.isFinite) ? fixed : [
       cx + clampNum(num(fixture.x, 0), -1, 1) * w / 2,
       clampNum(h - num(fixture.drop, 0), 0, h),
       cz + clampNum(num(fixture.z, 0), -1, 1) * d / 2
@@ -471,7 +524,7 @@ function addWarm(scene, room, warm, THREE, out) {
         decay);
       const target = new THREE.Object3D();
       target.name = WARM_PREFIX + id + WARM_TARGET_SUFFIX;
-      target.position.set(at[0], 0, at[2]);
+      target.position.set(at[0] + num(fixture.aimX, 0), 0, at[2] + num(fixture.aimZ, 0));
       light.target = target;
       scene.add(target);
       out.created.push(target);
@@ -576,14 +629,14 @@ function addAccents(scene, room, accents, THREE, out) {
 }
 
 /* ── снятие ────────────────────────────────────────────────────────────── */
-function dropNode(node) {
+function dropNode(node, materials) {
   if (!node) return;
   if (node.shadow && node.shadow.map) {
     node.shadow.map.dispose();
     node.shadow.map = null;
   }
   if (node.geometry && typeof node.geometry.dispose === 'function') node.geometry.dispose();
-  if (node.material && typeof node.material.dispose === 'function') node.material.dispose();
+  if (node.material && typeof node.material.dispose === 'function') materials.add(node.material);
 }
 
 /* ── ПУБЛИЧНОЕ ─────────────────────────────────────────────────────────── */
@@ -630,7 +683,13 @@ export function setupLighting3(scene, room, palette, cfg, THREE, baseY, light) {
   /* свет комнаты поверх модульного: аргумент главнее, без него — поле light
      самой комнаты (строка старой раскладки светом не считается) */
   const roomLight = isObj(light) ? light : (isObj(room.light) ? room.light : null);
-  const config = withRoomLight(cfg, roomLight);
+  // Дополнительный свет привязан к отсеку, включая смещение по высоте палубы.
+  const profile = roomVisual(room);
+  const base = withRoomLight(withRoomLight(cfg, profile?.light), profile?.local);
+  const rig = cfg.roomRig?.[room.id];
+  const config = room.id === 'loc_main'
+    ? withRoomLight(withRoomLight(cfg, roomLight), rig)
+    : withRoomLight(withRoomLight(base, rig), roomLight);
 
   const out = { lights: [], created: [], strips: [] };
 
@@ -652,10 +711,13 @@ export function setupLighting3(scene, room, palette, cfg, THREE, baseY, light) {
   if (lift !== 0) for (let i = 0; i < frameCount; i++) out.created[i].position.y += lift;
 
   function dispose() {
+    const materials = new Set();
     for (const node of out.created) {
       scene.remove(node);
-      dropNode(node);
+      dropNode(node, materials);
     }
+    for (const material of materials) material.dispose();
+    out.strips.length = 0;
     out.created.length = 0;
     out.lights.length = 0;
   }

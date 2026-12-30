@@ -20,8 +20,9 @@ import mimetypes
 import socket
 import sys
 
-from server import auth
+from server import auth, local_editor_session
 from server.http import Handler, Server
+from pathlib import Path
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
@@ -74,15 +75,21 @@ def main():
         print("ВНИМАНИЕ: --lan открывает сервер всей локальной сети", flush=True)
     with Server((host, port), Handler) as httpd:
         print("AU MICROSCOPII -> http://%s:%d" % ("localhost" if not lan else "0.0.0.0", port), flush=True)
-        print("Токен для редакторов: %s" % auth.TOKEN, flush=True)
-        print("  редактор диалогов: http://localhost:%d/tools/quest-editor.html?token=%s" % (port, auth.TOKEN), flush=True)
-        print("  редактор уровней:  http://localhost:%d/tools/level-editor.html?token=%s" % (port, auth.TOKEN), flush=True)
+        session_path = None
+        try:
+            session_path = local_editor_session.publish(Path(__file__).resolve().parent, host, port, auth.TOKEN)
+            print("Local editor session ready" if session_path else "Local editor handoff disabled for LAN", flush=True)
+        except Exception:
+            # Game remains playable; fail closed without exposing the credential.
+            print("Local editor session unavailable", flush=True)
         from server.watch import start_watcher
         start_watcher()
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            local_editor_session.remove(session_path, auth.TOKEN)
 
 
 if __name__ == "__main__":

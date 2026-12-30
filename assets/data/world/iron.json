@@ -7,16 +7,16 @@
       "module": "iron",
       "name": "room.loc_iron_hub.name",
       "rect": {
-        "x": 64,
-        "z": 0,
+        "x": 57.4,
+        "z": -57.7,
         "w": 14,
         "d": 14
       },
       "h": 3.4,
       "floor": "plate",
       "spawn": {
-        "x": 64,
-        "z": 0,
+        "x": 57.4,
+        "z": -57.7,
         "facing": 0
       },
       "objects": [
@@ -24,8 +24,8 @@
           "id": "lift_3",
           "type": "lift",
           "position": {
-            "x": 59.805,
-            "z": -4.779999999999999
+            "x": 53.205,
+            "z": -62.48
           },
           "rotation": -2.220446049250313e-16,
           "w": 5.61,
@@ -48,7 +48,26 @@
           }
         }
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "id": "lin_zhao",
+          "x": 58.9,
+          "z": -54.5,
+          "rot": 0,
+          "dialogue": "lin_zhao.iron",
+          "name": "npc.lin_zhao.name",
+          "requiresFlag": "f_sq10_lin_transferred"
+        },
+        {
+          "id": "samir_worker",
+          "x": 59.4,
+          "z": -56.7,
+          "rot": 0,
+          "dialogue": "samir_worker.hub",
+          "name": "npc.samir_worker.name",
+          "unlessFlag": "f_sq10_worker_lost"
+        }
+      ],
       "light": "amber",
       "access": 2
     }

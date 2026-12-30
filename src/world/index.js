@@ -27,14 +27,24 @@ import CONFIG from '../../assets/data/config.json' with { type: 'json' };
 import LIGHTING from '../../assets/data/lighting.json' with { type: 'json' };
 import { LOCATIONS, CORRIDORS } from '../data.js';
 import {
-  loadWorld, getRoom, getPalette, getSpawn, deckY,
+  loadWorld, getRoom, getPalette, getSpawn, getExits, deckY,
   ensureRoom, ensureExits, loadedModules, onRoomsChange
 } from './loader.js';
-import { disposeModel } from './fabrics/materials.js';
+import { disposeModel,criticalPanelTextureRecords } from './fabrics/materials.js';
+import { collectInitialRoomPresentationRecords } from './initial-room-presentation.js';
 import { buildRoom } from './builder.js';
+import { loadModel } from './fabrics/model.js';
+import { linkedSignage, bindDoorSign } from './wayfinding.js';
 import { buildGrid, findPath } from './nav.js';
+import { createNpcRoutines } from './npc-routines.js';
+import { createArrivalStaging } from './arrival-staging.js';
+import { createArrivalQueue } from './arrival-queue.js';
+import {createArrivalSecurityScene,activateArrivalSecurityActors} from './arrival-security-scene.js';
+import { createNpcRoomMemory } from './npc-room-memory.js';
 import { setupLighting3 } from './lighting3.js';
-import { createDeckReflection } from './environment.js';
+import { createDeckReflection, loadR7Slice, mountR7Slice } from './environment.js';
+import { fitArrivalHall } from './fabrics/props.js';
+import { setCharacterDeck } from './player.js';
 import { setupTransitions } from './transitions.js';
 import { keyOf } from './contracts.js';
 
@@ -59,7 +69,22 @@ onRoomsChange(syncNodes);
 export const World = {
   nodes: NODES, rects: RECTS,
   colliders: [], floors: [], interactiveRoots: [], interactives: {},
-  doors: {}, doorList: [], nav: null, updateCutaway: null
+  /* выходы комнаты с переходом (дверь/лифт/шлюз) и радиус взаимодействия:
+     нужны бою, чтобы покинуть локацию кликом по объекту */
+  exits: {}, exitRadius: 0,
+  doors: {}, doorList: [], nav: null, updateCutaway: null,
+  get roomRenderGroup(){return session.built?.group||null;},
+  initialPresentationRecords(camera,hero){
+    const point=new THREE.Vector3();
+    return collectInitialRoomPresentationRecords(session.built?.group,{
+      panelRecords:criticalPanelTextureRecords,hero,
+      visiblePoint:node=>{
+        if(!camera)return false;
+        node.getWorldPosition(point).project(camera);
+        return Math.abs(point.x)<=1&&Math.abs(point.y)<=1&&Math.abs(point.z)<=1;
+      }
+    });
+  }
 };
 
 /* комната нового рендера: id из assets/data/room.json. Стартовая комната —
@@ -120,7 +145,12 @@ const session = {
   /* смена комнаты уже идёт: модуль цели читается, второй нажим двери
      игнорируется, пока не собрана новая комната */
   entering: false,
+  transitionEpoch: 0,
+  transitionDone: null,
   onEnterRoom: null,
+  selectNPCs: null, npcMemory: null,
+  selectEnemies: null,
+  selectObjects: null,
   /* комната и её id для пересборки сетки маршрута: состояние двери меняется на
      ходу, а сетка строится по коллайдерам на момент сборки (syncDoorColliders) */
   navRoom: null,
@@ -151,7 +181,7 @@ function trimWall(wall, rect, maxThickness = 0.6) {
   return wall;
 }
 
-function collectWalls(group, rect) {
+export function collectWalls(group, rect) {
   const out = [];
   group.traverse(function (node) {
     if (typeof node.name !== 'string' || node.name.indexOf(WALL_PREFIX) !== 0) return;
@@ -180,13 +210,18 @@ function collectWalls(group, rect) {
    Плинтусы и пороги сохраняют контур комнаты и точку клика двери.
    Маска слоя скрывает высокие детали также от луча указателя. */
 export function createCutaway(room, built, scene) {
-  const { edgeTolerance, keepHeight, revealMargin } = CONFIG.camera.cutaway;
+  const { edgeTolerance, keepHeight, revealMargin, equipmentHeight, equipmentSightHeight } = CONFIG.camera.cutaway;
+  const main = room.id === 'loc_main';
   const { x, z, w, d } = room.rect;
   const deck = built.group.position.y;
   const parts = [];
-  function add(root, isDoor = false) {
+  const walls = new Map(), doors = new Map();
+  // В отличие от doors (оболочка R7), здесь также внутренние двери всех комнат.
+  const doorInputs = [];
+  let dirty = true;
+  function add(root, isDoor = false, equipment = false) {
     const box = new THREE.Box3().setFromObject(root);
-    if (box.isEmpty()) return;
+    if (box.isEmpty() || (equipment && box.max.y < deck + equipmentHeight)) return;
     const p = isDoor ? root.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
     const dz = Math.abs(Math.abs(p.z - z) - d / 2);
     const dx = Math.abs(Math.abs(p.x - x) - w / 2);
@@ -195,36 +230,118 @@ export function createCutaway(room, built, scene) {
     const center = axis === 'z' ? z : x;
     const half = (axis === 'z' ? d : w) / 2;
     const offset = p[axis] - center;
-    const side = Math.abs(offset) >= half - edgeTolerance ? Math.sign(offset) : 0;
+    const side = !equipment && Math.abs(offset) >= half - edgeTolerance ? Math.sign(offset) : 0;
     const masks = new Map();
     const bounds = new THREE.Box3();
     root.traverse(mesh => {
-      if (!mesh.isMesh || mesh.name === 'door-threshold') return;
+      if (!mesh.isMesh || mesh.name === 'door-threshold' || mesh.userData.keepOnCutaway) return;
       if (bounds.setFromObject(mesh).max.y > deck + keepHeight) masks.set(mesh, mesh.layers.mask);
     });
+    // Карниз и служебные створки срезаются со своей стеной. Их вылет
+    // не меняет габарит стены, расчёт луча или плоскость отсечения.
+    for (const mesh of built.arrivalTrim?.get(root.name) ?? []) masks.set(mesh, mesh.layers.mask);
     const bodyBox = box.clone().expandByVector(new THREE.Vector3(HERO_RADIUS, 0, HERO_RADIUS));
     const revealBox = bodyBox.clone().expandByScalar(revealMargin);
-    parts.push({ root, box, bodyBox, revealBox, axis, side, plane: p[axis], masks, hidden: false });
+    const part = { root, box, bodyBox, revealBox, axis, side, plane: p[axis], masks, equipment, hidden: false };
+    parts.push(part);
+    // Асинхронные GLB и код могут добавить часть после первого кадра покоя.
+    dirty = true;
+    if (isDoor) doorInputs.push({ root, state:null, visible:false });
+    if (main && /^wall:[nsew]$/.test(root.name)) walls.set(root.name.at(-1), part);
+    // Табло загружается отдельно от стены. Срез меняет только слои его
+    // мешей после mergeStatic, не трогая якорь, флаги и коллайдер.
+    if (built.sliceWalls && root.name === 'wall:n') {
+      const board = built.props.coreweave_os_board_1;
+      const attach = () => board?.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        masks.set(mesh, mesh.layers.mask);
+        if (part.hidden) mesh.layers.mask = 0;
+        dirty = true;
+      });
+      const ready = board?.userData.glb?.ready;
+      if (ready) ready.then(attach, attach);
+      else attach();
+    }
+    return part;
   }
+  // Видимость привязана к подходу в конкретный кабинет. Свободная камера
+  // из очереди не снимает экран медкабинета за спиной доктора.
+  const views = main ? [room.officeView,room.examView].filter(Boolean).map(spec => ({
+    walls:spec.walls,
+    near:actor=>spec.approaches.some(r=>actor.x>=r.x0 && actor.x<=r.x1 && actor.z>=r.z0 && actor.z<=r.z1),
+    sights:spec.sights.map(s=>{
+      const origin=built.props[s.id]?.position || room.npcs?.find(n=>n.id===s.id);
+      return {x:(origin?.x??0)+s.x,z:(origin?.z??0)+s.z,y:deck+s.y};
+    })
+  })) : [];
   for (const node of built.group.children) {
-    if (node.name.startsWith(WALL_PREFIX)) add(node);
+    if (!node.name.startsWith(WALL_PREFIX)) continue;
+    const part = add(node);
+    const view=views.find(v=>v.walls.includes(node.name.slice(WALL_PREFIX.length)));
+    if (part && view) { part.view=view; part.sightBoxes=[part.box]; }
   }
+  // Перемычка в просвете может заслонять героя, даже когда оба простенка в стороне.
+  for (const frame of built.arrivalFrames ?? []) {
+    const part = add(frame);
+    const view=views.find(v=>v.walls.some(id=>frame.name==='arrival-opening-'+id));
+    if (view && part && frame.userData.sightBoxes) {
+      part.view=view;
+      part.sightBoxes = frame.userData.sightBoxes.map(box => box.clone().applyMatrix4(frame.matrixWorld));
+    }
+  }
+  // Короткий простенок опирается на раму и примыкающую стену. Проверяем
+  // его после обеих опор, чтобы при срезе не оставалась одиночная колонна.
+  if(main)for(const [id,wall,opening] of [
+    ['exam_jamb','exam_screen','exam_front'],
+    ['exam_front','exam_south','exam_front'],
+    ['office_jamb','office_reveal','office_jamb']
+  ]){
+    const pier=parts.find(p=>p.root.name==='wall:'+id);
+    const support=parts.find(p=>p.root.name==='wall:'+wall);
+    const frame=parts.find(p=>p.root.name==='arrival-opening-'+opening);
+    if(!pier?.view || !support || !frame)continue;
+    pier.support=support;
+    pier.frame=frame;
+    parts.splice(parts.indexOf(pier),1);
+    parts.push(pier);
+  }
+  // Портал R7 утоплен внутрь комнаты. Его перемычка, полотно и внешний
+  // переход должны уходить вместе, даже если луч задевает лишь косяк.
+  const portal = built.group.getObjectByName('R7Wall');
+  const signage = built.group.getObjectByName('wayfinding');
+  const landing = portal && signage && built.group.getObjectByName('R7Floor');
+  const landingY = landing ? new THREE.Box3().setFromObject(landing).max.y - deck : undefined;
+  const header = portal && add(portal);
+  if (header) header.parent = walls.get('s');
   /* У кода и .glb полотно появляется позже. builder успевает слить меши
      или заменить ошибочный вид штатным. Берём итоговый узел из props. */
   room.objects?.forEach((obj, i) => {
-    if (!['door', 'airlock', 'lift'].includes(obj?.type)) return;
+    const isDoor = ['door', 'airlock', 'lift'].includes(obj?.type);
+    if (!isDoor && !(main && (obj?.infill || ['terminal', 'locker', 'library', 'cover'].includes(obj?.type)))) return;
     const tag = keyOf(obj, i);
+    if (built.sliceWalls && tag === 'coreweave_os_board_1') return;
     const data = built.props[tag]?.userData;
     const ready = data?.glb?.ready || data?.code?.ready;
     const attach = () => {
-      const door = built.props[tag];
-      if (door?.parent === built.group) add(door, true);
+      const node = built.props[tag];
+      if (node?.parent !== built.group) return;
+      const part = add(node, isDoor, !isDoor);
+      if (part && walls.has(obj.infill)) part.parent = walls.get(obj.infill);
+      if (!isDoor || !part) return;
+      if (signage) part.sign = bindDoorSign(signage, tag, part.box, tag === 'main_door' ? landingY : undefined);
+      if (!main) return;
+      doors.set(tag, part);
+      if (tag === 'main_door') part.parent = header || walls.get('s');
+      if (tag === 'door_2') part.parent = walls.get('e');
     };
     if (ready) ready.then(attach, attach);
     else attach();
   });
   for (const node of scene.children) {
-    if (node.isMesh && node.name.startsWith('strip:') && node.name.endsWith(':top')) add(node);
+    if (node.isMesh && node.name.startsWith('strip:') && node.name.endsWith(':top')) {
+      const strip = add(node);
+      if (strip) strip.parent = walls.get(node.name.split(':')[1]);
+    }
   }
   const toward = new THREE.Vector3();
   const ray = new THREE.Ray();
@@ -240,41 +357,127 @@ export function createCutaway(room, built, scene) {
     return box.containsPoint(ray.origin) || (ray.intersectBox(box, hit) !== null &&
       ray.origin.distanceToSquared(hit) < ray.origin.distanceToSquared(camera.position));
   }
-  return function update(camera, actors, interaction) {
+  // Снимок принадлежит конкретной сборке комнаты. Камера, массив actors и
+  // позиции переиспользуются и меняются на месте. Сравнение строгое: даже
+  // малый поворот может пересечь границу среза или развернуть надпись.
+  const previousPosition = new THREE.Vector3();
+  const previousDirection = new THREE.Vector3();
+  const previousProjection = new THREE.Matrix4();
+  const previousActors = [];
+  let lastCamera, lastZoom, lastOrtho, lastPerspective, lastSync;
+  let lastInteraction, lastX, lastZ;
+
+  function unchanged(camera, actors, interaction) {
+    if (dirty || lastCamera !== camera || lastSync !== built.syncCutaway ||
+        lastOrtho !== camera.isOrthographicCamera || lastPerspective !== camera.isPerspectiveCamera ||
+        lastZoom !== camera.zoom || !previousProjection.equals(camera.projectionMatrix) ||
+        !previousPosition.equals(camera.position) || !previousDirection.equals(toward) ||
+        interaction !== lastInteraction || (interaction &&
+          (lastX !== interaction.position.x || lastZ !== interaction.position.z)) ||
+        previousActors.length !== actors.length * 2) return false;
+    // Лучи используют x/z и фиксированные высоты палубы и головы.
+    for (let i=0; i<actors.length; i++) {
+      if (previousActors[2*i] !== actors[i].x || previousActors[2*i+1] !== actors[i].z) return false;
+    }
+    for (const door of doorInputs) {
+      if (door.state !== door.root.userData.doorState || door.visible !== door.root.visible) return false;
+    }
+    return true;
+  }
+
+  function remember(camera, actors, interaction) {
+    lastCamera = camera;
+    lastZoom = camera.zoom;
+    lastOrtho = camera.isOrthographicCamera;
+    lastPerspective = camera.isPerspectiveCamera;
+    lastSync = built.syncCutaway;
+    previousProjection.copy(camera.projectionMatrix);
+    previousPosition.copy(camera.position);
+    previousDirection.copy(toward);
+    lastInteraction = interaction;
+    lastX = interaction ? interaction.position.x : undefined;
+    lastZ = interaction ? interaction.position.z : undefined;
+    previousActors.length = actors.length * 2;
+    for (let i=0; i<actors.length; i++) {
+      previousActors[2*i] = actors[i].x;
+      previousActors[2*i+1] = actors[i].z;
+    }
+    for (const door of doorInputs) {
+      door.state = door.root.userData.doorState;
+      door.visible = door.root.visible;
+    }
+    dirty = false;
+  }
+
+  function update(camera, actors, interaction) {
     camera.getWorldDirection(toward).negate();
+    if (unchanged(camera, actors, interaction)) return;
+    dirty = true;
+    for (const view of views) view.active=actors.some(view.near);
     for (const part of parts) {
       const facing = camera.isOrthographicCamera
         ? toward[part.axis] : camera.position[part.axis] - part.plane;
       // Уже срезанную стену возвращаем, когда луч отошёл от её кромки.
       const margin = part.hidden && part.side ? revealMargin : 0;
-      let hidden = part.side * facing > -margin;
-      if (!hidden && (!part.side || camera.isPerspectiveCamera)) {
+      let hidden = part.parent?.hidden || part.side * facing > -margin;
+      if(part.frame && part.view.active && part.frame.hidden && part.support.hidden) hidden=true;
+      // Обшивка R7 выступает внутрь: даже в ортопроекции луч вдоль
+      // стены у самого края может пройти через колонну или дверную раму.
+      if (!hidden && (main || !part.side || camera.isPerspectiveCamera)) {
         const { box, axis } = part;
         for (const actor of actors) {
           /* Радиус героя даёт запас по краям, но не за спиной камеры
              и не на стене, от которой смотрим в комнату. */
           const dir = camera.isOrthographicCamera ? toward[axis] : camera.position[axis] - actor[axis];
-          if ((actor[axis] <= box.min[axis] && dir <= 0) ||
-              (actor[axis] >= box.max[axis] && dir >= 0)) continue;
+          if (part.equipment) {
+            // За спиной наблюдателя или рядом с плечом: расширенный на
+            // радиус объём сам по себе ещё не означает перекрытие.
+            const dx = camera.isOrthographicCamera ? toward.x : camera.position.x - actor.x;
+            const dz = camera.isOrthographicCamera ? toward.z : camera.position.z - actor.z;
+            if ((actor.x <= box.min.x && dx <= 0) || (actor.x >= box.max.x && dx >= 0) ||
+                (actor.z <= box.min.z && dz <= 0) || (actor.z >= box.max.z && dz >= 0)) continue;
+          } else if ((actor[axis] <= box.min[axis] - margin && dir <= 0) ||
+              (actor[axis] >= box.max[axis] + margin && dir >= 0)) continue;
           if (camera.isPerspectiveCamera && (Math.max(actor[axis], camera.position[axis]) < box.min[axis] ||
               Math.min(actor[axis], camera.position[axis]) > box.max[axis])) continue;
           const body = part.hidden ? part.revealBox : part.bodyBox;
-          if (blocks(body, actor, deck, camera) || blocks(body, actor, head, camera)) {
+          const low = part.equipment ? deck + equipmentSightHeight : deck;
+          if (blocks(body, actor, low, camera) || blocks(body, actor, head, camera)) {
             hidden = true;
             break;
           }
         }
+        if (!hidden && part.view?.active) {
+          for (const solid of part.sightBoxes) {
+            for (const sight of part.view.sights) {
+              if (blocks(solid,sight,sight.y,camera)) { hidden=true; break; }
+            }
+            if (hidden) break;
+          }
+        }
         /* Луч к порогу не должен скрывать собственное полотно двери. */
-        if (!hidden && interaction && interaction !== part.root) {
+        if (!hidden && interaction && interaction !== part.root && !part.equipment && (!main || !part.side) &&
+            !(part === header && interaction === built.props.main_door)) {
           hidden = blocks(box, interaction.position, deck, camera);
         }
       }
+      part.sign?.(hidden, camera, toward);
       if (hidden === part.hidden) continue;
       part.hidden = hidden;
       if (World.deckReflection) World.deckReflection.shadowDirty = true;
-      for (const [mesh, mask] of part.masks) mesh.layers.mask = hidden ? 0 : mask;
+      for (const [mesh, mask] of part.masks) {
+        // В кабинете срезаются только мониторы. Стол остаётся видимым и
+        // доступным для клика, как и его исходный коллайдер.
+        if (mesh.userData.deskBase) mesh.geometry.setDrawRange(0,hidden ? mesh.userData.deskBase : Infinity);
+        else mesh.layers.mask = hidden ? 0 : mask;
+      }
     }
-  };
+    built.syncCutaway?.(walls, doors);
+    remember(camera, actors, interaction);
+  }
+  // Принудительный проход сохраняет прошлую сторону гистерезиса.
+  update.invalidate = () => { dirty = true; };
+  return update;
 }
 
 /* ── твёрдые объекты ───────────────────────────────────────────────────── */
@@ -313,7 +516,7 @@ const COVER_HALF = 'half';
    без поля cover. */
 function coverOfCollider(item) {
   const raw = item && item.cover;
-  if (raw === COVER_FULL || raw === COVER_HALF) return raw;
+  if (raw === COVER_FULL || raw === COVER_HALF || raw === 'none') return raw;
   const h = item && item.h;
   if (!Number.isFinite(h) || !(FULL_COVER_H > 0)) return COVER_FULL;
   return h >= FULL_COVER_H ? COVER_FULL : COVER_HALF;
@@ -332,6 +535,7 @@ function rectInside(inner, outer) {
 /* Дописать один прямоугольник из built.colliders. false — формат не тот
    (круглое препятствие старого мира) либо такой прямоугольник уже есть. */
 function addSolidCollider(item) {
+  if(item?.corpseDisabled)return false;
   const list = World.colliders;
   if (!Array.isArray(list)) return false;
   const rect = colliderRect(item);
@@ -544,7 +748,7 @@ function pushOutOfWalls(point, colliders, radius, keep) {
   return point;
 }
 
-function makeNav(room, roomId) {
+export function makeNav(room, roomId, colliders=World.colliders) {
   const rect = room.rect && typeof room.rect === 'object' ? room.rect : {};
   const w = Number.isFinite(rect.w) ? rect.w : 0;
   const d = Number.isFinite(rect.d) ? rect.d : 0;
@@ -560,7 +764,7 @@ function makeNav(room, roomId) {
      null — комната без габаритов либо нет nav.cellSize в данных: тогда route()
      ведёт героя прямо на цель, как до сетки. */
   const grid = hw > 0 && hd > 0
-    ? buildGrid({ x: cx, z: cz, w, d }, World.colliders, NAV_CELL)
+    ? buildGrid({ x: cx, z: cz, w, d }, colliders, NAV_CELL)
     : null;
   return {
     rect: { x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd },
@@ -574,23 +778,32 @@ function makeNav(room, roomId) {
       if (!(hw > 0 && hd > 0) || !next) return next;
       next.x = Math.min(Math.max(next.x, cx - hw), cx + hw);
       next.z = Math.min(Math.max(next.z, cz - hd), cz + hd);
-      return pushOutOfWalls(next, World.colliders, HERO_RADIUS, inside);
+      return pushOutOfWalls(next, colliders, HERO_RADIUS, inside);
     },
     /* маршрут по сетке: точки обхода мебели и перегородок, без стартовой,
-       y — уровень палубы героя (маркер клика и ходьба живут на нём). Пути нет
-       (герой заперт, цель в глухом углу, сетки нет) — одна точка, сама цель:
-       прежнее поведение, герой хотя бы попробует дойти, а resolve его вытолкнет
-       из стены. */
-    route(from, to) {
+       y — уровень палубы героя (маркер клика и ходьба живут на нём). Если в реальной сетке нет пути, возвращаем пустой маршрут.
+       Прямая цель остаётся fallback только для комнаты без сетки. */
+    route(from, to, {allowFallback=true}={}) {
       const target = to && typeof to.clone === 'function' ? to.clone() : to;
       if (!target) return [];
       const points = grid && from
         ? findPath(grid, { x: from.x, z: from.z }, { x: target.x, z: target.z })
         : null;
-      if (!Array.isArray(points) || points.length === 0) return [target];
+      if (!Array.isArray(points) || points.length === 0) return !grid&&allowFallback?[target]:[];
       const y = Number.isFinite(target.y) ? target.y
         : (Number.isFinite(from.y) ? from.y : 0);
       return points.map(function (p) { return { x: p.x, z: p.z, y }; });
+    },
+    // NPCs must not use the hero's direct fallback when an anchor is blocked.
+    strictRoute(from,to,avoid=[]) {
+      if (!grid||!from||!to||!inside(from.x,from.z)||!inside(to.x,to.z)) return null;
+      // A one-off detour must not change the player's navigation grid.
+      const local=avoid.length?buildGrid(rect,[...colliders,...avoid.map(p=>({
+        x:p.x,z:p.z,w:HERO_RADIUS*2,d:HERO_RADIUS*2
+      }))],NAV_CELL/2):grid;
+      const route=findPath(local,from,to);
+      const end=route?.[route.length-1];
+      return end&&Math.hypot(end.x-to.x,end.z-to.z)<0.001?route:null;
     },
     doorsBetween() { return []; }
   };
@@ -722,6 +935,27 @@ function fillWorld(built, room, roomId) {
      флагу собирается только карта для движка. Предмет без события, анимации и
      движения флага не получает: стоит в сцене, но не подсвечивается */
   World.interactives = collectInteractives(built.group, World.interactiveRoots);
+  // Existing defeated actor becomes an interactable without an enemy collider.
+  // Disable the source collider too: deferred refresh must not reinsert it.
+  World.registerCorpse=(node,r)=>{
+    if(session.built!==built||r.room!==room.id||!node?.userData?.corpseId)return false;
+    const tag=node.userData.tag;
+    for(const [key,v] of Object.entries(World.interactives))if(v===node&&key!==tag)delete World.interactives[key];
+    World.interactives[tag]=node;
+    if(!World.interactiveRoots.includes(node))World.interactiveRoots.push(node);
+    for(const c of built.colliders||[])if(c.enemy&&c.tag===r.id)c.corpseDisabled=true;
+    for(let i=World.colliders.length-1;i>=0;i--)if(World.colliders[i]?.enemy&&World.colliders[i].tag===r.id)World.colliders.splice(i,1);
+    World.nav=makeNav(room,roomId);
+    return true;
+  };
+  /* выходы: те же интерактивные узлы, на которые setupTransitions повесил
+     userData.exit (дверь, лифт, шлюз с link). Клик по ним в бою уводит из
+     комнаты и закрывает бой. */
+  World.exits = {};
+  for (const tag in World.interactives) {
+    const node = World.interactives[tag];
+    if (node && node.userData && node.userData.exit) World.exits[tag] = node;
+  }
   /* двери с состоянием: записи сборки (built.doors) — в World.doors. Дверь со
      ссылкой на переход по-прежнему ведёт ./transitions.js; здесь только
      открыта/закрыта и её препятствие. Дверь в стене комнаты в записи не
@@ -747,12 +981,67 @@ function fillWorld(built, room, roomId) {
   /* Кадр: сначала update объектов из кода, затем — ничего: свет раскладки
      nightT/alarmBoost старого мира в новой схеме не меняется. Ошибка в чужом
      коде кадр не валит: она ловится и пишется в консоль один раз. */
-  World.update = function (dt) {
+  const arrivalQueue=createArrivalQueue(room,built.props);
+  const stageArrival=createArrivalStaging(room,built.props,arrivalQueue);
+  const securityScene=createArrivalSecurityScene(room,built);
+  // Alarm initialization changes only living actors, never the assembled room.
+  World.spawnArrivalSecurity=(alarm,onReady)=>{
+    if(session.built!==built || room.id!=='loc_main' || !built.addEnemy || !alarm) return false;
+    return activateArrivalSecurityActors(built,alarm,onReady);
+  };
+  const routineNpcs=(room.npcs||[]).filter(npc=>!arrivalQueue?.actors.has(npc.id));
+  let routines=createNpcRoutines(routineNpcs,built.props,room.ambient);
+  const validateNpcPose=(_id,pose)=>{
+    if(World.nav?.locationAt(pose.x,pose.z)!==roomId)return false;
+    const resolved=World.nav.resolve(pose,{x:pose.x,z:pose.z});
+    return !!resolved&&Math.hypot(resolved.x-pose.x,resolved.z-pose.z)<=.015;
+  };
+  World.beginVonomDeparture=()=>roomId==='loc_main'&&routines.beginVonomDeparture();
+  function bindNpcRoutines(){
+    World.ambientCaption=()=>arrivalQueue?.caption()||routines.caption();
+    World.arrivalQueueDialogue=arrivalQueue?.dialogue||null;
+    session.npcMemory?.bind(roomId,routines,validateNpcPose);
+  }
+  bindNpcRoutines();
+  World.captureNpcRoutines=()=>session.npcMemory?.capture()||false;
+  World.resetNpcRoutines=(flags={})=>{
+    // Same-room save load: restore from the authored position without
+    // reloading GLBs. The previous slot's controller must not survive.
+    for(const npc of room.npcs||[]){
+      const node=built.props[npc.id];if(!node||!npc.routine)continue;
+      if(Number.isFinite(npc.x))node.position.x=npc.x;
+      if(Number.isFinite(npc.z))node.position.z=npc.z;
+      node.rotation.y=Number.isFinite(npc.rot)?npc.rot:Number.isFinite(npc.rotation)?npc.rotation:0;
+      const d=node.userData;d.npcMoving=false;d.npcActivity='idle';d.npcAnchor=null;d.npcCarried=null;
+      if(d.npcDeparting){delete d.npcDeparting;delete d.npcDoorStep;}
+    }
+    arrivalQueue?.reset(flags);
+    routines.resetGuardAmbient?.();
+    routines.resetTransit?.();
+    routines=createNpcRoutines(routineNpcs,built.props,room.ambient);
+    bindNpcRoutines();
+    const doctor=room.id==='loc_main'&&built.props.vonom;
+    if(doctor&&flags.f_arrival_onboarding_complete&&!doctor.userData.npcDeparting)doctor.visible=false;
+    return true;
+  };
+  World.update = function (dt, routineContext) {
     const added = refreshColliders();
     /* состояние двери меняет и нажатие E (запись общая с узлом): коллайдеры
        дверей идут за состоянием здесь */
     /* Сетка — снимок. Двери и поздние модели попадают в него одной пачкой. */
     if (syncDoorColliders(false) || added) World.nav = makeNav(room, roomId);
+    const ctx={...routineContext,paused:session.entering||routineContext?.paused};
+    if(ctx.arrivalAlarm&&!ctx.arrivalResolved&&!ctx.arrivalBattleActive){arrivalQueue?.cancelAfterQueue();routines.cancelGuardAmbient?.();}
+    const staging=securityScene?.update(dt,World.nav,ctx);
+    // During Arrival tactical turns the battle view exclusively owns NPC paths and moving flags.
+    if(!staging&&!ctx.arrivalBattleActive){if(routines.count)routines.update(dt,World.nav,ctx);arrivalQueue?.update(dt,World.nav,ctx);}
+    const doctor=built.props.vonom;
+    if(doctor?.userData?.npcDeparting&&!ctx.paused&&World.interactives.vonom===doctor){
+      delete World.interactives.vonom;
+      World.interactiveRoots=World.interactiveRoots.filter(node=>node!==doctor);
+      doctor.userData.interactive=false;
+    }
+    stageArrival?.(dt,ctx);
     const ticks = session.updatables;
     if (Array.isArray(ticks)) {
       for (const tick of ticks) {
@@ -850,13 +1139,26 @@ function aimCamera(camera, controls, room) {
    пустыми текстурами. Карта окружения (envMap) принадлежит движку — она
    тоже не трогается. Свет снимает свой dispose из lighting3. */
 function disposeRoom() {
+  session.npcMemory?.detach();
+  World.captureNpcRoutines=null;World.resetNpcRoutines=null;
+  if (World.deckReflection) setCharacterDeck(session.scene, null);
   World.deckReflection?.dispose();
   World.deckReflection = null;
+  World.ambientCaption = null;World.arrivalQueueDialogue=null;World.spawnArrivalSecurity=null;
   const built = session.built;
   const lighting = session.lighting;
   if (lighting && typeof lighting.dispose === 'function') lighting.dispose();
   if (built && built.group) {
     if (session.scene && typeof session.scene.remove === 'function') session.scene.remove(built.group);
+    // Сначала собрать ссылки. dispose() удаляет дочерние узлы, поэтому
+    // вызывать его при обходе нельзя. Группа героев вне built.group.
+    const actors = new Set();
+    built.group.traverse(node => {
+      const data = node.userData;
+      if (data.ctl?.root === node) actors.add(data.ctl);
+      if (data.enemyActor) delete data.enemyActor;
+    });
+    for (const actor of actors) actor.dispose();
     disposeModel(built.group);
   }
   /* светильники комнаты (./builder.js: lights) уходят вместе с группой, но их
@@ -891,12 +1193,33 @@ function requestEnterRoom(target) {
 }
 
 /* Собрать комнату в сцену и связать её двери с переходами мира. */
-function buildInto(world, roomId) {
+function buildInto(world, roomId, slice, initial=false) {
   const room = getRoom(world.rooms, roomId);
   if (!room) throw new Error('[world/index] в room.json нет комнаты «' + roomId + '»');
 
   const palette = getPalette(world.modules, room.module);
-  const built = buildRoom(room, palette, THREE);
+  const visibleRoom = { ...room,
+    signage: linkedSignage(room, getExits(world.links, roomId)),
+    ...(session.selectNPCs ? { npcs: session.selectNPCs(room) } : {}),
+    ...(session.selectEnemies ? { enemies: session.selectEnemies(room) } : {}),
+    ...(session.selectObjects ? { objects: session.selectObjects(room) } : {})
+  };
+  const origin = getSpawn(room);
+  const radius = CONFIG.movement.isoHeight/(2*CONFIG.camera.aimZoom);
+  const built = buildRoom(visibleRoom, palette, THREE, {
+    ...(initial&&roomId===MAIN_ROOM?{initialModelOrigin:origin,initialModelRadius:radius}:{}),
+    // Called asynchronously, after the synchronous mount. Object identity
+    // distinguishes a reload from an earlier visit to the same room id.
+    characterRoom: roomId===MAIN_ROOM ? {
+      live:node=>session.built===built && node.parent===built.group && built.group.parent===session.scene,
+      origin:()=>session.modelView?.origin?.() ?? origin,
+      radius, renderer:session.renderer, view:session.modelView
+    } : null
+  });
+  // Preload only the unique turret template while entering Arrival; no hidden
+  // models, per-frame animation updates or extra render passes.
+  if(room.id==='loc_main'&&room.arrivalSecurity?.bays?.length)
+    loadModel('assets/models/enemies/turret/turret.glb').catch(()=>{});
 
   /* Слияние статической геометрии делает сама сборка по концу сборки
      (./builder.js: mergeStatic, ./fabrics/merge.js); здесь — только отчёт для
@@ -938,20 +1261,26 @@ function buildInto(world, roomId) {
     session.renderer.toneMappingExposure = exposure;
   }
 
-  /* в сцене остаётся только свет lighting3 и светильники самой комнаты
-     (объекты type «light», их источники — built.lights): всё прочее снимается */
-  const ownLights = Array.isArray(built.lights) ? lighting.lights.concat(built.lights) : lighting.lights;
-  dropAlienLights(session.scene, ownLights, function (text) { built.warnings.push(text); });
-
   /* переходы: двери комнаты получают свои links, смена комнаты — в enterRoom() */
   const transitions = setupTransitions(world, built, requestEnterRoom);
   for (const text of transitions.warnings) built.warnings.push(text);
 
   aimCamera(session.controls?.object || session.camera, session.controls, room);
 
-  fillWorld(built, room, roomId);
+  const transit=visibleRoom.npcs?.find(n=>n.id==='vonom'&&(n.routine?.role==='medical-transit'||n.routine?.arriving));
+  World.vonomTransit=!!transit;
+  fillWorld(built, transit?visibleRoom:room, roomId);
+  World.exitRadius = transitions.radius;
+  if (slice && built.props.main_door) {
+    mountR7Slice(built, slice);
+    if (built.sliceWalls) fitArrivalHall(room, built);
+  }
+  /* Оставить свет раскладки и локальные источники комнаты. */
+  const ownLights = lighting.lights.concat(built.lights);
+  dropAlienLights(session.scene, ownLights, function (text) { built.warnings.push(text); });
   World.updateCutaway = createCutaway(room, built, session.scene);
   World.deckReflection = createDeckReflection(room, built, ownLights, lighting.strips);
+  if (World.deckReflection) setCharacterDeck(session.scene, World.deckReflection);
 
   session.built = built;
   session.lighting = lighting;
@@ -991,6 +1320,12 @@ function clampToRoom(room, x, z) {
  *   палубы в мире: героя ставит движок, он и берёт y, чтобы встать на пол
  *   прибывшей палубы.
  */
+// A loaded save supersedes room work that has not committed yet.
+export function supersedeRoomTransition() {
+  ++session.transitionEpoch;
+  return session.transitionDone;
+}
+
 export async function enterRoom(target) {
   if (!session.scene) throw new Error('[world/index] enterRoom вызван до mountWorldNew');
   const link = target && typeof target === 'object' ? target : null;
@@ -1002,6 +1337,9 @@ export async function enterRoom(target) {
   if (roomId === session.roomId) return null;   /* уже здесь: сборка не нужна */
   if (session.entering) return null;            /* смена уже идёт */
   session.entering = true;
+  const epoch = session.transitionEpoch;
+  let finish;
+  session.transitionDone = new Promise(resolve => { finish = resolve; });
   try {
     /* модуль комнаты цели читается только сейчас — до этого он не в памяти */
     const room = await ensureRoom(roomId);
@@ -1010,11 +1348,12 @@ export async function enterRoom(target) {
        перехода разрешаются здесь, а не в момент нажатия */
     await ensureExits(roomId);
 
-    const world = await loadWorld({ modules: loadedModules() });
+    const [world, slice] = await Promise.all([loadWorld({ modules: loadedModules() }), loadR7Slice(roomId)]);
+    if (epoch !== session.transitionEpoch) return null;
     disposeRoom();
     session.world = world;
 
-    const made = buildInto(world, roomId);
+    const made = buildInto(world, roomId, slice);
 
     const fallback = getSpawn(made.room);
     const source = link && link.spawn && typeof link.spawn === 'object' ? link.spawn : fallback;
@@ -1038,6 +1377,8 @@ export async function enterRoom(target) {
     return { room: made.room, spawn, warnings: made.built.warnings };
   } finally {
     session.entering = false;
+    session.transitionDone = null;
+    finish();
   }
 }
 
@@ -1068,13 +1409,17 @@ export async function reloadRoom() {
     }
     : null;
   session.entering = true;
+  const epoch = session.transitionEpoch;
+  let finish;
+  session.transitionDone = new Promise(resolve => { finish = resolve; });
   try {
     /* модуль комнаты сброшен — ensureRoom читает его файл заново */
     const room = await ensureRoom(roomId);
     if (!room) throw new Error('[world/index] в данных мира нет комнаты «' + roomId + '»');
     await ensureExits(roomId);
 
-    const world = await loadWorld({ modules: loadedModules() });
+    const [world, slice] = await Promise.all([loadWorld({ modules: loadedModules() }), loadR7Slice(roomId)]);
+    if (epoch !== session.transitionEpoch) return null;
     disposeRoom();
     session.world = world;
     /* id комнаты возвращается до сборки: если сборка упадёт на битой правке,
@@ -1082,7 +1427,7 @@ export async function reloadRoom() {
        оставит игру без комнаты до перезагрузки страницы */
     session.roomId = roomId;
 
-    const made = buildInto(world, roomId);
+    const made = buildInto(world, roomId, slice);
 
     if (keep) {
       camera.position.copy(keep.position);
@@ -1094,6 +1439,8 @@ export async function reloadRoom() {
     return { room: made.room, warnings: made.built.warnings };
   } finally {
     session.entering = false;
+    session.transitionDone = null;
+    finish();
   }
 }
 
@@ -1145,17 +1492,22 @@ export async function mountWorldNew(scene, renderer, camera, controls, options) 
   const hooks = options && typeof options === 'object' ? options : {};
   session.scene = scene;
   session.renderer = renderer || null;
+  session.modelView = hooks.modelView;
   session.camera = camera || null;
   session.controls = controls || null;
   session.onEnterRoom = typeof hooks.onEnterRoom === 'function' ? hooks.onEnterRoom : null;
+  session.selectNPCs = typeof hooks.selectNPCs === 'function' ? hooks.selectNPCs : null;
+  session.npcMemory=createNpcRoomMemory(hooks.npcMemory||{enabled:()=>false});
+  session.selectEnemies = typeof hooks.selectEnemies === 'function' ? hooks.selectEnemies : null;
+  session.selectObjects = typeof hooks.selectObjects === 'function' ? hooks.selectObjects : null;
 
   const roomId = await startRoomId();
   await ensureExits(roomId);
 
-  const world = await loadWorld({ modules: loadedModules() });
+  const [world, slice] = await Promise.all([loadWorld({ modules: loadedModules() }), loadR7Slice(roomId)]);
   session.world = world;
 
-  const made = buildInto(world, roomId);
+  const made = buildInto(world, roomId, slice, true);
 
   return {
     room: made.room,

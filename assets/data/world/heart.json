@@ -1,5 +1,5 @@
 {
-  "_comment": "комнаты модуля heart",
+  "_comment": "Сердце: открытый административный блок и отдел связи; закрытый технический узел остаётся недоступен.",
   "rooms": [
     {
       "_comment": "Заглушка модуля heart.",
@@ -7,22 +7,458 @@
       "module": "heart",
       "name": "room.loc_heart_hub.name",
       "rect": {
-        "x": 0,
-        "z": 32,
+        "x": -43.2,
+        "z": -33.3,
         "w": 14,
         "d": 14
       },
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 0,
-        "z": 32,
+        "x": -43.2,
+        "z": -33.3,
         "facing": 0
       },
       "objects": [],
       "npcs": [],
       "light": "amber",
       "access": 3
+    },
+    {
+      "id": "loc_heart_admin",
+      "module": "heart",
+      "name": "room.loc_heart_admin.name",
+      "rect": {
+        "x": -43.2,
+        "z": -19.1,
+        "w": 18,
+        "d": 14
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -43.2,
+        "z": -16,
+        "facing": 3.141592653589793
+      },
+      "light": {
+        "color": "#d8e8f5",
+        "intensity": 0.85,
+        "ambient": {
+          "intensity": 0.28
+        },
+        "hemi": {
+          "intensity": 0.7
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.57
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.38
+        },
+        "exposure": 1
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "heart_admin_cocoon_lift",
+          "type": "lift",
+          "tag": "heart_admin_cocoon_lift",
+          "position": {
+            "x": -42.747,
+            "z": -13.167000000000002
+          },
+          "rotation": 3.141592653589793,
+          "w": 2.906,
+          "h": 2.131,
+          "d": 2.134,
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.31,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
+          },
+          "label": "prop.heart_admin_cocoon_lift.label",
+          "prompt": "prop.heart_admin_cocoon_lift.prompt"
+        },
+        {
+          "id": "heart_admin_comms_door",
+          "tag": "heart_admin_comms_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -34.85,
+            "z": -19.1
+          },
+          "rotation": 0,
+          "label": "prop.heart_admin_comms_door.label",
+          "prompt": "prop.heart_admin_comms_door.prompt",
+          "event": "door:heart_admin_comms_door",
+          "show_if": []
+        },
+        {
+          "id": "heart_admin_workstation_1",
+          "type": "library",
+          "position": {
+            "x": -48.5,
+            "y": 0,
+            "z": -24.2
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.8,
+          "h": 1.68,
+          "label": "prop.heart_admin_workstation_1.label",
+          "prompt": "prop.heart_admin_workstation_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "heart_workstation"
+        },
+        {
+          "id": "heart_admin_chair_1",
+          "type": "library",
+          "position": {
+            "x": -48.5,
+            "y": 0,
+            "z": -22.95
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.heart_admin_chair_1.label",
+          "prompt": "prop.heart_admin_chair_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "heart_admin_workstation_2",
+          "type": "library",
+          "position": {
+            "x": -42.8,
+            "y": 0,
+            "z": -24.2
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.8,
+          "h": 1.68,
+          "label": "prop.heart_admin_workstation_2.label",
+          "prompt": "prop.heart_admin_workstation_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "heart_workstation"
+        },
+        {
+          "id": "heart_admin_chair_2",
+          "type": "library",
+          "position": {
+            "x": -42.8,
+            "y": 0,
+            "z": -22.95
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.heart_admin_chair_2.label",
+          "prompt": "prop.heart_admin_chair_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "heart_admin_wait_1",
+          "type": "library",
+          "position": {
+            "x": -51.2,
+            "y": 0,
+            "z": -19.8
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.heart_admin_wait_1.label",
+          "prompt": "prop.heart_admin_wait_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "heart_admin_wait_2",
+          "type": "library",
+          "position": {
+            "x": -51.2,
+            "y": 0,
+            "z": -16.3
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.heart_admin_wait_2.label",
+          "prompt": "prop.heart_admin_wait_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "heart_admin_storage",
+          "type": "library",
+          "position": {
+            "x": -35,
+            "y": 0,
+            "z": -23
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.heart_admin_storage.label",
+          "prompt": "prop.heart_admin_storage.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        }
+      ],
+      "npcs": [],
+      "signage": [
+        {
+          "door": "heart_admin_cocoon_lift",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.heart.cocoon",
+          "short": "nav.heart.cocoon.short",
+          "subtitle": "nav.heart.cocoon.subtitle"
+        },
+        {
+          "door": "heart_admin_comms_door",
+          "destination": "loc_heart_comms",
+          "label": "nav.heart.comms",
+          "short": "nav.heart.comms.short",
+          "subtitle": "nav.heart.comms.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_heart_comms",
+      "module": "heart",
+      "name": "room.loc_heart_comms.name",
+      "rect": {
+        "x": -26,
+        "z": -19.1,
+        "w": 16,
+        "d": 10
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -31.8,
+        "z": -19.1,
+        "facing": 1.5707963267948966
+      },
+      "light": {
+        "color": "#d8e8f5",
+        "intensity": 0.85,
+        "ambient": {
+          "intensity": 0.28
+        },
+        "hemi": {
+          "intensity": 0.7
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.57
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.38
+        },
+        "exposure": 1
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "heart_comms_admin_door",
+          "tag": "heart_comms_admin_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -33.35,
+            "z": -19.1
+          },
+          "rotation": 0,
+          "label": "prop.heart_comms_admin_door.label",
+          "prompt": "prop.heart_comms_admin_door.prompt",
+          "event": "door:heart_comms_admin_door",
+          "show_if": []
+        },
+        {
+          "id": "heart_comms_workstation_1",
+          "type": "library",
+          "position": {
+            "x": -29.8,
+            "y": 0,
+            "z": -22.6
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.8,
+          "h": 1.68,
+          "label": "prop.heart_comms_workstation_1.label",
+          "prompt": "prop.heart_comms_workstation_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "heart_workstation"
+        },
+        {
+          "id": "heart_comms_chair_1",
+          "type": "library",
+          "position": {
+            "x": -29.8,
+            "y": 0,
+            "z": -21.35
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.heart_comms_chair_1.label",
+          "prompt": "prop.heart_comms_chair_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "heart_comms_workstation_2",
+          "type": "library",
+          "position": {
+            "x": -26.3,
+            "y": 0,
+            "z": -22.6
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.8,
+          "h": 1.68,
+          "label": "prop.heart_comms_workstation_2.label",
+          "prompt": "prop.heart_comms_workstation_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "heart_workstation"
+        },
+        {
+          "id": "heart_comms_chair_2",
+          "type": "library",
+          "position": {
+            "x": -26.3,
+            "y": 0,
+            "z": -21.35
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.heart_comms_chair_2.label",
+          "prompt": "prop.heart_comms_chair_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "heart_comms_workstation_3",
+          "type": "library",
+          "position": {
+            "x": -22.8,
+            "y": 0,
+            "z": -22.6
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.8,
+          "h": 1.68,
+          "label": "prop.heart_comms_workstation_3.label",
+          "prompt": "prop.heart_comms_workstation_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "heart_workstation"
+        },
+        {
+          "id": "heart_comms_chair_3",
+          "type": "library",
+          "position": {
+            "x": -22.8,
+            "y": 0,
+            "z": -21.35
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.heart_comms_chair_3.label",
+          "prompt": "prop.heart_comms_chair_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "heart_comms_storage",
+          "type": "library",
+          "position": {
+            "x": -18.8,
+            "y": 0,
+            "z": -17.8
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.heart_comms_storage.label",
+          "prompt": "prop.heart_comms_storage.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "heart_comms_bench",
+          "type": "library",
+          "position": {
+            "x": -24.8,
+            "y": 0,
+            "z": -14.9
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.heart_comms_bench.label",
+          "prompt": "prop.heart_comms_bench.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        }
+      ],
+      "npcs": [],
+      "signage": [
+        {
+          "door": "heart_comms_admin_door",
+          "destination": "loc_heart_admin",
+          "label": "nav.heart.admin",
+          "short": "nav.heart.admin.short",
+          "subtitle": "nav.heart.admin.subtitle"
+        }
+      ]
     }
   ]
 }

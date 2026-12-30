@@ -425,7 +425,9 @@ function buildRoom(raw, index, moduleIds) {
     level: num(raw.level, 0),
     spawn: { x: num(spawn.x, num(rect.x, 0)), z: num(spawn.z, num(rect.z, 0)), facing: num(spawn.facing, 0) },
     objects: buildObjects(raw.objects, at),
-    npcs: asArray(raw.npcs)
+    npcs: asArray(raw.npcs),
+    ambient: asArray(raw.ambient),
+    signage: asArray(raw.signage)
   };
 }
 

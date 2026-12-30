@@ -2,8 +2,18 @@
   "_comment": "комнаты модуля arrival",
   "rooms": [
     {
-      "_comment": "loc_main — общий отсек Прибытия. От входа прямо к терминалу, пост досмотра справа от прохода, хранение и техобслуживание слева.",
+      "_comment": "Прибытие. От портала прямо к Кроссу, слева хранение, справа ожидание. Боковой вход к Воному, гостевая часть перед рабочей нишей Миры. Поперечный путь охраны между очередью и входной галереей.",
       "id": "loc_main",
+      "signage": [
+        {
+          "door": "main_door",
+          "destination": "loc_corridor",
+          "mark": "corridor",
+          "label": "nav.arrival.corridor",
+          "short": "nav.arrival.corridor.short",
+          "subtitle": "nav.arrival.main_door.subtitle"
+        }
+      ],
       "module": "arrival",
       "sector": "main",
       "name": "room.loc_main.name",
@@ -18,15 +28,20 @@
       "spawn": {
         "x": 0,
         "z": -2,
-        "facing": 0
+        "facing": 3.141593
       },
       "objects": [
         {
           "id": "main_term",
+          "access": 0,
           "type": "terminal",
+          "collider": {
+            "w": 1.38,
+            "d": 0.88
+          },
           "position": {
-            "x": 0,
-            "z": -6.8
+            "x": 3.58,
+            "z": -8.3
           },
           "rotation": 0,
           "label": "prop.main_term.label",
@@ -37,12 +52,22 @@
         },
         {
           "id": "main_crate",
+          "item": "stimulator",
+          "extraItems": [
+            "medkit"
+          ],
+          "once": true,
+          "fact": "f_arrival_main_crate_looted",
           "type": "crate",
-          "position": {
-            "x": -6.5,
-            "z": 2.5
+          "collider": {
+            "w": 0.98,
+            "d": 0.98
           },
-          "rotation": 0.2,
+          "position": {
+            "x": -10.4,
+            "z": 2.9
+          },
+          "rotation": 0,
           "label": "prop.main_crate.label",
           "prompt": "prop.main_crate.prompt",
           "event": "open:main_crate",
@@ -52,12 +77,15 @@
         },
         {
           "id": "main_med",
+          "item": "medkit",
+          "once": true,
+          "fact": "f_arrival_main_med_looted",
           "type": "locker",
           "position": {
-            "x": 2,
-            "z": -7
+            "x": -10.15,
+            "z": -8.68
           },
-          "rotation": 0.0007963267948964958,
+          "rotation": 0,
           "label": "prop.main_med.label",
           "prompt": "prop.main_med.prompt",
           "event": "item:medkit",
@@ -95,22 +123,217 @@
           "prompt": "prop.door_2.prompt"
         },
         {
+          "id": "library_5",
+          "type": "barrier",
+          "infill": "n",
+          "assembly": "exam_console",
+          "position": {
+            "x": -6.57,
+            "z": -8.86
+          },
+          "rotation": 0,
+          "w": 2.76,
+          "d": 0.84,
+          "h": 2.64,
+          "collider": {
+            "w": 2.76,
+            "d": 0.84
+          },
+          "interactive": true,
+          "label": "prop.med_terminal_wall.label",
+          "prompt": "prop.arrival_med_console.prompt"
+        },
+        {
+          "id": "vonom_exam_seat",
+          "type": "barrier",
+          "assembly": "exam_seat",
+          "position": {
+            "x": -5.8,
+            "z": -7.81
+          },
+          "rotation": 0,
+          "w": 1.02,
+          "d": 1.66,
+          "h": 1.62,
+          "collider": {
+            "w": 1.02,
+            "d": 1.66
+          },
+          "colliderOffset": {
+            "x": 0,
+            "z": 0.2
+          },
+          "interactive": false
+        },
+        {
+          "id": "library_4",
+          "tag": "supply_dispenser_arrival",
+          "type": "terminal",
+          "assembly": "supply_dispenser",
+          "finish": false,
+          "collider": {
+            "w": 0.52,
+            "d": 1.26
+          },
+          "position": {
+            "x": -11.03,
+            "z": -3.61
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.2,
+          "d": 0.46,
+          "h": 2.2,
+          "interactive": true,
+          "label": "prop.library_4.label",
+          "prompt": "prop.library_4.prompt",
+          "anim": {
+            "actions": [
+              {
+                "name": "Выдать",
+                "clip": "Dispense_Once",
+                "mode": "once"
+              }
+            ],
+            "press": "Выдать",
+            "speed": 1.1
+          }
+        },
+        {
+          "id": "mycofarms_shelf_k2_1",
+          "type": "barrier",
+          "infill": "n",
+          "assembly": "admin_console",
+          "position": {
+            "x": 6.23,
+            "z": -9.04
+          },
+          "rotation": 0,
+          "w": 2.24,
+          "d": 0.8,
+          "h": 1.64,
+          "collider": {
+            "w": 2.24,
+            "d": 0.8
+          },
+          "colliderOffset": {
+            "x": 0,
+            "z": 0.18
+          },
+          "interactive": true,
+          "label": "prop.heart_admin_workstation_1.label",
+          "prompt": "prop.arrival_admin_console.prompt"
+        },
+        {
+          "id": "arrival_mira_chair",
+          "type": "barrier",
+          "assembly": "admin_seat",
+          "position": {
+            "x": 5.6037,
+            "z": -8.1984
+          },
+          "rotation": 2.78,
+          "w": 0.72,
+          "d": 0.72,
+          "h": 1.13,
+          "collider": {
+            "w": 0.72,
+            "d": 0.72
+          },
+          "interactive": true,
+          "label": "prop.seat.label",
+          "prompt": "prop.seat.prompt",
+          "approach": 0.86
+        },
+        {
+          "id": "registry_return",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": -2.25,
+            "z": -6.09
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.94,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.registry_return.label",
+          "prompt": "prop.registry_return.prompt"
+        },
+        {
+          "id": "registry_right",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 2.25,
+            "z": -7.685
+          },
+          "rotation": 1.5707963267948966,
+          "w": 4.13,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.registry_right.label",
+          "prompt": "prop.registry_right.prompt"
+        },
+        {
+          "id": "registry_west",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": -1.785,
+            "z": -5.5
+          },
+          "rotation": 0,
+          "w": 1.17,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.registry_west.label",
+          "prompt": "prop.registry_west.prompt"
+        },
+        {
+          "id": "registry_east",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 1.785,
+            "z": -5.5
+          },
+          "rotation": 0,
+          "w": 1.17,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.registry_east.label",
+          "prompt": "prop.registry_east.prompt"
+        },
+        {
+          "id": "arrival_registration",
+          "type": "barrier",
+          "infill": "window",
+          "position": {
+            "x": 0,
+            "z": -5.5
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.52,
+          "h": 1.01,
+          "interactive": false,
+          "label": "prop.arrival_registration.label",
+          "prompt": "prop.arrival_registration.prompt"
+        },
+        {
           "id": "library_1",
           "type": "library",
           "position": {
-            "x": 2.2,
-            "z": -2.65
+            "x": -3.58,
+            "z": -9.04
           },
-          "rotation": -0.52,
-          "kind": "arrival_checkpoint_kiosk",
-          "label": "prop.library_1.label",
-          "prompt": "prop.library_1.prompt",
+          "rotation": 0,
           "w": 1.264,
           "d": 1.18,
-          "interactive": true,
-          "model": "assets/models/props/arrival-checkpoint-kiosk.glb",
-          "scale": 1,
           "h": 2.061,
+          "interactive": true,
+          "label": "prop.library_1.label",
+          "prompt": "prop.library_1.prompt",
           "anim": {
             "actions": [
               {
@@ -120,23 +343,31 @@
               }
             ],
             "press": "act1"
-          }
+          },
+          "kind": "arrival_checkpoint_kiosk",
+          "model": "assets/models/props/arrival-checkpoint-kiosk.glb",
+          "scale": 1
         },
         {
           "id": "library_3",
-          "type": "library",
-          "position": {
-            "x": -6,
-            "z": -2.5
+          "type": "locker",
+          "assembly": "intake_locker",
+          "finish": false,
+          "collider": {
+            "w": 2.56,
+            "d": 0.52
           },
-          "rotation": 0,
-          "kind": "bench_locker_arrival",
+          "position": {
+            "x": -9.68,
+            "z": 5.04
+          },
+          "rotation": 3.141592653589793,
+          "w": 2.5,
+          "d": 0.46,
+          "h": 2.2,
+          "interactive": true,
           "label": "prop.library_3.label",
           "prompt": "prop.library_3.prompt",
-          "w": 2.2,
-          "d": 1.27,
-          "model": "assets/models/props/restraint-bench-locker.glb",
-          "scale": 1,
           "anim": {
             "actions": [
               {
@@ -151,271 +382,127 @@
               }
             ],
             "press": "toggle"
-          },
-          "h": 1.9,
-          "interactive": true
+          }
         },
         {
-          "id": "library_4",
-          "type": "library",
-          "position": {
-            "x": -4,
-            "z": -4.5
-          },
-          "rotation": 0,
-          "kind": "supply_dispenser",
-          "label": "prop.library_4.label",
-          "prompt": "prop.library_4.prompt",
-          "model": "assets/models/props/supply-dispenser-animated.glb",
-          "scale": 1,
-          "anim": {
-            "actions": [
-              {
-                "name": "Выдать",
-                "clip": "Dispense_Once",
-                "mode": "once"
-              }
-            ],
-            "press": "Выдать",
-            "speed": 1.1
-          },
-          "w": 0.98,
-          "d": 0.74,
-          "tag": "supply_dispenser_arrival",
-          "interactive": true,
-          "h": 1.745
-        },
-        {
-          "id": "library_5",
-          "type": "library",
-          "position": {
-            "x": -6.5,
-            "z": -0.5
-          },
-          "rotation": 0,
-          "kind": "bioring_a1_unit",
-          "label": "prop.library_5.label",
-          "prompt": "prop.library_5.prompt",
-          "model": "assets/models/props/root/bioring-a1-unit.glb",
-          "scale": 1,
-          "anim": {
-            "actions": [
-              {
-                "name": "act1",
-                "clip": "BioRingA1_Nominal",
-                "mode": "loop"
-              },
-              {
-                "name": "act2",
-                "clip": "BioRingA1_Nominal",
-                "mode": "once"
-              }
-            ],
-            "press": "toggle"
-          },
-          "w": 1.543,
-          "d": 0.915,
-          "interactive": true,
-          "h": 2.288
-        },
-        {
-          "id": "library_6",
-          "type": "library",
-          "position": {
-            "x": 10.426,
-            "z": 3
-          },
-          "rotation": 3.141592653589793,
-          "kind": "tubular-transport-benches",
-          "label": "prop.library_6.label",
-          "prompt": "prop.library_6.prompt",
-          "w": 2.648,
-          "d": 1.59,
-          "model": "assets/models/props/tubular-transport-benches.glb",
-          "scale": 1,
-          "h": 1.08
-        },
-        {
-          "id": "coreweave_os_board_1",
-          "type": "library",
-          "position": {
-            "x": 6,
-            "z": -9.5,
-            "y": 1
-          },
-          "rotation": 0,
-          "kind": "coreweave_os_board",
-          "label": "prop.coreweave_os_board_1.label",
-          "prompt": "prop.coreweave_os_board_1.prompt",
-          "w": 1.52,
-          "d": 0.318,
-          "model": "assets/models/props/coreweave-os-board.glb",
-          "scale": 1,
-          "h": 1.11
-        },
-        {
-          "id": "mycofarms_shelf_k2_1",
-          "type": "library",
-          "position": {
-            "x": 11,
-            "z": -9.3515
-          },
-          "rotation": 0,
-          "kind": "mycofarms-shelf-k2",
-          "w": 1.051,
-          "d": 0.797,
-          "h": 2.046,
-          "label": "prop.mycofarms_shelf_k2_1.label",
-          "prompt": "prop.mycofarms_shelf_k2_1.prompt",
-          "model": "assets/models/props/root/mycofarms-shelf-k2.glb",
-          "scale": 1.25,
-          "interactive": true
-        },
-        {
-          "id": "tubular_transport_benches_1",
-          "type": "library",
-          "position": {
-            "x": 10.426,
-            "z": 4.955
-          },
-          "rotation": 3.141592653589793,
-          "kind": "tubular-transport-benches",
-          "label": "prop.tubular_transport_benches_1.label",
-          "prompt": "prop.tubular_transport_benches_1.prompt",
-          "w": 2.648,
-          "d": 1.59,
-          "model": "assets/models/props/tubular-transport-benches.glb",
-          "scale": 1,
-          "h": 1.08
-        },
-        {
-          "id": "wall_3",
-          "type": "wall",
-          "position": {
-            "x": -9.75,
-            "z": -2.4
-          },
-          "rotation": 0,
-          "w": 4,
-          "h": 3.2,
-          "label": "prop.wall_3.label",
-          "prompt": "prop.wall_3.prompt",
-          "style": "glass"
-        },
-        {
-          "id": "wall_4",
-          "type": "wall",
-          "position": {
-            "x": -7.7,
-            "z": -3.5
-          },
-          "rotation": 1.571,
-          "w": 2.5,
-          "h": 3.2,
-          "label": "prop.wall_4.label",
-          "prompt": "prop.wall_4.prompt",
-          "style": "glass"
-        },
-        {
-          "id": "wall_5",
-          "type": "wall",
-          "position": {
-            "x": -6.4,
-            "z": -7.149979686607237
-          },
-          "rotation": 1.571,
-          "w": 5.2,
-          "h": 3.2,
-          "label": "prop.wall_5.label",
-          "prompt": "prop.wall_5.prompt",
-          "style": "glass"
-        },
-        {
-          "id": "cover_1",
-          "type": "cover",
-          "position": {
-            "x": -11,
-            "z": -5.5
-          },
-          "rotation": 0,
-          "w": 1.4,
-          "h": 1.6,
-          "label": "prop.cover_1.label",
-          "prompt": "prop.cover_1.prompt"
-        },
-        {
-          "id": "obstacle_1",
-          "type": "obstacle",
-          "position": {
-            "x": -8.6,
-            "z": -8.8
-          },
-          "rotation": 0,
-          "w": 0.9,
-          "h": 0.5,
-          "label": "prop.obstacle_1.label",
-          "prompt": "prop.obstacle_1.prompt"
-        },
-        {
-          "id": "barrier_1",
+          "id": "arrival_baggage",
           "type": "barrier",
+          "assembly": "baggage_bed",
           "position": {
-            "x": -9.7,
-            "z": -2.9
+            "x": -4.48,
+            "z": 1.61
           },
-          "rotation": 0,
-          "w": 1.6,
-          "h": 0.55,
-          "label": "prop.barrier_1.label",
-          "prompt": "prop.barrier_1.prompt"
+          "w": 3.5,
+          "d": 0.88,
+          "h": 0.94,
+          "collider": {
+            "w": 3.5,
+            "d": 0.88
+          },
+          "finish": false,
+          "label": "prop.arrival_baggage.label",
+          "prompt": "prop.arrival_baggage.prompt"
         },
         {
-          "id": "arrival_service",
-          "type": "library",
-          "kind": "grailtool_bench",
+          "id": "arrival_perch",
+          "type": "barrier",
+          "assembly": "waiting_rail",
           "position": {
-            "x": -2.75,
-            "z": -8.9
+            "x": 3.49,
+            "z": 1.51
           },
-          "rotation": 0,
-          "w": 1.88,
-          "d": 1.04,
-          "h": 2.145,
-          "label": "prop.arrival_service.label",
-          "prompt": "prop.arrival_service.prompt",
-          "interactive": false
+          "w": 2.64,
+          "d": 0.74,
+          "h": 1.1,
+          "collider": {
+            "w": 2.64,
+            "d": 0.74
+          },
+          "finish": false,
+          "label": "prop.arrival_perch.label",
+          "prompt": "prop.arrival_perch.prompt"
+        },
+        {
+          "id": "arrival_guest",
+          "type": "barrier",
+          "assembly": "guest_ledge",
+          "position": {
+            "x": 6.12,
+            "z": 4.98
+          },
+          "rotation": 3.141592653589793,
+          "w": 4.36,
+          "d": 0.86,
+          "h": 1.48,
+          "collider": {
+            "w": 4.36,
+            "d": 0.86
+          },
+          "finish": false,
+          "label": "prop.arrival_guest.label",
+          "prompt": "prop.arrival_guest.prompt"
+        },
+        {
+          "id": "arrival_forms",
+          "type": "barrier",
+          "assembly": "registry_ledge",
+          "position": {
+            "x": -2.58,
+            "z": -2.93
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.92,
+          "d": 0.8,
+          "h": 1.48,
+          "collider": {
+            "w": 0.8,
+            "d": 1.92
+          },
+          "finish": false,
+          "label": "prop.arrival_forms.label",
+          "prompt": "prop.arrival_forms.prompt"
         },
         {
           "id": "arrival_wait",
-          "type": "library",
-          "kind": "tubular-transport-benches",
+          "type": "barrier",
+          "assembly": "arrival_wait",
           "position": {
-            "x": 5.8,
-            "z": -3.2
+            "x": 10.47,
+            "z": 3.04
           },
-          "rotation": -1.571,
-          "w": 2.648,
-          "d": 1.59,
-          "h": 1.08,
-          "label": "prop.arrival_wait.label",
-          "prompt": "prop.arrival_wait.prompt",
-          "interactive": false
+          "rotation": -1.5707963267948966,
+          "w": 2.08,
+          "d": 0.74,
+          "h": 1.04,
+          "collider": {
+            "w": 0.74,
+            "d": 2.08
+          },
+          "label": "prop.seat.label",
+          "prompt": "prop.seat.prompt",
+          "interactive": true,
+          "approach": 0.86
         },
         {
           "id": "intake_locker",
-          "type": "library",
-          "kind": "bench_locker_arrival",
-          "position": {
-            "x": 5.8,
-            "z": 1.8
+          "type": "locker",
+          "assembly": "intake_locker",
+          "finish": false,
+          "collider": {
+            "w": 2.56,
+            "d": 0.52
           },
-          "rotation": -1.571,
-          "w": 2.2,
-          "d": 1.27,
-          "h": 1.9,
+          "position": {
+            "x": -6.67,
+            "z": 5.04
+          },
+          "rotation": 3.141592653589793,
+          "w": 2.5,
+          "d": 0.46,
+          "h": 2.2,
+          "interactive": true,
           "label": "prop.intake_locker.label",
           "prompt": "prop.intake_locker.prompt",
-          "interactive": true,
           "anim": {
             "actions": [
               {
@@ -433,57 +520,385 @@
           }
         },
         {
-          "id": "wall_7",
+          "id": "exam_side",
           "type": "wall",
+          "style": "metal",
           "position": {
-            "x": 2.5,
-            "z": 4.12
+            "x": -4.9,
+            "z": -7.61
           },
-          "rotation": 1.571,
-          "w": 3.25,
-          "h": 2.65,
-          "label": "prop.wall_7.label",
-          "prompt": "prop.wall_7.prompt",
-          "style": "grate"
+          "rotation": 1.5707963267948966,
+          "w": 4.28,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.exam_side.label",
+          "prompt": "prop.exam_side.prompt"
         },
         {
-          "id": "wall_6",
+          "id": "exam_screen",
           "type": "wall",
+          "style": "metal",
           "position": {
-            "x": -2.5,
-            "z": 4.12
+            "x": -7.015,
+            "z": -5.35
           },
-          "rotation": -1.571,
-          "w": 3.25,
-          "h": 2.65,
-          "label": "prop.wall_6.label",
-          "prompt": "prop.wall_6.prompt",
-          "style": "bulkhead"
+          "rotation": 0,
+          "w": 4.47,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.exam_screen.label",
+          "prompt": "prop.exam_screen.prompt"
+        },
+        {
+          "id": "exam_jamb",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": -6.15,
+            "z": -4.975
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.51,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.exam_jamb.label",
+          "prompt": "prop.exam_jamb.prompt"
+        },
+        {
+          "id": "exam_front",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": -6.15,
+            "z": -2.125
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.79,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.exam_front.label",
+          "prompt": "prop.exam_front.prompt"
+        },
+        {
+          "id": "exam_south",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": -9.01,
+            "z": -1.85
+          },
+          "rotation": 0,
+          "w": 5.48,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.exam_south.label",
+          "prompt": "prop.exam_south.prompt"
+        },
+        {
+          "id": "office_side",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 4.9,
+            "z": -8.175
+          },
+          "rotation": 1.5707963267948966,
+          "w": 3.15,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_side.label",
+          "prompt": "prop.office_side.prompt"
+        },
+        {
+          "id": "office_corner",
+          "type": "wall",
+          "style": "glass",
+          "position": {
+            "x": 4.9,
+            "z": -5.385
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.43,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_corner.label",
+          "prompt": "prop.office_corner.prompt"
+        },
+        {
+          "id": "office_glass",
+          "type": "wall",
+          "style": "glass",
+          "position": {
+            "x": 5.93,
+            "z": -4.05
+          },
+          "rotation": 0,
+          "w": 2.3,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_glass.label",
+          "prompt": "prop.office_glass.prompt"
+        },
+        {
+          "id": "office_reveal",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 7.2,
+            "z": -4.53
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.2,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_reveal.label",
+          "prompt": "prop.office_reveal.prompt"
+        },
+        {
+          "id": "office_jamb",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 7.53,
+            "z": -5.25
+          },
+          "rotation": 0,
+          "w": 0.9,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_jamb.label",
+          "prompt": "prop.office_jamb.prompt"
+        },
+        {
+          "id": "office_front",
+          "type": "wall",
+          "style": "metal",
+          "position": {
+            "x": 11.015,
+            "z": -5.25
+          },
+          "rotation": 0,
+          "w": 1.47,
+          "h": 3.2,
+          "interactive": false,
+          "label": "prop.office_front.label",
+          "prompt": "prop.office_front.prompt"
         }
       ],
       "npcs": [
         {
           "id": "cross",
-          "x": -3.2,
-          "z": -3.6,
+          "x": 0,
+          "z": -6.35,
           "rot": 0,
           "dialogue": "cross.hub",
-          "name": "npc.cross.name"
+          "name": "npc.cross.name",
+          "routine": {
+            "role": "registration",
+            "speed": 1.05,
+            "delay": 3,
+            "points": [
+              {
+                "x": 0,
+                "z": -6.35,
+                "wait": 18,
+                "facing": 0,
+                "activity": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "vonom",
+          "x": -6.87,
+          "z": -7.84,
+          "rot": 2.84,
+          "dialogue": "vonom.hub",
+          "name": "npc.vonom.name",
+          "unlessFlag": "f_arrival_onboarding_complete",
+          "routine": {
+            "role": "arrival-exam",
+            "speed": 1.05,
+            "delay": 3,
+            "points": [
+              {
+                "x": -6.87,
+                "z": -7.84,
+                "wait": 17,
+                "facing": 2.84,
+                "activity": "work"
+              }
+            ]
+          }
         },
         {
           "id": "mira",
-          "x": 3.4,
-          "z": 0.2,
-          "rot": 1.2,
+          "x": 6.3,
+          "z": -7.62,
+          "rot": 0.68,
           "dialogue": "mira.hub",
-          "name": "npc.mira.name"
+          "name": "npc.mira.name",
+          "routine": {
+            "role": "assignment",
+            "speed": 1.05,
+            "delay": 3,
+            "points": [
+              {
+                "x": 6.3,
+                "z": -7.62,
+                "wait": 19,
+                "facing": 0.68,
+                "activity": "work"
+              }
+            ]
+          },
+          "seatedWork": true,
+          "seatPose": {
+            "x": 5.6037,
+            "z": -8.1984,
+            "facing": 2.78
+          }
         },
         {
           "id": "guard",
-          "x": 10.3,
-          "z": -4.8,
+          "x": 9,
+          "z": -2.5,
           "rot": 0,
-          "name": "npc.guard.name"
+          "name": "npc.arrival_officer_clark.name",
+          "dialogue": "arrival_officer_clark.hub",
+          "role": "npc.guard_officer.role",
+          "characterId": "guard_officer",
+          "routine": {
+            "role": "checkpoint-patrol",
+            "speed": 1.15,
+            "delay": 4,
+            "points": [
+              {
+                "x": 9,
+                "z": -2.5,
+                "wait": 4,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": 9,
+                "z": 0.22,
+                "wait": 5,
+                "facing": -1.570796,
+                "activity": "observe"
+              },
+              {
+                "x": 3.8,
+                "z": 0.22,
+                "wait": 2,
+                "facing": 3.141593,
+                "activity": "observe"
+              },
+              {
+                "x": 3.8,
+                "z": -1.42,
+                "wait": 1,
+                "facing": 1.570796,
+                "activity": "observe"
+              },
+              {
+                "x": 7.8,
+                "z": -1.42,
+                "wait": 1,
+                "facing": 3.141593,
+                "activity": "observe"
+              },
+              {
+                "x": 7.8,
+                "z": -2.5,
+                "wait": 3,
+                "facing": 1.570796,
+                "activity": "observe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrival_patrol_b",
+          "x": -8.6,
+          "z": 0.55,
+          "rot": 1.570796,
+          "name": "npc.arrival_officer_ramirez.name",
+          "dialogue": "arrival_officer_ramirez.hub",
+          "role": "npc.guard_officer.role",
+          "characterId": "guard_officer",
+          "routine": {
+            "role": "checkpoint-patrol",
+            "speed": 1.15,
+            "delay": 2,
+            "points": [
+              {
+                "x": -8.6,
+                "z": 0.55,
+                "wait": 5,
+                "facing": 1.570796,
+                "activity": "observe"
+              },
+              {
+                "x": -3,
+                "z": 0.55,
+                "wait": 1,
+                "facing": 1.570796,
+                "activity": "observe"
+              },
+              {
+                "x": 0.9,
+                "z": 0.55,
+                "wait": 3,
+                "facing": 3.141593,
+                "activity": "observe"
+              },
+              {
+                "x": -8.6,
+                "z": -0.84,
+                "wait": 1,
+                "facing": 0,
+                "activity": "observe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "emil_sato",
+          "x": 0,
+          "z": -4.6,
+          "rot": 3.141593,
+          "dialogue": "emil_sato.hub",
+          "name": "npc.emil_sato.name"
+        },
+        {
+          "id": "arrival_queue_marek",
+          "x": 0,
+          "z": -3.3,
+          "rot": 3.141593,
+          "name": "npc.arrival_queue_marek.name",
+          "dialogue": "arrival_queue.waiting"
+        }
+      ],
+      "ambient": [
+        {
+          "id": "arrival_intake",
+          "participants": [
+            "cross",
+            "vonom"
+          ],
+          "cooldown": 80,
+          "unlessFlag": "f_arrival_onboarding_complete",
+          "lines": [
+            {
+              "speaker": "cross",
+              "text": "ambient.arrival.intake.1"
+            },
+            {
+              "speaker": "vonom",
+              "text": "ambient.arrival.intake.2"
+            }
+          ]
         }
       ],
       "light": {
@@ -507,6 +922,25 @@
         },
         "warm": {
           "scale": 1.07,
+          "additional": [
+            {
+              "id": "mira_work",
+              "kind": "spot",
+              "position": [
+                6,
+                2.74,
+                -8.49
+              ],
+              "aimX": 0.32,
+              "aimZ": 0.68,
+              "color": "#e1ede6",
+              "intensity": 15,
+              "distance": 3.65,
+              "angle": 0.79,
+              "penumbra": 0.72,
+              "decay": 2
+            }
+          ],
           "overrides": {
             "corner_south": {
               "x": 0.205,
@@ -518,13 +952,15 @@
               "decay": 2
             },
             "workbench": {
-              "color": "#ffcb91",
-              "x": -0.335,
-              "z": -0.085,
+              "color": "#ffdbac",
+              "x": 0,
+              "z": -0.816,
               "intensity": 15.8,
-              "angle": 0.98,
-              "penumbra": 0.84,
-              "decay": 1.67
+              "angle": 0.64,
+              "penumbra": 0.76,
+              "decay": 1.67,
+              "drop": 0.35,
+              "aimZ": 2.72
             },
             "access": {
               "intensity": 17.2,
@@ -533,19 +969,244 @@
               "penumbra": 0.87
             },
             "corner_west": {
-              "color": "#ffc085",
-              "intensity": 5.6
+              "position": [
+                -10.74,
+                2.56,
+                -6.64
+              ],
+              "color": "#ffe0b6",
+              "intensity": 8.2,
+              "distance": 4.3
             }
           }
         },
         "exposure": 1.12
       },
       "access": 0,
-      "desc": "Всё, что осталось от станции: один отсек, две смены и журнал, который считает всех."
+      "desc": "Всё, что осталось от станции: один отсек, две смены и журнал, который считает всех.",
+      "arrivalQueue": {
+        "firstTerminal": {
+          "x": 3.58,
+          "z": -7.05
+        },
+        "counter": {
+          "x": 0,
+          "z": -4.6
+        },
+        "secondExit": {
+          "x": 7.15,
+          "z": 2.87
+        },
+        "lineBack": {
+          "x": 0,
+          "z": -2
+        }
+      },
+      "arrivalSecurity": {
+        "shutters": [
+          {
+            "side": "w",
+            "z": -0.15,
+            "spawn": {
+              "x": -10.25,
+              "z": -0.15
+            }
+          },
+          {
+            "side": "e",
+            "z": -0.15,
+            "spawn": {
+              "x": 10.25,
+              "z": -0.15
+            }
+          }
+        ],
+        "bays": [
+          {
+            "x": -3.58,
+            "y": 2.83,
+            "z": -9.13
+          },
+          {
+            "x": 3.58,
+            "y": 2.83,
+            "z": -9.13
+          }
+        ]
+      },
+      "examView": {
+        "walls": [
+          "exam_side",
+          "exam_screen",
+          "exam_jamb",
+          "exam_front",
+          "exam_south"
+        ],
+        "approaches": [
+          {
+            "x0": -11.75,
+            "x1": -6.15,
+            "z0": -9.75,
+            "z1": -1.85
+          },
+          {
+            "x0": -6.15,
+            "x1": -5.65,
+            "z0": -4.72,
+            "z1": -2.52
+          },
+          {
+            "x0": -6.15,
+            "x1": -4.9,
+            "z0": -9.75,
+            "z1": -5.47
+          }
+        ],
+        "sights": [
+          {
+            "id": "library_5",
+            "x": -0.256,
+            "y": 1.332,
+            "z": 0.314
+          },
+          {
+            "id": "library_5",
+            "x": 0.02,
+            "y": 1.73,
+            "z": 0.28
+          },
+          {
+            "id": "vonom",
+            "x": 0,
+            "y": 1.07,
+            "z": 0
+          },
+          {
+            "id": "vonom_exam_seat",
+            "x": 0,
+            "y": 0.6,
+            "z": 0.3
+          }
+        ]
+      },
+      "officeView": {
+        "walls": [
+          "office_side",
+          "office_corner",
+          "office_glass",
+          "office_reveal",
+          "office_jamb",
+          "office_front"
+        ],
+        "approaches": [
+          {
+            "x0": 3.1,
+            "x1": 7.5,
+            "z0": -6.65,
+            "z1": -3.05
+          },
+          {
+            "x0": 5,
+            "x1": 10.65,
+            "z0": -9.75,
+            "z1": -3.8
+          }
+        ],
+        "sights": [
+          {
+            "id": "mycofarms_shelf_k2_1",
+            "x": -0.35,
+            "y": 0.81,
+            "z": 0.3
+          },
+          {
+            "id": "mycofarms_shelf_k2_1",
+            "x": 0.79,
+            "y": 0.85,
+            "z": 0.27
+          },
+          {
+            "id": "arrival_mira_chair",
+            "x": 0,
+            "y": 0.51,
+            "z": 0
+          },
+          {
+            "id": "mira",
+            "x": 0,
+            "y": 0.55,
+            "z": 0
+          },
+          {
+            "x": 6.1,
+            "y": 0.6,
+            "z": -5.45
+          }
+        ]
+      },
+      "arrivalOpenings": [
+        {
+          "left": "exam_front",
+          "right": "exam_jamb",
+          "mark": "exam",
+          "purpose": "quest.medcheck.title",
+          "label": "cx.cx_vonom.title"
+        },
+        {
+          "left": "registry_west",
+          "right": "registry_east",
+          "mark": "registry",
+          "label": "nav.arrival.corridor_door.subtitle"
+        },
+        {
+          "left": "office_jamb",
+          "right": "office_front",
+          "mark": "assignment",
+          "purpose": "quest.assignment.title",
+          "label": "cx.cx_grailtech.title"
+        }
+      ]
     },
     {
-      "_comment": "loc_corridor — пустая комната за дверью loc_main: 6×4, модуль arrival. Приёмник перехода, своей сцены не несёт.",
+      "_comment": "Коридор зоны прибытия: регистратура, багажный терминал и медблок.",
       "id": "loc_corridor",
+      "signage": [
+        {
+          "door": "corridor_door",
+          "destination": "loc_main",
+          "label": "nav.arrival.arrival",
+          "short": "nav.arrival.arrival.short",
+          "subtitle": "nav.arrival.corridor_door.subtitle"
+        },
+        {
+          "door": "corridor_terminal_door",
+          "destination": "loc_baggage_terminal",
+          "label": "nav.arrival.baggage",
+          "short": "nav.arrival.baggage.short",
+          "subtitle": "nav.arrival.corridor_terminal_door.subtitle"
+        },
+        {
+          "door": "corridor_medbay_door",
+          "destination": "loc_medbay",
+          "label": "nav.arrival.medbay",
+          "short": "nav.arrival.medbay.short",
+          "subtitle": "nav.arrival.corridor_medbay_door.subtitle"
+        },
+        {
+          "door": "corridor_security_door",
+          "destination": "loc_security_post",
+          "label": "nav.arrival.security",
+          "short": "nav.arrival.security.short",
+          "subtitle": "nav.arrival.corridor_security_door.subtitle"
+        },
+        {
+          "door": "arrival_cocoon_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.hub",
+          "short": "nav.cocoon.hub.short",
+          "subtitle": "nav.cocoon.hub.subtitle"
+        }
+      ],
       "module": "arrival",
       "sector": "main",
       "name": "room.loc_corridor.name",
@@ -578,6 +1239,70 @@
           "prompt": "prop.corridor_door.prompt",
           "event": "door:corridor",
           "show_if": []
+        },
+        {
+          "id": "corridor_terminal_door",
+          "type": "door",
+          "tag": "corridor_terminal_door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -5.4,
+            "z": 8
+          },
+          "rotation": 0,
+          "label": "prop.corridor_terminal_door.label",
+          "prompt": "prop.corridor_terminal_door.prompt",
+          "event": "door:corridor_terminal",
+          "show_if": []
+        },
+        {
+          "id": "corridor_medbay_door",
+          "type": "door",
+          "tag": "corridor_medbay_door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": 5.4,
+            "z": 8
+          },
+          "rotation": 0,
+          "label": "prop.corridor_medbay_door.label",
+          "prompt": "prop.corridor_medbay_door.prompt",
+          "event": "door:corridor_medbay_door",
+          "show_if": []
+        },
+        {
+          "id": "corridor_security_door",
+          "type": "door",
+          "position": {
+            "x": 0,
+            "z": 9.35
+          },
+          "rotation": 0,
+          "label": "prop.corridor_security_door.label",
+          "prompt": "prop.corridor_security_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "corridor_security_door",
+          "event": "door:corridor_security_door",
+          "show_if": []
+        },
+        {
+          "id": "arrival_cocoon_door",
+          "tag": "arrival_cocoon_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": 3.6,
+            "z": 9.35
+          },
+          "rotation": 0,
+          "label": "prop.arrival_cocoon_door.label",
+          "prompt": "prop.arrival_cocoon_door.prompt",
+          "event": "door:arrival_cocoon_door",
+          "show_if": []
         }
       ],
       "npcs": [],
@@ -585,12 +1310,786 @@
       "access": 0
     },
     {
+      "_comment": "loc_baggage_terminal — багажно-грузовой терминал зоны «Прибытие»: стойка SolTrans, выдача и хранение багажа, секция хранения партий, пост метролога и доковая служба. Соединён двусторонним переходом с западной стеной loc_corridor.",
+      "id": "loc_baggage_terminal",
+      "signage": [
+        {
+          "door": "baggage_terminal_door",
+          "destination": "loc_corridor",
+          "label": "nav.arrival.corridor",
+          "short": "nav.arrival.corridor.short",
+          "subtitle": "nav.arrival.baggage_terminal_door.subtitle"
+        },
+        {
+          "door": "bag_warehouse_door",
+          "destination": "loc_cargo_warehouse",
+          "label": "nav.arrival.warehouse",
+          "short": "nav.arrival.warehouse.short",
+          "subtitle": "nav.arrival.bag_warehouse_door.subtitle"
+        },
+        {
+          "door": "bag_dock_technical_door",
+          "destination": "loc_dock_technical",
+          "label": "nav.arrival.dock",
+          "short": "nav.arrival.dock.short",
+          "subtitle": "nav.arrival.bag_dock_technical_door.subtitle"
+        },
+        {
+          "door": "bag_service_door",
+          "destination": "loc_korda_service",
+          "label": "nav.arrival.service",
+          "short": "nav.arrival.service.short",
+          "subtitle": "nav.arrival.bag_service_door.subtitle"
+        }
+      ],
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_baggage_terminal.name",
+      "rect": {
+        "x": -18.25,
+        "z": 17,
+        "w": 22,
+        "d": 22
+      },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": {
+        "x": -9.6,
+        "z": 9.4,
+        "facing": -1.5708
+      },
+      "objects": [
+        {
+          "id": "baggage_terminal_door",
+          "type": "door",
+          "tag": "baggage_terminal_door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -7.9,
+            "z": 8
+          },
+          "rotation": 0,
+          "label": "prop.baggage_terminal_door.label",
+          "prompt": "prop.baggage_terminal_door.prompt",
+          "event": "door:baggage_terminal",
+          "show_if": []
+        },
+        {
+          "id": "bag_board",
+          "type": "library",
+          "position": {
+            "x": -13.89,
+            "y": 1.05,
+            "z": 6.159
+          },
+          "rotation": 0,
+          "kind": "coreweave_os_board",
+          "w": 1.52,
+          "d": 0.318,
+          "h": 1.11,
+          "label": "prop.bag_board.label",
+          "prompt": "prop.bag_board.prompt",
+          "interactive": false,
+          "solid": false
+        },
+        {
+          "id": "bag_soltrans_terminal",
+          "type": "terminal",
+          "position": {
+            "x": -13.9,
+            "z": 7.35
+          },
+          "rotation": 0,
+          "label": "prop.bag_soltrans_terminal.label",
+          "prompt": "prop.bag_soltrans_terminal.prompt",
+          "interactive": true,
+          "dialogue": "soltrans_notice.hub"
+        },
+        {
+          "id": "bag_kiosk",
+          "type": "library",
+          "position": {
+            "x": -9.9,
+            "z": 6.9
+          },
+          "rotation": 0,
+          "kind": "arrival_checkpoint_kiosk",
+          "w": 1.264,
+          "d": 1.18,
+          "h": 2.061,
+          "label": "prop.bag_kiosk.label",
+          "prompt": "prop.bag_kiosk.prompt",
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "bag_desk",
+          "type": "library",
+          "position": {
+            "x": -12.4,
+            "z": 7.55
+          },
+          "rotation": 0,
+          "kind": "bench_metal",
+          "w": 1.6,
+          "d": 0.7,
+          "h": 0.94,
+          "label": "prop.bag_desk.label",
+          "prompt": "prop.bag_desk.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_locker_1",
+          "type": "library",
+          "position": {
+            "x": -16,
+            "z": 6.95
+          },
+          "rotation": 0,
+          "kind": "bench_locker_arrival",
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.bag_locker_1.label",
+          "prompt": "prop.bag_locker_1.prompt",
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "bag_locker_2",
+          "type": "library",
+          "position": {
+            "x": -18.5,
+            "z": 6.95
+          },
+          "rotation": 0,
+          "kind": "bench_locker_arrival",
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.bag_locker_2.label",
+          "prompt": "prop.bag_locker_2.prompt",
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "bag_locker_3",
+          "type": "library",
+          "position": {
+            "x": -21,
+            "z": 6.95
+          },
+          "rotation": 0,
+          "kind": "bench_locker_arrival",
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.bag_locker_3.label",
+          "prompt": "prop.bag_locker_3.prompt",
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "bag_wait_bench",
+          "type": "library",
+          "position": {
+            "x": -20.8,
+            "z": 10.8
+          },
+          "rotation": 0,
+          "kind": "tubular-transport-benches",
+          "w": 2.648,
+          "d": 1.59,
+          "h": 1.08,
+          "label": "prop.bag_wait_bench.label",
+          "prompt": "prop.bag_wait_bench.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_shelf_1",
+          "type": "library",
+          "position": {
+            "x": -28.55,
+            "z": 10.5
+          },
+          "rotation": 1.5708,
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "label": "prop.bag_shelf_1.label",
+          "prompt": "prop.bag_shelf_1.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_shelf_2",
+          "type": "library",
+          "position": {
+            "x": -28.55,
+            "z": 12.4
+          },
+          "rotation": 1.5708,
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "label": "prop.bag_shelf_2.label",
+          "prompt": "prop.bag_shelf_2.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_cabinet_1",
+          "type": "library",
+          "position": {
+            "x": -28.55,
+            "z": 14.4
+          },
+          "rotation": 1.5708,
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "label": "prop.bag_cabinet_1.label",
+          "prompt": "prop.bag_cabinet_1.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_crate_1",
+          "type": "crate",
+          "position": {
+            "x": -26.4,
+            "z": 11.2
+          },
+          "rotation": 0.05,
+          "w": 1.4,
+          "d": 1,
+          "label": "prop.bag_crate_1.label",
+          "prompt": "prop.bag_crate_1.prompt"
+        },
+        {
+          "id": "bag_crate_2",
+          "type": "crate",
+          "position": {
+            "x": -26.6,
+            "z": 13.2
+          },
+          "rotation": -0.06,
+          "w": 1.4,
+          "d": 1,
+          "label": "prop.bag_crate_2.label",
+          "prompt": "prop.bag_crate_2.prompt"
+        },
+        {
+          "id": "bag_crate_3",
+          "type": "crate",
+          "position": {
+            "x": -24.8,
+            "z": 12.2
+          },
+          "rotation": 0.12,
+          "w": 1.1,
+          "d": 0.9,
+          "label": "prop.bag_crate_3.label",
+          "prompt": "prop.bag_crate_3.prompt"
+        },
+        {
+          "id": "bag_crate_4",
+          "type": "crate",
+          "position": {
+            "x": -27.8,
+            "z": 17.5
+          },
+          "rotation": 0,
+          "w": 1.5,
+          "d": 1.1,
+          "label": "prop.bag_crate_4.label",
+          "prompt": "prop.bag_crate_4.prompt"
+        },
+        {
+          "id": "bag_dock_cabinet",
+          "type": "library",
+          "position": {
+            "x": -28.55,
+            "z": 21.6
+          },
+          "rotation": 1.5708,
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "label": "prop.bag_dock_cabinet.label",
+          "prompt": "prop.bag_dock_cabinet.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_dock_air",
+          "type": "library",
+          "position": {
+            "x": -28.4,
+            "z": 25.2
+          },
+          "rotation": 1.5708,
+          "kind": "bioring_a1_unit",
+          "w": 1.54,
+          "d": 0.92,
+          "h": 2.29,
+          "label": "prop.bag_dock_air.label",
+          "prompt": "prop.bag_dock_air.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_dock_bench",
+          "type": "library",
+          "position": {
+            "x": -25.6,
+            "z": 26.7
+          },
+          "rotation": 3.1416,
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "label": "prop.bag_dock_bench.label",
+          "prompt": "prop.bag_dock_bench.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_dock_crate",
+          "type": "crate",
+          "position": {
+            "x": -22.5,
+            "z": 26.8
+          },
+          "rotation": 0.08,
+          "w": 1.3,
+          "d": 1,
+          "label": "prop.bag_dock_crate.label",
+          "prompt": "prop.bag_dock_crate.prompt"
+        },
+        {
+          "id": "bag_instr_bench",
+          "type": "library",
+          "position": {
+            "x": -15.2,
+            "z": 26.7
+          },
+          "rotation": 3.1416,
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "label": "prop.bag_instr_bench.label",
+          "prompt": "prop.bag_instr_bench.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_instr_dispenser",
+          "type": "library",
+          "position": {
+            "x": -11.7,
+            "z": 26.9
+          },
+          "rotation": 3.1416,
+          "kind": "supply_dispenser",
+          "w": 0.98,
+          "d": 0.74,
+          "h": 1.745,
+          "label": "prop.bag_instr_dispenser.label",
+          "prompt": "prop.bag_instr_dispenser.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_instr_locker",
+          "type": "library",
+          "position": {
+            "x": -9.4,
+            "z": 26.9
+          },
+          "rotation": 3.1416,
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "label": "prop.bag_instr_locker.label",
+          "prompt": "prop.bag_instr_locker.prompt",
+          "interactive": false
+        },
+        {
+          "id": "bag_service_door",
+          "type": "door",
+          "position": {
+            "x": -18.25,
+            "z": 27.35
+          },
+          "rotation": 0,
+          "label": "prop.bag_service_door.label",
+          "prompt": "prop.bag_service_door.prompt",
+          "tag": "bag_service_door",
+          "w": 1.2,
+          "h": 2.4,
+          "event": "door:bag_service_door",
+          "show_if": []
+        },
+        {
+          "id": "bag_warehouse_door",
+          "type": "door",
+          "position": {
+            "x": -28.6,
+            "z": 19.3
+          },
+          "rotation": 0,
+          "label": "prop.bag_warehouse_door.label",
+          "prompt": "prop.bag_warehouse_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "bag_warehouse_door",
+          "event": "door:bag_warehouse_door",
+          "show_if": []
+        },
+        {
+          "id": "bag_dock_technical_door",
+          "type": "door",
+          "position": {
+            "x": -24.4,
+            "z": 6.65
+          },
+          "rotation": 0,
+          "label": "prop.bag_dock_technical_door.label",
+          "prompt": "prop.bag_dock_technical_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "bag_dock_technical_door",
+          "event": "door:bag_dock_technical_door",
+          "show_if": []
+        }
+      ],
+      "npcs": [
+        {
+          "id": "elias_reed",
+          "x": -12.4,
+          "z": 6.72,
+          "rot": 0,
+          "dialogue": "elias_reed.hub",
+          "name": "npc.elias_reed.name",
+          "routine": {
+            "role": "carrier-manifest",
+            "speed": 1.05,
+            "delay": 3,
+            "points": [
+              {
+                "x": -12.4,
+                "z": 6.72,
+                "wait": 15,
+                "facing": 0,
+                "activity": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lin_zhao",
+          "x": -24.9,
+          "z": 14.6,
+          "rot": 1,
+          "dialogue": "lin_zhao.hub",
+          "unlessFlag": "f_sq10_lin_transferred",
+          "name": "npc.lin_zhao.name",
+          "routine": {
+            "role": "warehouse-check",
+            "speed": 0.9,
+            "delay": 5,
+            "points": [
+              {
+                "x": -24.9,
+                "z": 14.6,
+                "wait": 12,
+                "facing": 1,
+                "activity": "observe"
+              },
+              {
+                "x": -25.7,
+                "z": 15.1,
+                "wait": 9,
+                "facing": -1.57,
+                "activity": "work"
+              },
+              {
+                "x": -24.9,
+                "z": 14.6,
+                "wait": 10,
+                "facing": 1,
+                "activity": "observe"
+              }
+            ],
+            "requiresAny": [
+              "f_sq10_issued",
+              "f_sq10_refused"
+            ]
+          }
+        },
+        {
+          "id": "tarek_haddad",
+          "x": -14,
+          "z": 24.8,
+          "rot": -2.4,
+          "dialogue": "tarek_haddad.hub",
+          "name": "npc.tarek_haddad.name",
+          "routine": {
+            "speed": 0.95,
+            "delay": 2,
+            "points": [
+              {
+                "x": -13.25,
+                "z": 24.25,
+                "wait": 7,
+                "facing": 1.57,
+                "activity": "work"
+              },
+              {
+                "x": -15.15,
+                "z": 24.85,
+                "wait": 10,
+                "facing": 0,
+                "activity": "work"
+              }
+            ],
+            "role": "instrument-check"
+          }
+        },
+        {
+          "id": "ines_moreno",
+          "x": -25.1,
+          "z": 23.8,
+          "rot": 0.15,
+          "dialogue": "ines_moreno.hub",
+          "name": "npc.ines_moreno.name",
+          "routine": {
+            "speed": 1.05,
+            "delay": 5,
+            "points": [
+              {
+                "x": -25.4,
+                "z": 24.8,
+                "wait": 9,
+                "facing": 0,
+                "activity": "work"
+              },
+              {
+                "x": -27,
+                "z": 22.7,
+                "wait": 6,
+                "facing": -1.57,
+                "activity": "work"
+              },
+              {
+                "x": -25.1,
+                "z": 23.8,
+                "wait": 7,
+                "facing": 0.15,
+                "activity": "work"
+              }
+            ],
+            "role": "dock-equipment"
+          }
+        },
+        {
+          "id": "grace",
+          "x": -10.2,
+          "z": 12.2,
+          "rot": -0.8,
+          "dialogue": "grace.hub",
+          "name": "npc.grace.name",
+          "routine": {
+            "role": "checkpoint-patrol",
+            "speed": 1.1,
+            "delay": 3,
+            "points": [
+              {
+                "x": -10.2,
+                "z": 12.2,
+                "wait": 12,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": -9.45,
+                "z": 15,
+                "wait": 8,
+                "facing": 3.14,
+                "activity": "observe"
+              },
+              {
+                "x": -10.2,
+                "z": 12.2,
+                "wait": 11,
+                "facing": -1.57,
+                "activity": "observe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "samir_bek",
+          "x": -23.3,
+          "z": 15.7,
+          "rot": -2.3,
+          "dialogue": "samir_bek.hub",
+          "name": "npc.samir_bek.name",
+          "routine": {
+            "role": "waiting-for-supplies",
+            "speed": 0.95,
+            "delay": 6,
+            "points": [
+              {
+                "x": -23.3,
+                "z": 15.7,
+                "wait": 12,
+                "facing": -2.3,
+                "activity": "observe"
+              },
+              {
+                "x": -22.7,
+                "z": 16.8,
+                "wait": 8,
+                "facing": 1.57,
+                "activity": "observe"
+              },
+              {
+                "x": -23.3,
+                "z": 15.7,
+                "wait": 10,
+                "facing": -2.3,
+                "activity": "observe"
+              }
+            ],
+            "requiresAny": [
+              "f_sq10_issued",
+              "f_sq10_refused"
+            ]
+          }
+        },
+        {
+          "id": "luis_costa",
+          "x": -17.8,
+          "z": 11.8,
+          "rot": 1.1,
+          "dialogue": "luis_costa.released",
+          "name": "npc.luis_costa.name",
+          "requiresFlag": "f_sq12_released",
+          "routine": {
+            "speed": 0.9,
+            "delay": 4,
+            "points": [
+              {
+                "x": -17.8,
+                "z": 11.8,
+                "wait": 12,
+                "facing": 1.1,
+                "activity": "observe"
+              },
+              {
+                "x": -16.1,
+                "z": 12.6,
+                "wait": 7,
+                "facing": -1.1,
+                "activity": "observe"
+              }
+            ],
+            "role": "waiting-released"
+          }
+        }
+      ],
+      "ambient": [
+        {
+          "id": "filters_wait",
+          "participants": [
+            "samir_bek",
+            "lin_zhao"
+          ],
+          "cooldown": 90,
+          "unlessAny": [
+            "f_sq10_issued",
+            "f_sq10_refused"
+          ],
+          "lines": [
+            {
+              "speaker": "samir_bek",
+              "text": "ambient.filters.wait.1"
+            },
+            {
+              "speaker": "lin_zhao",
+              "text": "ambient.filters.wait.2"
+            }
+          ]
+        },
+        {
+          "id": "filters_resolved",
+          "participants": [
+            "samir_bek",
+            "lin_zhao"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq10_issued",
+          "lines": [
+            {
+              "speaker": "samir_bek",
+              "text": "ambient.filters.issued.1"
+            },
+            {
+              "speaker": "lin_zhao",
+              "text": "ambient.filters.issued.2"
+            }
+          ]
+        },
+        {
+          "id": "filters_refused",
+          "participants": [
+            "samir_bek",
+            "lin_zhao"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq10_refused",
+          "lines": [
+            {
+              "speaker": "samir_bek",
+              "text": "ambient.filters.refused.1"
+            },
+            {
+              "speaker": "lin_zhao",
+              "text": "ambient.filters.refused.2"
+            }
+          ]
+        }
+      ],
+      "light": {
+        "color": "#ffd7a1",
+        "intensity": 0.85,
+        "ambient": {
+          "intensity": 0.26
+        },
+        "hemi": {
+          "intensity": 0.7
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.6
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.85
+        },
+        "exposure": 1
+      },
+      "access": 0
+    },
+    {
       "id": "loc_test",
       "module": "arrival",
       "name": "тест_редактора",
       "rect": {
-        "x": 22,
-        "z": -4.5,
+        "x": 19.1,
+        "z": -4.3,
         "w": 13,
         "d": 20
       },
@@ -598,8 +2097,8 @@
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 22,
-        "z": -4.5,
+        "x": 19.1,
+        "z": -4.3,
         "facing": 0
       },
       "objects": [
@@ -607,8 +2106,8 @@
           "id": "door_1",
           "type": "door",
           "position": {
-            "x": 16.1,
-            "z": -2.5
+            "x": 13.2,
+            "z": -2.3
           },
           "rotation": 3.141592653589793,
           "w": 1.2,
@@ -621,8 +2120,8 @@
           "id": "wall_1",
           "type": "wall",
           "position": {
-            "x": 18.75,
-            "z": -10.5
+            "x": 15.85,
+            "z": -10.3
           },
           "rotation": -3.142,
           "w": 6.5,
@@ -634,8 +2133,8 @@
           "id": "wall_2",
           "type": "wall",
           "position": {
-            "x": 22,
-            "z": -11.5
+            "x": 19.1,
+            "z": -11.3
           },
           "rotation": 1.571,
           "w": 2,
@@ -647,8 +2146,8 @@
           "id": "airlock_1",
           "type": "airlock",
           "position": {
-            "x": 16.84,
-            "z": -12.5
+            "x": 13.94,
+            "z": -12.3
           },
           "rotation": -2.220446049250313e-16,
           "w": 2.68,
@@ -679,8 +2178,8 @@
           "id": "lift_1",
           "type": "lift",
           "position": {
-            "x": 26.5,
-            "z": 3.5
+            "x": 23.6,
+            "z": 3.7
           },
           "rotation": 3.141592653589793,
           "w": 2.906,
@@ -706,8 +2205,8 @@
           "id": "grailtool_bench_1",
           "type": "library",
           "position": {
-            "x": 16.5,
-            "z": -9.9
+            "x": 13.6,
+            "z": -9.7
           },
           "rotation": 0,
           "kind": "grailtool_bench",
@@ -722,8 +2221,8 @@
           "id": "bench_locker_arrival_1",
           "type": "library",
           "position": {
-            "x": 18.6,
-            "z": -9.8
+            "x": 15.7,
+            "z": -9.6
           },
           "rotation": 0,
           "kind": "bench_locker_arrival",
@@ -755,8 +2254,8 @@
           "id": "lift_4",
           "type": "lift",
           "position": {
-            "x": 18.305,
-            "z": 3.28
+            "x": 15.405,
+            "z": 3.48
           },
           "rotation": 3.141592653589793,
           "w": 5.61,
@@ -779,31 +2278,11 @@
           }
         },
         {
-          "id": "light_1",
-          "type": "light",
-          "position": {
-            "x": 19,
-            "z": -13,
-            "y": 2.4
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#47ff75",
-            "intensity": 1.4,
-            "distance": 6.6,
-            "decay": 2,
-            "castShadow": true
-          },
-          "label": "prop.light_1.label",
-          "prompt": "prop.light_1.prompt",
-          "solid": false
-        },
-        {
           "id": "arrival_checkpoint_kiosk_1",
           "type": "library",
           "position": {
-            "x": 20,
-            "z": -6
+            "x": 17.1,
+            "z": -5.8
           },
           "rotation": 0,
           "kind": "arrival_checkpoint_kiosk",
@@ -829,8 +2308,8 @@
           "id": "cover_2",
           "type": "cover",
           "position": {
-            "x": 25.5,
-            "z": -8
+            "x": 22.6,
+            "z": -7.8
           },
           "rotation": 0,
           "w": 1.4,
@@ -901,7 +2380,7 @@
       "access": 0
     },
     {
-      "_comment": "loc_arena — тестовая арена для боевых проверок. Прямоугольник 40…54 по x и 0…10 по z (rect.x/z — центр комнаты, 47 и 5; в задании x 40, z 0 — его левый верхний угол). Стены по периметру отступают на 0.1 от rect: полоса стены на плане 0.2 м, и центр ровно на границе выносил бы половину её за комнату. Перегородка x = 47 идёт с разрывом 3 м посередине (z 3.5…6.5): в проёме стоит охранник. Враги — room.enemies: два дрона у входа (x 40.1), турель в дальнем углу (52, 8), охранник в проходе. Модели дрона, турели и саботажника — assets/props-code/enemy-*.js, у охранника model — assets/models/security/security.fbx: тип guard есть в CHARACTERS (src/data.js), поэтому он собирается персонажем со скелетом и клипами (idle/fire/hit/death), типы — раздел enemies в assets/data/npcs.json. Своей двери у арены нет: вход по адресу ?room=loc_arena, перехода в links.json она не заводит.",
+      "_comment": "loc_arena — тестовая арена для боевых проверок. Прямоугольник 40…54 по x и 0…10 по z (rect.x/z — центр комнаты, 47 и 5; в задании x 40, z 0 — его левый верхний угол). Стены по периметру отступают на 0.1 от rect: полоса стены на плане 0.2 м, и центр ровно на границе выносил бы половину её за комнату. Перегородка x = 47 идёт с разрывом 3 м посередине (z 3.5…6.5): в проёме стоит охранник. Враги — room.enemies: два дрона у входа (x 40.1), турель в дальнем углу (52, 8), охранник в проходе. Модели дрона, турели и саботажника — assets/props-code/enemy-*.js, у охранника model — assets/models/characters/aegis_nova/aegis_nova.glb: тип guard есть в CHARACTERS (src/data.js), поэтому он собирается персонажем со скелетом и клипами (idle/fire/hit/death), типы — раздел enemies в assets/data/npcs.json. Своей двери у арены нет: вход по адресу ?room=loc_arena, перехода в links.json она не заводит.",
       "id": "loc_arena",
       "module": "arrival",
       "name": "Тестовая арена",
@@ -915,8 +2394,8 @@
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 36.5,
-        "z": 5.5,
+        "x": 31.5,
+        "z": 2.2,
         "facing": 1.571
       },
       "objects": [
@@ -1047,34 +2526,18 @@
           "z": 6,
           "rot": -1.571,
           "patrol": 1.5,
-          "model": "assets/models/security/security.fbx",
+          "model": "assets/models/characters/aegis_nova/aegis_nova.glb",
           "overrides": {
             "weapon": "pulserifle"
           }
         },
         {
-          "id": "loc_arena_guard_2",
-          "enemy": "guard",
-          "x": 44,
-          "z": 0.5,
-          "rot": 0,
-          "model": "assets/models/security/security.fbx"
-        },
-        {
           "id": "loc_arena_guard_3",
           "enemy": "guard",
-          "x": 48,
+          "x": 46,
           "z": 9,
           "rot": -1.571,
-          "model": "assets/models/security/security.fbx"
-        },
-        {
-          "id": "loc_arena_guard_4",
-          "enemy": "guard",
-          "x": 47.1,
-          "z": 4.2,
-          "rot": -1.571,
-          "model": "assets/models/security/security.fbx"
+          "model": "assets/models/characters/aegis_nova/aegis_nova.glb"
         },
         {
           "id": "loc_arena_guard_5",
@@ -1082,21 +2545,21 @@
           "x": 44.4,
           "z": 2.4,
           "rot": -1.571,
-          "model": "assets/models/security/security.fbx"
+          "model": "assets/models/characters/aegis_nova/aegis_nova.glb"
         },
         {
           "id": "loc_arena_drone_1",
           "enemy": "drone",
-          "x": 52.4,
-          "z": 1,
+          "x": 42,
+          "z": 0.5,
           "rot": 0,
-          "model": "assets/props-code/enemy-drone.js"
+          "model": "assets/models/enemies/ares_phantom/ares_phantom_marking_v3.glb"
         },
         {
           "id": "loc_arena_curator_1",
           "enemy": "curator",
-          "x": 52.6,
-          "z": 7.4,
+          "x": 52.5,
+          "z": 10,
           "rot": 0,
           "model": "assets/props-code/enemy-revisor.js"
         },
@@ -1106,70 +2569,74 @@
           "x": 51,
           "z": 1,
           "rot": 0,
-          "model": "assets/props-code/enemy-turret.js"
+          "model": "assets/models/enemies/turret/turret.glb"
+        },
+        {
+          "id": "loc_arena_neon_sentinel_1",
+          "enemy": "neon_assault",
+          "x": 47,
+          "z": 4.5,
+          "rot": -1.571,
+          "model": "assets/models/characters/neon_sentinel/neon_sentinel.glb",
+          "overrides": {
+            "weapon": "pulserifle"
+          }
         }
       ],
       "light": "amber",
       "access": 0
     },
     {
-      "_comment": "loc_medbay — медпункт регистрации на «Прибытии»: приёмная за стеклянной перегородкой, смотровая зона, ожидание. Отдельная комната без переходов (вход по адресу ?room=loc_medbay). Чистая клиника: светлая палитра, холодный ровный свет, один охранник у входа.",
+      "_comment": "Медблок 16×18: приёмная у западного входа, диагностический зал с двумя койками, кабинет Вонома и процедурная восточнее центрального прохода.",
       "id": "loc_medbay",
+      "signage": [
+        {
+          "door": "medbay_corridor_door",
+          "destination": "loc_corridor",
+          "label": "nav.arrival.corridor",
+          "short": "nav.arrival.corridor.short",
+          "subtitle": "nav.arrival.medbay_corridor_door.subtitle"
+        }
+      ],
       "module": "arrival",
       "sector": "main",
       "name": "room.loc_medbay.name",
       "rect": {
-        "x": -40,
-        "z": 0,
-        "w": 18,
-        "d": 13
+        "x": 15,
+        "z": 15,
+        "w": 16,
+        "d": 18
       },
       "h": 3.4,
       "floor": "plate",
       "spawn": {
-        "x": -40,
-        "z": 4.4,
-        "facing": 3.1416
+        "x": 9.2,
+        "z": 8,
+        "facing": 1.5708
       },
       "objects": [
         {
-          "id": "med_wall_1",
-          "type": "glb",
+          "id": "medbay_corridor_door",
+          "type": "door",
+          "tag": "medbay_corridor_door",
+          "w": 1.2,
+          "h": 2.4,
           "position": {
-            "x": -46,
-            "z": -2
+            "x": 7.6,
+            "z": 8
           },
           "rotation": 0,
-          "w": 6,
-          "h": 3.4,
-          "style": "glass",
-          "label": "prop.med_wall_1.label",
-          "prompt": "prop.med_wall_1.prompt",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "scale": 1
-        },
-        {
-          "id": "med_wall_2",
-          "type": "glb",
-          "position": {
-            "x": -35,
-            "z": -2
-          },
-          "rotation": 0,
-          "w": 6,
-          "h": 3.4,
-          "style": "glass",
-          "label": "prop.med_wall_2.label",
-          "prompt": "prop.med_wall_2.prompt",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "scale": 1
+          "label": "prop.medbay_corridor_door.label",
+          "prompt": "prop.medbay_corridor_door.prompt",
+          "event": "door:medbay_corridor_door",
+          "show_if": []
         },
         {
           "id": "med_kiosk",
           "type": "glb",
           "position": {
-            "x": -44.5,
-            "z": -4.9
+            "x": 10.2,
+            "z": 7.2
           },
           "rotation": 0,
           "w": 1.26,
@@ -1185,26 +2652,44 @@
           "id": "med_terminal_wall",
           "type": "library",
           "position": {
-            "x": -48.29499504117787,
-            "z": -4
+            "x": 13.1,
+            "z": 6.8
           },
-          "rotation": 1.5708,
+          "rotation": 0,
           "kind": "WallMounted_Medical_Terminal_m",
-          "w": 2.7,
-          "d": 1.41,
-          "h": 4.71,
+          "w": 1.84,
+          "d": 0.96,
+          "h": 3.2,
           "label": "prop.med_terminal_wall.label",
           "prompt": "prop.med_terminal_wall.prompt",
           "interactive": false,
           "model": "assets/models/props/WallMounted_Medical_Terminal.glb",
+          "scale": 0.68
+        },
+        {
+          "id": "med_wait_1",
+          "type": "library",
+          "position": {
+            "x": 15.795,
+            "z": 13.325
+          },
+          "rotation": -1.5707926535897934,
+          "kind": "tubular-transport-benches",
+          "w": 2.65,
+          "d": 1.59,
+          "h": 1.08,
+          "label": "prop.med_wait_1.label",
+          "prompt": "prop.med_wait_1.prompt",
+          "interactive": false,
+          "model": "assets/models/props/tubular-transport-benches.glb",
           "scale": 1
         },
         {
           "id": "med_arrival_board",
           "type": "glb",
           "position": {
-            "x": -38,
-            "z": -6.2
+            "x": 15.3,
+            "z": 6.6
           },
           "rotation": 0,
           "w": 1.52,
@@ -1217,13 +2702,154 @@
           "solid": true
         },
         {
+          "id": "med_sign",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_wall_sign.glb",
+          "position": {
+            "x": 10.5,
+            "y": 2.25,
+            "z": 6.6
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_sign.label",
+          "prompt": "prop.med_sign.prompt"
+        },
+        {
+          "id": "med_cabinet_1",
+          "type": "glb",
+          "position": {
+            "x": 8,
+            "z": 12.5
+          },
+          "rotation": 1.5708,
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_cabinet_1.label",
+          "prompt": "prop.med_cabinet_1.prompt",
+          "url": "assets/models/props/medbay/medbay_cabinet.glb",
+          "scale": 1,
+          "solid": true
+        },
+        {
+          "id": "med_cabinet_2",
+          "type": "glb",
+          "position": {
+            "x": 8,
+            "z": 14
+          },
+          "rotation": 1.5708,
+          "w": 1,
+          "d": 1,
+          "h": 1.5,
+          "label": "prop.med_cabinet_2.label",
+          "prompt": "prop.med_cabinet_2.prompt",
+          "url": "assets/models/props/medbay/medbay_cabinet.glb",
+          "scale": 1,
+          "solid": true
+        },
+        {
+          "id": "med_locker",
+          "item": "medkit",
+          "once": true,
+          "type": "locker",
+          "position": {
+            "x": 8,
+            "z": 15.6
+          },
+          "rotation": 1.5708,
+          "label": "prop.med_locker.label",
+          "prompt": "prop.med_locker.prompt",
+          "event": "item:medkit",
+          "show_if": [],
+          "interactive": true
+        },
+        {
+          "id": "med_exam_bench",
+          "type": "glb",
+          "position": {
+            "x": 10.4,
+            "z": 17.1
+          },
+          "rotation": 0,
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.med_exam_bench.label",
+          "prompt": "prop.med_exam_bench.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_exam_bed.glb",
+          "solid": true
+        },
+        {
+          "id": "med_exam_bench_2",
+          "type": "glb",
+          "position": {
+            "x": 10.4,
+            "z": 21
+          },
+          "rotation": 0,
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.med_exam_bench.label",
+          "prompt": "prop.med_exam_bench.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_exam_bed.glb",
+          "solid": true
+        },
+        {
+          "id": "med_trolley",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_trolley.glb",
+          "position": {
+            "x": 9,
+            "y": 0,
+            "z": 18.8
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": true,
+          "label": "prop.med_trolley.label",
+          "prompt": "prop.med_trolley.prompt"
+        },
+        {
+          "id": "med_iv",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_iv_stand.glb",
+          "position": {
+            "x": 8.5,
+            "y": 0,
+            "z": 21.8
+          },
+          "rotation": 0,
+          "scale": 1,
+          "label": "prop.med_iv.label",
+          "prompt": "prop.med_iv.prompt"
+        },
+        {
+          "id": "med_scanner",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_scanner_arch.glb",
+          "position": {
+            "x": 11,
+            "z": 12.2
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": true,
+          "label": "prop.med_scanner.label",
+          "prompt": "prop.med_scanner.prompt"
+        },
+        {
           "id": "med_dispenser",
           "type": "library",
           "position": {
-            "x": -33.4,
-            "z": -5.4
+            "x": 8.3,
+            "z": 22.9
           },
-          "rotation": -1.5708,
+          "rotation": 1.5708,
           "kind": "supply_dispenser",
           "w": 0.98,
           "d": 0.74,
@@ -1246,13 +2872,117 @@
           }
         },
         {
-          "id": "med_cabinet_1",
-          "type": "glb",
+          "id": "med_office_partition_n",
+          "type": "wall",
           "position": {
-            "x": -48.35,
-            "z": -0.6
+            "x": 16.5,
+            "z": 7.7
           },
           "rotation": 1.5708,
+          "w": 3.4,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_office_partition_s",
+          "type": "wall",
+          "position": {
+            "x": 16.5,
+            "z": 12.7
+          },
+          "rotation": 1.5708,
+          "w": 2.6,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_office_procedure_divider",
+          "type": "wall",
+          "position": {
+            "x": 19.75,
+            "z": 14
+          },
+          "rotation": 0,
+          "w": 6.5,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_procedure_partition_n",
+          "type": "wall",
+          "position": {
+            "x": 16.5,
+            "z": 15.5
+          },
+          "rotation": 1.5708,
+          "w": 3,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_procedure_partition_s",
+          "type": "wall",
+          "position": {
+            "x": 16.5,
+            "z": 21.6
+          },
+          "rotation": 1.5708,
+          "w": 4.8,
+          "h": 3.4,
+          "style": "glass",
+          "label": "prop.med_wall_1.label",
+          "prompt": "prop.med_wall_1.prompt"
+        },
+        {
+          "id": "med_vonom_desk",
+          "type": "glb",
+          "position": {
+            "x": 20.8,
+            "z": 7.9
+          },
+          "rotation": 0,
+          "w": 1.26,
+          "d": 1.18,
+          "h": 2.06,
+          "label": "prop.med_kiosk.label",
+          "prompt": "prop.med_kiosk.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_reception_desk.glb",
+          "solid": true
+        },
+        {
+          "id": "med_vonom_screen",
+          "type": "glb",
+          "position": {
+            "x": 21.7,
+            "z": 6.7
+          },
+          "rotation": 0,
+          "w": 1.52,
+          "d": 0.32,
+          "h": 1.11,
+          "label": "prop.med_arrival_board.label",
+          "prompt": "prop.med_arrival_board.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_screen_bank.glb",
+          "solid": true
+        },
+        {
+          "id": "med_office_cabinet",
+          "type": "glb",
+          "position": {
+            "x": 22,
+            "z": 11.3
+          },
+          "rotation": -1.5708,
           "w": 1,
           "d": 1,
           "h": 1.5,
@@ -1263,28 +2993,90 @@
           "solid": true
         },
         {
-          "id": "med_cabinet_2",
+          "id": "med_planter",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_planter.glb",
+          "position": {
+            "x": 21.9,
+            "z": 13
+          },
+          "rotation": 0,
+          "scale": 1,
+          "solid": false,
+          "label": "prop.med_planter.label",
+          "prompt": "prop.med_planter.prompt"
+        },
+        {
+          "id": "med_procedure_bed",
           "type": "glb",
           "position": {
-            "x": -48.35,
-            "z": 0.9
+            "x": 20.7,
+            "z": 19.1
           },
-          "rotation": 1.5708,
+          "rotation": 0,
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "label": "prop.med_exam_bench.label",
+          "prompt": "prop.med_exam_bench.prompt",
+          "scale": 1,
+          "url": "assets/models/props/medbay/medbay_exam_bed.glb",
+          "solid": true
+        },
+        {
+          "id": "med_work_bench",
+          "type": "library",
+          "position": {
+            "x": 22,
+            "z": 22.5
+          },
+          "rotation": -1.5708,
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "label": "prop.med_work_bench.label",
+          "prompt": "prop.med_work_bench.prompt",
+          "interactive": false,
+          "model": "assets/models/props/grailtool-mp2-bench.glb",
+          "scale": 1
+        },
+        {
+          "id": "med_shelf",
+          "type": "library",
+          "position": {
+            "x": 22,
+            "z": 16.1
+          },
+          "rotation": -1.5708,
+          "kind": "shelf_json",
           "w": 1,
           "d": 1,
           "h": 1.5,
-          "label": "prop.med_cabinet_2.label",
-          "prompt": "prop.med_cabinet_2.prompt",
-          "url": "assets/models/props/medbay/medbay_cabinet.glb",
+          "label": "prop.med_shelf.label",
+          "prompt": "prop.med_shelf.prompt",
+          "interactive": false
+        },
+        {
+          "id": "med_procedure_iv",
+          "type": "glb",
+          "url": "assets/models/props/medbay/medbay_iv_stand.glb",
+          "position": {
+            "x": 19.1,
+            "y": 0,
+            "z": 21
+          },
+          "rotation": 0,
           "scale": 1,
-          "solid": true
+          "label": "prop.med_iv.label",
+          "prompt": "prop.med_iv.prompt"
         },
         {
           "id": "med_air_1",
           "type": "library",
           "position": {
-            "x": -48.2,
-            "z": -5.8
+            "x": 22,
+            "z": 7.1
           },
           "rotation": 0,
           "kind": "bioring_a1_unit",
@@ -1313,163 +3105,11 @@
           }
         },
         {
-          "id": "med_air_2",
-          "type": "library",
-          "position": {
-            "x": -32.4,
-            "z": -1.2
-          },
-          "rotation": 0,
-          "kind": "bioring_a1_unit",
-          "w": 1.54,
-          "d": 0.92,
-          "h": 2.29,
-          "label": "prop.med_air_2.label",
-          "prompt": "prop.med_air_2.prompt",
-          "interactive": true,
-          "model": "assets/models/props/root/bioring-a1-unit.glb",
-          "scale": 1,
-          "anim": {
-            "actions": [
-              {
-                "name": "act1",
-                "clip": "BioRingA1_Nominal",
-                "mode": "loop"
-              },
-              {
-                "name": "act2",
-                "clip": "BioRingA1_Nominal",
-                "mode": "once"
-              }
-            ],
-            "press": "toggle"
-          }
-        },
-        {
-          "id": "med_locker",
-          "type": "locker",
-          "position": {
-            "x": -47.9,
-            "z": 1.4
-          },
-          "rotation": 1.5708,
-          "label": "prop.med_locker.label",
-          "prompt": "prop.med_locker.prompt",
-          "event": "item:medkit",
-          "show_if": [],
-          "interactive": true
-        },
-        {
-          "id": "med_exam_bench",
-          "type": "glb",
-          "position": {
-            "x": -45,
-            "z": 2.6
-          },
-          "rotation": 0,
-          "w": 2.2,
-          "d": 1.27,
-          "h": 1.9,
-          "label": "prop.med_exam_bench.label",
-          "prompt": "prop.med_exam_bench.prompt",
-          "scale": 1,
-          "url": "assets/models/props/medbay/medbay_exam_bed.glb",
-          "solid": true
-        },
-        {
-          "id": "med_work_bench",
-          "type": "library",
-          "position": {
-            "x": -33.2,
-            "z": 1.6
-          },
-          "rotation": -1.5708,
-          "kind": "grailtool_bench",
-          "w": 1.88,
-          "d": 1.04,
-          "h": 2.15,
-          "label": "prop.med_work_bench.label",
-          "prompt": "prop.med_work_bench.prompt",
-          "interactive": true,
-          "model": "assets/models/props/grailtool-mp2-bench.glb",
-          "scale": 1
-        },
-        {
-          "id": "med_wait_1",
-          "type": "library",
-          "position": {
-            "x": -39.5,
-            "z": 4.9
-          },
-          "rotation": 0,
-          "kind": "tubular-transport-benches",
-          "w": 2.65,
-          "d": 1.59,
-          "h": 1.08,
-          "label": "prop.med_wait_1.label",
-          "prompt": "prop.med_wait_1.prompt",
-          "interactive": false,
-          "model": "assets/models/props/tubular-transport-benches.glb",
-          "scale": 1
-        },
-        {
-          "id": "med_bench_metal",
-          "type": "library",
-          "position": {
-            "x": -47.8,
-            "z": 5.2
-          },
-          "rotation": 0,
-          "kind": "bench_metal",
-          "w": 1,
-          "d": 1,
-          "h": 1.5,
-          "label": "prop.med_bench_metal.label",
-          "prompt": "prop.med_bench_metal.prompt",
-          "interactive": false
-        },
-        {
-          "id": "med_shelf",
-          "type": "library",
-          "position": {
-            "x": -33.2,
-            "z": 4.6
-          },
-          "rotation": -1.5708,
-          "kind": "shelf_json",
-          "w": 1,
-          "d": 1,
-          "h": 1.5,
-          "label": "prop.med_shelf.label",
-          "prompt": "prop.med_shelf.prompt",
-          "interactive": false
-        },
-        {
-          "id": "med_light_1",
-          "type": "light",
-          "position": {
-            "x": -46,
-            "z": -4.5,
-            "y": 3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#eaf8ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": false
-          },
-          "label": "prop.med_light_1.label",
-          "prompt": "prop.med_light_1.prompt",
-          "solid": false
-        },
-        {
           "id": "med_light_2",
           "type": "light",
           "position": {
-            "x": -40,
-            "z": -4.5,
+            "x": 14,
+            "z": 14.8,
             "y": 3
           },
           "rotation": 0,
@@ -1485,399 +3125,94 @@
           "solid": false
         },
         {
-          "id": "med_light_3",
-          "type": "light",
-          "position": {
-            "x": -34,
-            "z": -4.5,
-            "y": 3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#eaf8ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": false
-          },
-          "label": "prop.med_light_3.label",
-          "prompt": "prop.med_light_3.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_light_4",
-          "type": "light",
-          "position": {
-            "x": -46,
-            "z": 2.5,
-            "y": 3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#eaf8ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": false
-          },
-          "label": "prop.med_light_4.label",
-          "prompt": "prop.med_light_4.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_light_5",
-          "type": "light",
-          "position": {
-            "x": -40,
-            "z": 2.5,
-            "y": 3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#eaf8ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": true
-          },
-          "label": "prop.med_light_5.label",
-          "prompt": "prop.med_light_5.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_light_6",
-          "type": "light",
-          "position": {
-            "x": -34,
-            "z": 2.5,
-            "y": 3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#eaf8ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": false
-          },
-          "label": "prop.med_light_6.label",
-          "prompt": "prop.med_light_6.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_accent_1",
-          "type": "light",
-          "position": {
-            "x": -47.4,
-            "z": -3,
-            "y": 1.9
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#7fe7ff",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": true
-          },
-          "label": "prop.med_accent_1.label",
-          "prompt": "prop.med_accent_1.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_accent_2",
-          "type": "light",
-          "position": {
-            "x": -44.5,
-            "z": 3.2,
-            "y": 2.3
-          },
-          "rotation": 0,
-          "light": {
-            "color": "#b7ffea",
-            "intensity": 0.9,
-            "distance": 7,
-            "decay": 2,
-            "castShadow": false
-          },
-          "label": "prop.med_accent_2.label",
-          "prompt": "prop.med_accent_2.prompt",
-          "solid": false
-        },
-        {
-          "id": "med_scanner",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_scanner_arch.glb",
-          "position": {
-            "x": -40,
-            "z": 0.6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "solid": true,
-          "label": "prop.med_scanner.label",
-          "prompt": "prop.med_scanner.prompt"
-        },
-        {
-          "id": "med_planter",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_planter.glb",
-          "position": {
-            "x": -32.6,
-            "z": 5.3
-          },
-          "rotation": 0,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_planter.label",
-          "prompt": "prop.med_planter.prompt"
-        },
-        {
-          "id": "med_partition_1",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -47,
-            "z": -6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_1.label",
-          "prompt": "prop.med_wall_1.prompt"
-        },
-        {
-          "id": "med_partition_2",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -43,
-            "z": -6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_2.label",
-          "prompt": "prop.med_wall_2.prompt"
-        },
-        {
-          "id": "med_wall_3",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -39.5,
-            "z": -6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_3.label",
-          "prompt": "prop.med_wall_3.prompt"
-        },
-        {
-          "id": "med_wall_4",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -44.5,
-            "z": 5.5
-          },
-          "rotation": 3.1416,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_4.label",
-          "prompt": "prop.med_wall_4.prompt"
-        },
-        {
-          "id": "med_wall_5",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -37.5,
-            "z": 6
-          },
-          "rotation": 3.1416,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_5.label",
-          "prompt": "prop.med_wall_5.prompt"
-        },
-        {
-          "id": "med_wall_6",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -48,
-            "z": 2.5
-          },
-          "rotation": 1.5708,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_6.label",
-          "prompt": "prop.med_wall_6.prompt"
-        },
-        {
-          "id": "med_wall_7",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_panel.glb",
-          "position": {
-            "x": -32,
-            "z": 2.5
-          },
-          "rotation": -1.5708,
-          "scale": 1,
-          "solid": false,
-          "label": "prop.med_wall_7.label",
-          "prompt": "prop.med_wall_7.prompt"
-        },
-        {
-          "id": "med_fixture_1",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
-          "position": {
-            "x": -46,
-            "y": 3.1,
-            "z": -4.5
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_fixture_1.label",
-          "prompt": "prop.med_fixture_1.prompt"
-        },
-        {
           "id": "med_fixture_2",
           "type": "glb",
           "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
           "position": {
-            "x": -40,
+            "x": 14,
             "y": 3.1,
-            "z": -4.5
+            "z": 14.8
           },
           "rotation": 0,
           "scale": 1,
           "label": "prop.med_fixture_2.label",
           "prompt": "prop.med_fixture_2.prompt"
-        },
-        {
-          "id": "med_fixture_3",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
-          "position": {
-            "x": -34,
-            "y": 3.1,
-            "z": -4.5
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_fixture_3.label",
-          "prompt": "prop.med_fixture_3.prompt"
-        },
-        {
-          "id": "med_fixture_4",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
-          "position": {
-            "x": -46,
-            "y": 3.1,
-            "z": 2.5
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_fixture_4.label",
-          "prompt": "prop.med_fixture_4.prompt"
-        },
-        {
-          "id": "med_fixture_5",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
-          "position": {
-            "x": -40,
-            "y": 3.1,
-            "z": 2.5
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_fixture_5.label",
-          "prompt": "prop.med_fixture_5.prompt"
-        },
-        {
-          "id": "med_fixture_6",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_ceiling_lamp.glb",
-          "position": {
-            "x": -34,
-            "y": 3.1,
-            "z": 2.5
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_fixture_6.label",
-          "prompt": "prop.med_fixture_6.prompt"
-        },
-        {
-          "id": "med_decal",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_floor_decal.glb",
-          "position": {
-            "x": -40,
-            "y": 0.005,
-            "z": 2.6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_decal.label",
-          "prompt": "prop.med_decal.prompt"
-        },
-        {
-          "id": "med_sign",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_wall_sign.glb",
-          "position": {
-            "x": -46,
-            "y": 2.45,
-            "z": -6
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_sign.label",
-          "prompt": "prop.med_sign.prompt"
-        },
-        {
-          "id": "med_trolley",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_trolley.glb",
-          "position": {
-            "x": -45.6,
-            "y": 0,
-            "z": 1.4
-          },
-          "rotation": 0.4,
-          "scale": 1,
-          "solid": true,
-          "label": "prop.med_trolley.label",
-          "prompt": "prop.med_trolley.prompt"
-        },
-        {
-          "id": "med_iv",
-          "type": "glb",
-          "url": "assets/models/props/medbay/medbay_iv_stand.glb",
-          "position": {
-            "x": -46.4,
-            "y": 0,
-            "z": 3.3
-          },
-          "rotation": 0,
-          "scale": 1,
-          "label": "prop.med_iv.label",
-          "prompt": "prop.med_iv.prompt"
         }
       ],
       "npcs": [
         {
-          "id": "guard",
-          "x": -43.2,
-          "z": -3.4,
-          "rot": 0.25
+          "id": "vonom",
+          "x": 20.3,
+          "z": 10.6,
+          "rot": -1.57,
+          "dialogue": "vonom.office.hub",
+          "name": "npc.vonom.name",
+          "requiresFlag": "f_arrival_onboarding_complete",
+          "routine": {
+            "role": "medical-records",
+            "speed": 0.9,
+            "delay": 6,
+            "points": [
+              {
+                "x": 20.3,
+                "z": 10.6,
+                "wait": 18,
+                "facing": 3.14,
+                "activity": "work"
+              },
+              {
+                "x": 19.4,
+                "z": 10.1,
+                "wait": 13,
+                "facing": 3.14,
+                "activity": "work"
+              },
+              {
+                "x": 20.3,
+                "z": 10.6,
+                "wait": 10,
+                "facing": 0,
+                "activity": "observe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uni7",
+          "x": 12.1,
+          "z": 15,
+          "rot": 1.57,
+          "dialogue": "uni7.hub",
+          "name": "npc.uni7.name",
+          "unlessFlag": "uni7_joined",
+          "routine": {
+            "role": "diagnostic-sweep",
+            "speed": 0.85,
+            "delay": 4,
+            "points": [
+              {
+                "x": 12.1,
+                "z": 15,
+                "wait": 10,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": 12.5,
+                "z": 17.1,
+                "wait": 11,
+                "facing": -1.57,
+                "activity": "work"
+              },
+              {
+                "x": 12.3,
+                "z": 13.6,
+                "wait": 9,
+                "facing": -1.57,
+                "activity": "work"
+              }
+            ]
+          }
         }
       ],
       "light": {
@@ -1899,7 +3234,3332 @@
         },
         "exposure": 0.95
       },
-      "access": 1
+      "access": 0
+    },
+    {
+      "id": "loc_arena_2",
+      "module": "arrival",
+      "name": "room.loc_arena_2.name",
+      "rect": {
+        "x": 45.5,
+        "z": -10.5,
+        "w": 19,
+        "d": 19
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 45.6,
+        "z": -6.9,
+        "facing": 3.141592653589793
+      },
+      "objects": [
+        {
+          "id": "wall_8",
+          "type": "wall",
+          "position": {
+            "x": 42.5,
+            "z": -13.9
+          },
+          "rotation": -1.571,
+          "w": 2.2,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_8.label",
+          "prompt": "prop.wall_8.prompt"
+        },
+        {
+          "id": "wall_9",
+          "type": "wall",
+          "position": {
+            "x": 41.5,
+            "z": -12.5
+          },
+          "rotation": -3.142,
+          "w": 3,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_9.label",
+          "prompt": "prop.wall_9.prompt"
+        },
+        {
+          "id": "wall_11",
+          "type": "wall",
+          "position": {
+            "x": 45,
+            "z": -14.5
+          },
+          "rotation": 0,
+          "w": 4.8,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_11.label",
+          "prompt": "prop.wall_11.prompt"
+        },
+        {
+          "id": "wall_12",
+          "type": "wall",
+          "position": {
+            "x": 47.5,
+            "z": -15
+          },
+          "rotation": 1.571,
+          "w": 2,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_12.label",
+          "prompt": "prop.wall_12.prompt"
+        },
+        {
+          "id": "wall_13",
+          "type": "wall",
+          "position": {
+            "x": 48.75,
+            "z": -16.5
+          },
+          "rotation": 0,
+          "w": 3.5,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_13.label",
+          "prompt": "prop.wall_13.prompt"
+        },
+        {
+          "id": "wall_14",
+          "type": "wall",
+          "position": {
+            "x": 50.5,
+            "z": -15
+          },
+          "rotation": -1.571,
+          "w": 4,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_14.label",
+          "prompt": "prop.wall_14.prompt"
+        },
+        {
+          "id": "wall_17",
+          "type": "wall",
+          "position": {
+            "x": 40.5,
+            "z": -8.5
+          },
+          "rotation": -1.571,
+          "w": 8,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_17.label",
+          "prompt": "prop.wall_17.prompt"
+        },
+        {
+          "id": "wall_18",
+          "type": "wall",
+          "position": {
+            "x": 41.5,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "w": 3,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_18.label",
+          "prompt": "prop.wall_18.prompt"
+        },
+        {
+          "id": "wall_19",
+          "type": "wall",
+          "position": {
+            "x": 42.5,
+            "z": -2.750020331022942
+          },
+          "rotation": -1.571,
+          "w": 3.5,
+          "h": 3.2,
+          "thickness": 1,
+          "label": "prop.wall_19.label",
+          "prompt": "prop.wall_19.prompt"
+        },
+        {
+          "id": "test_barrier_1",
+          "type": "barrier",
+          "position": {
+            "x": 44,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "h": 0.55,
+          "label": "prop.test_barrier_1.label",
+          "prompt": "prop.test_barrier_1.prompt",
+          "d": 0.5
+        },
+        {
+          "id": "test_barrier_2",
+          "type": "barrier",
+          "position": {
+            "x": 45.5,
+            "z": -2.0000254384090748
+          },
+          "rotation": 1.571,
+          "w": 2,
+          "h": 0.55,
+          "label": "prop.test_barrier_2.label",
+          "prompt": "prop.test_barrier_2.prompt"
+        },
+        {
+          "id": "test_cover_low",
+          "type": "cover",
+          "position": {
+            "x": 48.5,
+            "z": -11
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2,
+          "d": 1,
+          "h": 1.2,
+          "label": "prop.test_cover_low.label",
+          "prompt": "prop.test_cover_low.prompt"
+        },
+        {
+          "id": "test_cover_full",
+          "type": "cover",
+          "position": {
+            "x": 51,
+            "z": -8
+          },
+          "rotation": 1.571,
+          "w": 2,
+          "d": 2,
+          "h": 2,
+          "label": "prop.test_cover_full.label",
+          "prompt": "prop.test_cover_full.prompt"
+        },
+        {
+          "id": "test_obstacle",
+          "type": "obstacle",
+          "position": {
+            "x": 49.5,
+            "z": -13.5
+          },
+          "rotation": 3.141592653589793,
+          "w": 1,
+          "h": 2,
+          "label": "prop.test_obstacle.label",
+          "prompt": "prop.test_obstacle.prompt"
+        },
+        {
+          "id": "wall_15",
+          "type": "wall",
+          "position": {
+            "x": 39.5,
+            "z": -17.5
+          },
+          "rotation": 0,
+          "w": 7,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_15.label",
+          "prompt": "prop.wall_15.prompt"
+        },
+        {
+          "id": "wall_16",
+          "type": "wall",
+          "position": {
+            "x": 50.5,
+            "z": -5.5
+          },
+          "rotation": -1.571,
+          "w": 3,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_16.label",
+          "prompt": "prop.wall_16.prompt"
+        },
+        {
+          "id": "wall_22",
+          "type": "wall",
+          "position": {
+            "x": 49,
+            "z": -4.5
+          },
+          "rotation": -3.142,
+          "w": 2,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_22.label",
+          "prompt": "prop.wall_22.prompt"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "loc_arena_2_crimson_soldier_1",
+          "enemy": "crimson_soldier",
+          "x": 39,
+          "z": -3.5,
+          "rot": -3.142,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_2_crimson_soldier_2",
+          "enemy": "crimson_soldier",
+          "x": 39,
+          "z": -5,
+          "rot": -3.142,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_2_crimson_soldier_3",
+          "enemy": "crimson_soldier",
+          "x": 37.5,
+          "z": -3.5,
+          "rot": -3.142,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_2_crimson_soldier_4",
+          "enemy": "crimson_soldier",
+          "x": 37.5,
+          "z": -5,
+          "rot": -3.142,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_2_neon_assault_1",
+          "enemy": "neon_assault",
+          "x": 38.5,
+          "z": -13.5,
+          "rot": 3.142,
+          "model": "assets/models/characters/neon_sentinel/neon_sentinel.glb",
+          "patrol": 1.5
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_arena_3",
+      "module": "arrival",
+      "name": "loc_arena_3",
+      "rect": {
+        "x": 65.8,
+        "z": 0.8,
+        "w": 18,
+        "d": 11
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 72.8,
+        "z": -1.7,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "wall_10",
+          "type": "wall",
+          "position": {
+            "x": 66.3,
+            "z": 2.8
+          },
+          "rotation": 1.571,
+          "w": 7,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_10.label",
+          "prompt": "prop.wall_10.prompt"
+        },
+        {
+          "id": "wall_20",
+          "type": "wall",
+          "position": {
+            "x": 58.3,
+            "z": -1.2
+          },
+          "rotation": 0,
+          "w": 3,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_20.label",
+          "prompt": "prop.wall_20.prompt"
+        },
+        {
+          "id": "wall_21",
+          "type": "wall",
+          "position": {
+            "x": 64.8,
+            "z": -1.2
+          },
+          "rotation": -3.142,
+          "w": 4,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_21.label",
+          "prompt": "prop.wall_21.prompt"
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_3_crimson_soldier_1",
+          "enemy": "crimson_soldier",
+          "x": 59.3,
+          "z": 3.8,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_3_crimson_soldier_2",
+          "enemy": "crimson_soldier",
+          "x": 61.8,
+          "z": 3.8,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_3_crimson_soldier_3",
+          "enemy": "crimson_soldier",
+          "x": 59.3,
+          "z": 1.3,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_3_crimson_soldier_4",
+          "enemy": "crimson_soldier",
+          "x": 61.8,
+          "z": 1.3,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_3_ares_hi",
+          "enemy": "ares_droid",
+          "x": 64.3,
+          "z": 3.8,
+          "rot": 0.6,
+          "model": "assets/models/characters/ares_droid/ares_droid_me.glb"
+        },
+        {
+          "id": "loc_arena_3_helios_me",
+          "enemy": "helios_me",
+          "x": 64.3,
+          "z": 1.3,
+          "rot": 0.3,
+          "model": "assets/models/characters/helios_technician/helios_v4.glb"
+        }
+      ]
+    },
+    {
+      "id": "loc_arena_4",
+      "module": "arrival",
+      "name": "loc.arena_4",
+      "rect": {
+        "x": 66,
+        "z": -14.2,
+        "w": 18,
+        "d": 11
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 62,
+        "z": -14.2,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "loc_arena_4_wall_1",
+          "type": "wall",
+          "position": {
+            "x": 66.5,
+            "z": -12.2
+          },
+          "rotation": 1.571,
+          "w": 7,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_10.label",
+          "prompt": "prop.wall_10.prompt"
+        },
+        {
+          "id": "loc_arena_4_wall_2",
+          "type": "wall",
+          "position": {
+            "x": 58.5,
+            "z": -16.2
+          },
+          "rotation": 0,
+          "w": 3,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_20.label",
+          "prompt": "prop.wall_20.prompt"
+        },
+        {
+          "id": "loc_arena_4_wall_3",
+          "type": "wall",
+          "position": {
+            "x": 65,
+            "z": -16.2
+          },
+          "rotation": -3.142,
+          "w": 4,
+          "thickness": 1,
+          "h": 3.2,
+          "label": "prop.wall_21.label",
+          "prompt": "prop.wall_21.prompt"
+        },
+        {
+          "id": "field_vent_a1",
+          "type": "vent",
+          "position": {
+            "x": 65.5,
+            "z": -15.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.vent.label",
+          "prompt": "prop.field.vent.prompt",
+          "group": "a"
+        },
+        {
+          "id": "field_vent_a2",
+          "type": "vent",
+          "position": {
+            "x": 73.5,
+            "z": -10.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.vent.label",
+          "prompt": "prop.field.vent.prompt",
+          "group": "a"
+        },
+        {
+          "id": "field_vent_b1",
+          "type": "vent",
+          "position": {
+            "x": 58.5,
+            "z": -15.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.vent.label",
+          "prompt": "prop.field.vent.prompt",
+          "group": "b"
+        },
+        {
+          "id": "field_vent_b2",
+          "type": "vent",
+          "position": {
+            "x": 73.5,
+            "z": -18.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.vent.label",
+          "prompt": "prop.field.vent.prompt",
+          "group": "b"
+        },
+        {
+          "id": "field_fire",
+          "type": "hazard",
+          "position": {
+            "x": 67.5,
+            "z": -15.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.fire.label",
+          "prompt": "prop.field.fire.prompt",
+          "hazard": {
+            "type": "fire",
+            "turns": 99
+          }
+        },
+        {
+          "id": "field_smoke",
+          "type": "smoke",
+          "position": {
+            "x": 68.5,
+            "z": -15.2
+          },
+          "rotation": 0,
+          "w": 1,
+          "d": 1,
+          "h": 0.1,
+          "label": "prop.field.smoke.label",
+          "prompt": "prop.field.smoke.prompt",
+          "smoke": {
+            "turns": 99
+          }
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_4_cone",
+          "enemy": "test_subject",
+          "x": 70,
+          "z": -15.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_cone"
+            ],
+            "name": "ОБРАЗЕЦ · КОНУС"
+          }
+        },
+        {
+          "id": "loc_arena_4_line",
+          "enemy": "test_subject",
+          "x": 71.5,
+          "z": -12.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_line"
+            ],
+            "name": "ОБРАЗЕЦ · ЛИНИЯ"
+          }
+        },
+        {
+          "id": "loc_arena_4_smoke",
+          "enemy": "test_subject",
+          "x": 68,
+          "z": -11.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_smoke"
+            ],
+            "name": "ОБРАЗЕЦ · ДЫМ"
+          }
+        },
+        {
+          "id": "loc_arena_4_fire",
+          "enemy": "test_subject",
+          "x": 72.5,
+          "z": -10.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_fire"
+            ],
+            "name": "ОБРАЗЕЦ · ОГОНЬ"
+          }
+        },
+        {
+          "id": "loc_arena_4_bleed",
+          "enemy": "test_subject",
+          "x": 69.5,
+          "z": -9.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_bleed",
+              "test_expose"
+            ],
+            "name": "ОБРАЗЕЦ · КРОВОТЕЧЕНИЕ"
+          }
+        },
+        {
+          "id": "loc_arena_4_stun",
+          "enemy": "test_subject",
+          "x": 73,
+          "z": -16.7,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "abilities": [
+              "test_expose",
+              "test_stun"
+            ],
+            "hp": 8,
+            "name": "ОБРАЗЕЦ · ОГЛУШЕНИЕ"
+          }
+        },
+        {
+          "id": "loc_arena_4_turret_1",
+          "enemy": "turret",
+          "x": 69.5,
+          "z": -18.2,
+          "rot": 0,
+          "model": "assets/models/enemies/turret/turret.glb"
+        }
+      ],
+      "partyAbilities": [
+        "officer_order",
+        "officer_assist",
+        "medkit",
+        "shove",
+        "tank_taunt",
+        "tank_intimidate",
+        "npc_uni7_fieldcare"
+      ]
+    },
+    {
+      "_comment": "SQ11: техническое помещение за багажным терминалом. Мирные NPC и боевые версии взаимоисключаются.",
+      "id": "loc_korda_service",
+      "signage": [
+        {
+          "door": "korda_service_door",
+          "destination": "loc_baggage_terminal",
+          "label": "nav.arrival.baggage",
+          "short": "nav.arrival.baggage.short",
+          "subtitle": "nav.arrival.korda_service_door.subtitle"
+        }
+      ],
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_korda_service.name",
+      "rect": {
+        "x": -18.25,
+        "z": 32,
+        "w": 18,
+        "d": 8
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -18.25,
+        "z": 29.9,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "korda_service_door",
+          "type": "door",
+          "position": {
+            "x": -18.25,
+            "z": 28.65
+          },
+          "rotation": 0,
+          "label": "prop.korda_service_door.label",
+          "prompt": "prop.korda_service_door.prompt",
+          "tag": "korda_service_door",
+          "w": 1.2,
+          "h": 2.4,
+          "event": "door:korda_service_door",
+          "show_if": []
+        },
+        {
+          "id": "korda_air_pump",
+          "type": "library",
+          "position": {
+            "x": -25.8,
+            "z": 34.8
+          },
+          "rotation": 3.1416,
+          "label": "prop.korda_air_pump.label",
+          "prompt": "prop.korda_air_pump.prompt",
+          "kind": "bioring_a1_unit",
+          "w": 1.54,
+          "d": 0.92,
+          "h": 2.29,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_toolbench",
+          "type": "library",
+          "position": {
+            "x": -22.8,
+            "z": 35
+          },
+          "rotation": 3.1416,
+          "label": "prop.korda_toolbench.label",
+          "prompt": "prop.korda_toolbench.prompt",
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_cabinet",
+          "type": "library",
+          "position": {
+            "x": -20.2,
+            "z": 35
+          },
+          "rotation": 3.1416,
+          "label": "prop.korda_cabinet.label",
+          "prompt": "prop.korda_cabinet.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_rack",
+          "type": "library",
+          "position": {
+            "x": -12.4,
+            "z": 35.1
+          },
+          "rotation": 3.1416,
+          "label": "prop.korda_rack.label",
+          "prompt": "prop.korda_rack.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_cabinet_2",
+          "type": "library",
+          "position": {
+            "x": -10,
+            "z": 32.1
+          },
+          "rotation": -1.5708,
+          "label": "prop.korda_cabinet_2.label",
+          "prompt": "prop.korda_cabinet_2.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_bench",
+          "type": "library",
+          "position": {
+            "x": -25.9,
+            "z": 29.3
+          },
+          "rotation": 0,
+          "label": "prop.korda_bench.label",
+          "prompt": "prop.korda_bench.prompt",
+          "kind": "bench_metal",
+          "w": 1.6,
+          "d": 0.7,
+          "h": 0.94,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_locker",
+          "type": "library",
+          "position": {
+            "x": -11.1,
+            "z": 29.4
+          },
+          "rotation": 0,
+          "label": "prop.korda_locker.label",
+          "prompt": "prop.korda_locker.prompt",
+          "kind": "bench_locker_arrival",
+          "w": 2.2,
+          "d": 1.27,
+          "h": 1.9,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "korda_crate_1",
+          "type": "crate",
+          "position": {
+            "x": -22.4,
+            "z": 30.2
+          },
+          "rotation": 0,
+          "label": "prop.korda_crate_1.label",
+          "prompt": "prop.korda_crate_1.prompt",
+          "w": 1.25,
+          "d": 0.9,
+          "interactive": false
+        },
+        {
+          "id": "korda_crate_2",
+          "type": "crate",
+          "position": {
+            "x": -14.4,
+            "z": 31
+          },
+          "rotation": 0,
+          "label": "prop.korda_crate_2.label",
+          "prompt": "prop.korda_crate_2.prompt",
+          "w": 1.3,
+          "d": 0.9,
+          "interactive": false
+        },
+        {
+          "id": "korda_crate_3",
+          "type": "crate",
+          "position": {
+            "x": -24.4,
+            "z": 32.3
+          },
+          "rotation": 0,
+          "label": "prop.korda_crate_3.label",
+          "prompt": "prop.korda_crate_3.prompt",
+          "w": 1.2,
+          "d": 0.8,
+          "interactive": false
+        },
+        {
+          "id": "korda_crate_4",
+          "type": "crate",
+          "position": {
+            "x": -12.8,
+            "z": 33.2
+          },
+          "rotation": 0,
+          "label": "prop.korda_crate_4.label",
+          "prompt": "prop.korda_crate_4.prompt",
+          "w": 1.05,
+          "d": 0.8,
+          "interactive": false
+        }
+      ],
+      "npcs": [
+        {
+          "id": "lev_korda",
+          "x": -18.25,
+          "z": 33.4,
+          "rot": 3.1416,
+          "dialogue": "lev_korda.hub",
+          "name": "npc.lev_korda.name",
+          "requiresFlag": "f_sq11_route_lev",
+          "unlessFlag": "f_sq11_korda_hostile",
+          "unlessFlags": [
+            "f_sq11_korda_resolved"
+          ]
+        },
+        {
+          "id": "korda_maks",
+          "x": -20.5,
+          "z": 32.3,
+          "rot": 2.65,
+          "dialogue": "lev_korda.maks_entry",
+          "name": "npc.korda_maks.name",
+          "requiresFlag": "f_sq11_route_lev",
+          "unlessFlag": "f_sq11_korda_hostile",
+          "unlessFlags": [
+            "f_sq11_korda_resolved"
+          ]
+        },
+        {
+          "id": "korda_igor",
+          "x": -16,
+          "z": 32.4,
+          "rot": -2.65,
+          "dialogue": "lev_korda.igor_entry",
+          "name": "npc.korda_igor.name",
+          "requiresFlag": "f_sq11_route_lev",
+          "unlessFlag": "f_sq11_korda_hostile",
+          "unlessFlags": [
+            "f_sq11_korda_resolved"
+          ]
+        }
+      ],
+      "enemies": [
+        {
+          "id": "lev_korda_hostile",
+          "enemy": "korda_leader",
+          "x": -18.25,
+          "z": 33.4,
+          "rot": 3.1416,
+          "model": "assets/models/Astronaut.fbx",
+          "modelHeight": 1.78,
+          "requiresFlag": "f_sq11_korda_hostile",
+          "unlessFlag": "f_sq11_korda_resolved",
+          "overrides": {
+            "name": "Лев Корда"
+          }
+        },
+        {
+          "id": "korda_maks_hostile",
+          "enemy": "korda_thug",
+          "x": -20.5,
+          "z": 32.3,
+          "rot": 2.65,
+          "model": "assets/models/Astronaut.fbx",
+          "modelHeight": 1.78,
+          "requiresFlag": "f_sq11_korda_hostile",
+          "unlessFlag": "f_sq11_korda_resolved",
+          "overrides": {
+            "name": "Макс"
+          }
+        },
+        {
+          "id": "korda_igor_hostile",
+          "enemy": "korda_thug",
+          "x": -16,
+          "z": 32.4,
+          "rot": -2.65,
+          "model": "assets/models/Astronaut.fbx",
+          "modelHeight": 1.78,
+          "requiresFlag": "f_sq11_korda_hostile",
+          "unlessFlag": "f_sq11_korda_resolved",
+          "overrides": {
+            "name": "Игорь"
+          }
+        }
+      ],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_cargo_warehouse",
+      "signage": [
+        {
+          "door": "warehouse_bag_door",
+          "destination": "loc_baggage_terminal",
+          "label": "nav.arrival.baggage",
+          "short": "nav.arrival.baggage.short",
+          "subtitle": "nav.arrival.warehouse_bag_door.subtitle"
+        }
+      ],
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_cargo_warehouse.name",
+      "rect": {
+        "x": -40.25,
+        "z": 17,
+        "w": 22,
+        "d": 16
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -31.2,
+        "z": 19.3,
+        "facing": -1.57
+      },
+      "objects": [
+        {
+          "id": "warehouse_bag_door",
+          "type": "door",
+          "position": {
+            "x": -29.9,
+            "z": 19.3
+          },
+          "rotation": 0,
+          "label": "prop.warehouse_bag_door.label",
+          "prompt": "prop.warehouse_bag_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "warehouse_bag_door",
+          "event": "door:warehouse_bag_door",
+          "show_if": []
+        },
+        {
+          "id": "wh_supervisor_desk",
+          "type": "library",
+          "position": {
+            "x": -32.3,
+            "z": 11
+          },
+          "rotation": 0,
+          "label": "prop.wh_supervisor_desk.label",
+          "prompt": "prop.wh_supervisor_desk.prompt",
+          "kind": "bench_metal",
+          "w": 1.6,
+          "d": 0.7,
+          "h": 0.94,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_manifest_terminal",
+          "type": "terminal",
+          "position": {
+            "x": -32.5,
+            "z": 12.3
+          },
+          "rotation": 0,
+          "label": "prop.wh_manifest_terminal.label",
+          "prompt": "prop.wh_manifest_terminal.prompt",
+          "interactive": true,
+          "dialogue": "warehouse_ledger.hub"
+        },
+        {
+          "id": "wh_cabinet",
+          "type": "library",
+          "position": {
+            "x": -30.1,
+            "z": 10.1
+          },
+          "rotation": 1.5708,
+          "label": "prop.wh_cabinet.label",
+          "prompt": "prop.wh_cabinet.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_bench",
+          "type": "library",
+          "position": {
+            "x": -49.5,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_bench.label",
+          "prompt": "prop.wh_bench.prompt",
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_0_0",
+          "type": "library",
+          "position": {
+            "x": -48.5,
+            "z": 10
+          },
+          "rotation": 0,
+          "label": "prop.wh_rack_0_0.label",
+          "prompt": "prop.wh_rack_0_0.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_0_1",
+          "type": "library",
+          "position": {
+            "x": -48.5,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_rack_0_1.label",
+          "prompt": "prop.wh_rack_0_1.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_1_0",
+          "type": "library",
+          "position": {
+            "x": -45.7,
+            "z": 10
+          },
+          "rotation": 0,
+          "label": "prop.wh_rack_1_0.label",
+          "prompt": "prop.wh_rack_1_0.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_1_1",
+          "type": "library",
+          "position": {
+            "x": -45.7,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_rack_1_1.label",
+          "prompt": "prop.wh_rack_1_1.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_2_0",
+          "type": "library",
+          "position": {
+            "x": -42.9,
+            "z": 10
+          },
+          "rotation": 0,
+          "label": "prop.wh_rack_2_0.label",
+          "prompt": "prop.wh_rack_2_0.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_2_1",
+          "type": "library",
+          "position": {
+            "x": -42.9,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_rack_2_1.label",
+          "prompt": "prop.wh_rack_2_1.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_3_0",
+          "type": "library",
+          "position": {
+            "x": -40.1,
+            "z": 10
+          },
+          "rotation": 0,
+          "label": "prop.wh_rack_3_0.label",
+          "prompt": "prop.wh_rack_3_0.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_3_1",
+          "type": "library",
+          "position": {
+            "x": -40.1,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_rack_3_1.label",
+          "prompt": "prop.wh_rack_3_1.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_4_0",
+          "type": "library",
+          "position": {
+            "x": -37.3,
+            "z": 10
+          },
+          "rotation": 0,
+          "label": "prop.wh_rack_4_0.label",
+          "prompt": "prop.wh_rack_4_0.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_rack_4_1",
+          "type": "library",
+          "position": {
+            "x": -37.3,
+            "z": 24
+          },
+          "rotation": 3.1416,
+          "label": "prop.wh_rack_4_1.label",
+          "prompt": "prop.wh_rack_4_1.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "solid": true,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_0",
+          "type": "crate",
+          "position": {
+            "x": -47.8,
+            "z": 13.6
+          },
+          "rotation": 0,
+          "label": "prop.wh_crate_0.label",
+          "prompt": "prop.wh_crate_0.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_1",
+          "type": "crate",
+          "position": {
+            "x": -46.2,
+            "z": 13.6
+          },
+          "rotation": 0.04,
+          "label": "prop.wh_crate_1.label",
+          "prompt": "prop.wh_crate_1.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_2",
+          "type": "crate",
+          "position": {
+            "x": -43.6,
+            "z": 14
+          },
+          "rotation": 0.08,
+          "label": "prop.wh_crate_2.label",
+          "prompt": "prop.wh_crate_2.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_3",
+          "type": "crate",
+          "position": {
+            "x": -42,
+            "z": 14
+          },
+          "rotation": 0,
+          "label": "prop.wh_crate_3.label",
+          "prompt": "prop.wh_crate_3.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_4",
+          "type": "crate",
+          "position": {
+            "x": -40,
+            "z": 13.6
+          },
+          "rotation": 0.04,
+          "label": "prop.wh_crate_4.label",
+          "prompt": "prop.wh_crate_4.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": true,
+          "dialogue": "wh_dispatch_tag.hub"
+        },
+        {
+          "id": "wh_crate_5",
+          "type": "crate",
+          "position": {
+            "x": -38.4,
+            "z": 13.6
+          },
+          "rotation": 0.08,
+          "label": "prop.wh_crate_5.label",
+          "prompt": "prop.wh_crate_5.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": true,
+          "dialogue": "wh_service_copy.hub"
+        },
+        {
+          "id": "wh_crate_6",
+          "type": "crate",
+          "position": {
+            "x": -48,
+            "z": 21
+          },
+          "rotation": 0,
+          "label": "prop.wh_crate_6.label",
+          "prompt": "prop.wh_crate_6.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_7",
+          "type": "crate",
+          "position": {
+            "x": -46.4,
+            "z": 21
+          },
+          "rotation": 0.04,
+          "label": "prop.wh_crate_7.label",
+          "prompt": "prop.wh_crate_7.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_8",
+          "type": "crate",
+          "position": {
+            "x": -43.4,
+            "z": 21
+          },
+          "rotation": 0.08,
+          "label": "prop.wh_crate_8.label",
+          "prompt": "prop.wh_crate_8.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_9",
+          "type": "crate",
+          "position": {
+            "x": -41.8,
+            "z": 21
+          },
+          "rotation": 0,
+          "label": "prop.wh_crate_9.label",
+          "prompt": "prop.wh_crate_9.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_10",
+          "type": "crate",
+          "position": {
+            "x": -38.5,
+            "z": 21.5
+          },
+          "rotation": 0.04,
+          "label": "prop.wh_crate_10.label",
+          "prompt": "prop.wh_crate_10.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_11",
+          "type": "crate",
+          "position": {
+            "x": -36.8,
+            "z": 21.5
+          },
+          "rotation": 0.08,
+          "label": "prop.wh_crate_11.label",
+          "prompt": "prop.wh_crate_11.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_12",
+          "type": "crate",
+          "position": {
+            "x": -34.3,
+            "z": 21.5
+          },
+          "rotation": 0,
+          "label": "prop.wh_crate_12.label",
+          "prompt": "prop.wh_crate_12.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        },
+        {
+          "id": "wh_crate_13",
+          "type": "crate",
+          "position": {
+            "x": -50,
+            "z": 16.2
+          },
+          "rotation": 0.04,
+          "label": "prop.wh_crate_13.label",
+          "prompt": "prop.wh_crate_13.prompt",
+          "w": 1.3,
+          "d": 0.95,
+          "interactive": false
+        }
+      ],
+      "npcs": [
+        {
+          "id": "martin_wexler",
+          "x": -32.5,
+          "z": 14,
+          "rot": 0.3,
+          "dialogue": "martin_wexler.hub",
+          "name": "npc.martin_wexler.name",
+          "unlessFlags": [
+            "f_sq01_fight_manager",
+            "f_sq01_manager_removed"
+          ],
+          "routine": {
+            "role": "manifest-supervision",
+            "speed": 0.9,
+            "delay": 5,
+            "points": [
+              {
+                "x": -32.5,
+                "z": 14,
+                "wait": 19,
+                "facing": 3.14,
+                "activity": "work"
+              },
+              {
+                "x": -31.6,
+                "z": 14.5,
+                "wait": 13,
+                "facing": -1.57,
+                "activity": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rashid_najjar",
+          "x": -45.5,
+          "z": 17.5,
+          "rot": 1,
+          "dialogue": "rashid_najjar.hub",
+          "name": "npc.rashid_najjar.name",
+          "unlessFlags": [
+            "f_sq01_fight_workers",
+            "f_sq01_workers_removed"
+          ],
+          "routine": {
+            "role": "inspect-cargo",
+            "speed": 1.05,
+            "delay": 3,
+            "points": [
+              {
+                "x": -45.5,
+                "z": 17.5,
+                "wait": 7,
+                "facing": 3.14,
+                "activity": "observe"
+              },
+              {
+                "x": -46.2,
+                "z": 15.4,
+                "wait": 8,
+                "facing": 3.14,
+                "activity": "inspect"
+              },
+              {
+                "x": -47.8,
+                "z": 19.2,
+                "wait": 9,
+                "facing": 0,
+                "activity": "inspect"
+              }
+            ]
+          }
+        },
+        {
+          "id": "anton_lem",
+          "x": -42.3,
+          "z": 18.1,
+          "rot": -0.3,
+          "dialogue": "anton_lem.hub",
+          "name": "npc.anton_lem.name",
+          "unlessFlags": [
+            "f_sq01_fight_workers",
+            "f_sq01_workers_removed"
+          ],
+          "routine": {
+            "role": "inspect-cargo",
+            "speed": 1.05,
+            "delay": 7,
+            "points": [
+              {
+                "x": -42.3,
+                "z": 18.1,
+                "wait": 10,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": -42,
+                "z": 19.3,
+                "wait": 8,
+                "facing": 0,
+                "activity": "inspect"
+              },
+              {
+                "x": -43.6,
+                "z": 15.8,
+                "wait": 7,
+                "facing": 3.14,
+                "activity": "inspect"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lucas_ferreira",
+          "x": -36.6,
+          "z": 15.7,
+          "rot": 1.1,
+          "dialogue": "lucas_ferreira.hub",
+          "name": "npc.lucas_ferreira.name",
+          "unlessFlags": [
+            "f_sq01_fight_manager",
+            "f_sq01_manager_removed"
+          ],
+          "routine": {
+            "role": "dispatch-check",
+            "speed": 1.05,
+            "delay": 5,
+            "points": [
+              {
+                "x": -36.6,
+                "z": 15.7,
+                "wait": 11,
+                "facing": 3.14,
+                "activity": "work"
+              },
+              {
+                "x": -38.4,
+                "z": 15.4,
+                "wait": 9,
+                "facing": 3.14,
+                "activity": "inspect"
+              },
+              {
+                "x": -36.6,
+                "z": 16.6,
+                "wait": 10,
+                "facing": 1.57,
+                "activity": "observe"
+              },
+              {
+                "x": -34.5,
+                "z": 15,
+                "wait": 9,
+                "facing": 1.57,
+                "activity": "work"
+              }
+            ]
+          }
+        }
+      ],
+      "ambient": [
+        {
+          "id": "warehouse_shift",
+          "participants": [
+            "rashid_najjar",
+            "anton_lem"
+          ],
+          "cooldown": 90,
+          "unlessFlag": "f_sq01_resolved",
+          "lines": [
+            {
+              "speaker": "rashid_najjar",
+              "text": "ambient.warehouse.shift.1"
+            },
+            {
+              "speaker": "anton_lem",
+              "text": "ambient.warehouse.shift.2"
+            }
+          ]
+        },
+        {
+          "id": "warehouse_manager_removed",
+          "participants": [
+            "rashid_najjar",
+            "anton_lem"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq01_manager_removed",
+          "lines": [
+            {
+              "speaker": "rashid_najjar",
+              "text": "ambient.warehouse.manager.1"
+            },
+            {
+              "speaker": "anton_lem",
+              "text": "ambient.warehouse.manager.2"
+            }
+          ]
+        },
+        {
+          "id": "warehouse_workers_removed",
+          "participants": [
+            "martin_wexler",
+            "lucas_ferreira"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq01_workers_removed",
+          "lines": [
+            {
+              "speaker": "lucas_ferreira",
+              "text": "ambient.warehouse.workers.1"
+            },
+            {
+              "speaker": "martin_wexler",
+              "text": "ambient.warehouse.workers.2"
+            }
+          ]
+        }
+      ],
+      "enemies": [
+        {
+          "id": "martin_wexler_hostile",
+          "enemy": "warehouse_smuggler",
+          "x": -32.5,
+          "z": 14,
+          "rot": 0.3,
+          "model": "assets/models/Astronaut.fbx",
+          "requiresFlag": "f_sq01_fight_manager",
+          "unlessFlag": "f_sq01_manager_removed",
+          "overrides": {
+            "name": "Мартин Векслер"
+          }
+        },
+        {
+          "id": "rashid_najjar_hostile",
+          "enemy": "warehouse_worker",
+          "x": -45.5,
+          "z": 17.5,
+          "rot": 1,
+          "model": "assets/models/Astronaut.fbx",
+          "requiresFlag": "f_sq01_fight_workers",
+          "unlessFlag": "f_sq01_workers_removed",
+          "overrides": {
+            "name": "Рашид Наджар"
+          }
+        },
+        {
+          "id": "anton_lem_hostile",
+          "enemy": "warehouse_worker",
+          "x": -42.3,
+          "z": 18.1,
+          "rot": -0.3,
+          "model": "assets/models/Astronaut.fbx",
+          "requiresFlag": "f_sq01_fight_workers",
+          "unlessFlag": "f_sq01_workers_removed",
+          "overrides": {
+            "name": "Антон Лем"
+          }
+        },
+        {
+          "id": "lucas_ferreira_hostile",
+          "enemy": "warehouse_smuggler",
+          "x": -36.6,
+          "z": 15.7,
+          "rot": 1.1,
+          "model": "assets/models/Astronaut.fbx",
+          "requiresFlag": "f_sq01_fight_manager",
+          "unlessFlag": "f_sq01_manager_removed",
+          "overrides": {
+            "name": "Лукас Феррейра"
+          }
+        }
+      ],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_dock_technical",
+      "signage": [
+        {
+          "door": "dock_technical_bag_door",
+          "destination": "loc_baggage_terminal",
+          "label": "nav.arrival.baggage",
+          "short": "nav.arrival.baggage.short",
+          "subtitle": "nav.arrival.dock_technical_bag_door.subtitle"
+        }
+      ],
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_dock_technical.name",
+      "rect": {
+        "x": -21.3,
+        "z": 0,
+        "w": 18,
+        "d": 12
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -24.4,
+        "z": 4.5,
+        "facing": 3.1416
+      },
+      "objects": [
+        {
+          "id": "dock_technical_bag_door",
+          "type": "door",
+          "position": {
+            "x": -24.4,
+            "z": 5.35
+          },
+          "rotation": 0,
+          "label": "prop.dock_technical_bag_door.label",
+          "prompt": "prop.dock_technical_bag_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "dock_technical_bag_door",
+          "event": "door:dock_technical_bag_door",
+          "show_if": []
+        },
+        {
+          "id": "dock_partition_n",
+          "type": "wall",
+          "position": {
+            "x": -21.3,
+            "z": -4.1
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_partition_n.label",
+          "prompt": "prop.dock_partition_n.prompt",
+          "w": 3.8,
+          "h": 3.2,
+          "thickness": 0.24,
+          "style": "glass"
+        },
+        {
+          "id": "dock_partition_middle",
+          "type": "wall",
+          "position": {
+            "x": -21.3,
+            "z": 1.4
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_partition_middle.label",
+          "prompt": "prop.dock_partition_middle.prompt",
+          "w": 2.8,
+          "h": 3.2,
+          "thickness": 0.24,
+          "style": "glass"
+        },
+        {
+          "id": "dock_partition_s",
+          "type": "wall",
+          "position": {
+            "x": -21.3,
+            "z": 5.4
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_partition_s.label",
+          "prompt": "prop.dock_partition_s.prompt",
+          "w": 1.2,
+          "h": 3.2,
+          "thickness": 0.24,
+          "style": "glass"
+        },
+        {
+          "id": "dock_main_hatch",
+          "type": "wall",
+          "position": {
+            "x": -21.3,
+            "z": -1
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_main_hatch.label",
+          "prompt": "prop.dock_main_hatch.prompt",
+          "w": 2.4,
+          "h": 3.2,
+          "interactive": false,
+          "solid": true,
+          "unlessFlag": "f_sq04_direct_open",
+          "thickness": 0.24
+        },
+        {
+          "id": "dock_reserve_hatch",
+          "type": "wall",
+          "position": {
+            "x": -21.3,
+            "z": 3.7
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_reserve_hatch.label",
+          "prompt": "prop.dock_reserve_hatch.prompt",
+          "w": 1.8,
+          "h": 3.2,
+          "interactive": false,
+          "solid": true,
+          "unlessFlag": "f_sq04_reserve_open",
+          "thickness": 0.24
+        },
+        {
+          "id": "dock_main_panel",
+          "type": "terminal",
+          "position": {
+            "x": -23.3,
+            "z": -1.4
+          },
+          "rotation": 0,
+          "label": "prop.dock_main_panel.label",
+          "prompt": "prop.dock_main_panel.prompt",
+          "interactive": true,
+          "dialogue": "dock_main_panel.hub"
+        },
+        {
+          "id": "dock_intercom",
+          "type": "terminal",
+          "position": {
+            "x": -24.7,
+            "z": 1.7
+          },
+          "rotation": 0,
+          "label": "prop.dock_intercom.label",
+          "prompt": "prop.dock_intercom.prompt",
+          "interactive": true,
+          "dialogue": "dock_intercom.hub"
+        },
+        {
+          "id": "dock_reserve_panel",
+          "type": "terminal",
+          "position": {
+            "x": -26.9,
+            "z": 4
+          },
+          "rotation": 0,
+          "label": "prop.dock_reserve_panel.label",
+          "prompt": "prop.dock_reserve_panel.prompt",
+          "interactive": true,
+          "dialogue": "dock_reserve_panel.hub"
+        },
+        {
+          "id": "dock_toolbench",
+          "type": "library",
+          "position": {
+            "x": -28.4,
+            "z": -4.7
+          },
+          "rotation": 0,
+          "label": "prop.dock_toolbench.label",
+          "prompt": "prop.dock_toolbench.prompt",
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_cabinet",
+          "type": "library",
+          "position": {
+            "x": -29.5,
+            "z": 0.5
+          },
+          "rotation": 1.5708,
+          "label": "prop.dock_cabinet.label",
+          "prompt": "prop.dock_cabinet.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_pump1",
+          "type": "library",
+          "position": {
+            "x": -16.3,
+            "z": -4.6
+          },
+          "rotation": 0,
+          "label": "prop.dock_pump1.label",
+          "prompt": "prop.dock_pump1.prompt",
+          "kind": "bioring_a1_unit",
+          "w": 1.54,
+          "d": 0.92,
+          "h": 2.29,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_cabinet_inner",
+          "type": "library",
+          "position": {
+            "x": -13.4,
+            "z": -4.8
+          },
+          "rotation": 0,
+          "label": "prop.dock_cabinet_inner.label",
+          "prompt": "prop.dock_cabinet_inner.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_rack",
+          "type": "library",
+          "position": {
+            "x": -13.1,
+            "z": 4.6
+          },
+          "rotation": 3.1416,
+          "label": "prop.dock_rack.label",
+          "prompt": "prop.dock_rack.prompt",
+          "kind": "shelf_json",
+          "w": 1.2,
+          "d": 0.5,
+          "h": 1.8,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_inner_bench",
+          "type": "library",
+          "position": {
+            "x": -17.8,
+            "z": 4.8
+          },
+          "rotation": 3.1416,
+          "label": "prop.dock_inner_bench.label",
+          "prompt": "prop.dock_inner_bench.prompt",
+          "kind": "grailtool_bench",
+          "w": 1.88,
+          "d": 1.04,
+          "h": 2.15,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "dock_crate_1",
+          "type": "crate",
+          "position": {
+            "x": -28.7,
+            "z": -1.8
+          },
+          "rotation": 0,
+          "label": "prop.dock_crate_1.label",
+          "prompt": "prop.dock_crate_1.prompt",
+          "w": 1.2,
+          "d": 0.8,
+          "interactive": true,
+          "dialogue": "dock_maintenance_tag.hub"
+        },
+        {
+          "id": "dock_crate_2",
+          "type": "crate",
+          "position": {
+            "x": -14.5,
+            "z": 1.3
+          },
+          "rotation": 0,
+          "label": "prop.dock_crate_2.label",
+          "prompt": "prop.dock_crate_2.prompt",
+          "w": 1.25,
+          "d": 0.9,
+          "interactive": false
+        },
+        {
+          "id": "dock_crate_3",
+          "type": "crate",
+          "position": {
+            "x": -18.1,
+            "z": -4.5
+          },
+          "rotation": 0,
+          "label": "prop.dock_crate_3.label",
+          "prompt": "prop.dock_crate_3.prompt",
+          "w": 1.3,
+          "d": 1,
+          "interactive": false
+        }
+      ],
+      "npcs": [
+        {
+          "id": "miguel_ortiz",
+          "x": -19.4,
+          "z": -1.1,
+          "rot": 1.57,
+          "dialogue": "miguel_ortiz.hub",
+          "name": "npc.miguel_ortiz.name",
+          "requiresFlag": "f_sq04_started",
+          "unlessFlag": "f_sq04_loss",
+          "routine": {
+            "role": "equipment-inspection",
+            "speed": 0.9,
+            "delay": 4,
+            "points": [
+              {
+                "x": -19.4,
+                "z": -1.1,
+                "wait": 9,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": -18.1,
+                "z": -2.9,
+                "wait": 10,
+                "facing": 3.14,
+                "activity": "inspect"
+              }
+            ],
+            "requiresFlag": "f_sq04_rescue_done"
+          }
+        },
+        {
+          "id": "anna_zhang",
+          "x": -16.8,
+          "z": 0.1,
+          "rot": -1,
+          "dialogue": "anna_zhang.hub",
+          "name": "npc.anna_zhang.name",
+          "requiresFlag": "f_sq04_started",
+          "routine": {
+            "role": "post-rescue-check",
+            "speed": 0.9,
+            "delay": 6,
+            "points": [
+              {
+                "x": -16.8,
+                "z": 0.1,
+                "wait": 12,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": -16.3,
+                "z": -2.8,
+                "wait": 10,
+                "facing": 3.14,
+                "activity": "work"
+              }
+            ],
+            "requiresFlag": "f_sq04_rescue_done"
+          }
+        },
+        {
+          "id": "yusuf_rahman",
+          "x": -18.7,
+          "z": 3,
+          "rot": 2.4,
+          "dialogue": "yusuf_rahman.hub",
+          "name": "npc.yusuf_rahman.name",
+          "requiresFlag": "f_sq04_started",
+          "routine": {
+            "role": "post-rescue-check",
+            "speed": 0.85,
+            "delay": 8,
+            "points": [
+              {
+                "x": -18.7,
+                "z": 3,
+                "wait": 11,
+                "facing": 0,
+                "activity": "observe"
+              },
+              {
+                "x": -19.3,
+                "z": 1.5,
+                "wait": 12,
+                "facing": -1.57,
+                "activity": "work"
+              }
+            ],
+            "requiresFlag": "f_sq04_rescue_done"
+          }
+        }
+      ],
+      "ambient": [
+        {
+          "id": "dock_before",
+          "participants": [
+            "anna_zhang",
+            "yusuf_rahman"
+          ],
+          "cooldown": 90,
+          "unlessFlag": "f_sq04_rescue_done",
+          "requiresFlag": "f_sq04_started",
+          "lines": [
+            {
+              "speaker": "anna_zhang",
+              "text": "ambient.dock.before.1"
+            },
+            {
+              "speaker": "yusuf_rahman",
+              "text": "ambient.dock.before.2"
+            }
+          ]
+        },
+        {
+          "id": "dock_safe",
+          "participants": [
+            "anna_zhang",
+            "miguel_ortiz"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq04_rescue_done",
+          "unlessFlag": "f_sq04_loss",
+          "lines": [
+            {
+              "speaker": "anna_zhang",
+              "text": "ambient.dock.safe.1"
+            },
+            {
+              "speaker": "miguel_ortiz",
+              "text": "ambient.dock.safe.2"
+            }
+          ]
+        },
+        {
+          "id": "dock_loss",
+          "participants": [
+            "anna_zhang",
+            "yusuf_rahman"
+          ],
+          "cooldown": 90,
+          "requiresFlag": "f_sq04_loss",
+          "lines": [
+            {
+              "speaker": "anna_zhang",
+              "text": "ambient.dock.loss.1"
+            },
+            {
+              "speaker": "yusuf_rahman",
+              "text": "ambient.dock.loss.2"
+            }
+          ]
+        }
+      ],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_security_post",
+      "signage": [
+        {
+          "door": "security_corridor_door",
+          "destination": "loc_corridor",
+          "label": "nav.arrival.corridor",
+          "short": "nav.arrival.corridor.short",
+          "subtitle": "nav.arrival.security_corridor_door.subtitle"
+        }
+      ],
+      "module": "arrival",
+      "sector": "main",
+      "name": "room.loc_security_post.name",
+      "rect": {
+        "x": 0,
+        "z": 16,
+        "w": 12,
+        "d": 12
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 0,
+        "z": 11.3,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "security_corridor_door",
+          "type": "door",
+          "position": {
+            "x": 0,
+            "z": 10.65
+          },
+          "rotation": 0,
+          "label": "prop.security_corridor_door.label",
+          "prompt": "prop.security_corridor_door.prompt",
+          "w": 1.2,
+          "h": 2.4,
+          "tag": "security_corridor_door",
+          "event": "door:security_corridor_door",
+          "show_if": []
+        },
+        {
+          "id": "security_partition_n",
+          "type": "wall",
+          "position": {
+            "x": 1.4,
+            "z": 12.7
+          },
+          "rotation": 1.5708,
+          "label": "prop.security_partition_n.label",
+          "prompt": "prop.security_partition_n.prompt",
+          "w": 5.4,
+          "h": 3.2,
+          "thickness": 0.24,
+          "style": "glass"
+        },
+        {
+          "id": "security_partition_s",
+          "type": "wall",
+          "position": {
+            "x": 1.4,
+            "z": 20
+          },
+          "rotation": 1.5708,
+          "label": "prop.security_partition_s.label",
+          "prompt": "prop.security_partition_s.prompt",
+          "w": 4,
+          "h": 3.2,
+          "thickness": 0.24,
+          "style": "glass"
+        },
+        {
+          "id": "security_hold_gate",
+          "type": "wall",
+          "position": {
+            "x": 1.4,
+            "z": 16.7
+          },
+          "rotation": 1.5708,
+          "label": "prop.security_hold_gate.label",
+          "prompt": "prop.security_hold_gate.prompt",
+          "w": 2.6,
+          "h": 3.2,
+          "thickness": 0.24,
+          "unlessFlag": "f_sq12_released"
+        },
+        {
+          "id": "security_case_terminal",
+          "type": "terminal",
+          "position": {
+            "x": -3.7,
+            "z": 12.3
+          },
+          "rotation": 0,
+          "label": "prop.security_case_terminal.label",
+          "prompt": "prop.security_case_terminal.prompt",
+          "interactive": true,
+          "dialogue": "security_case_terminal.hub"
+        },
+        {
+          "id": "security_intercom",
+          "type": "terminal",
+          "position": {
+            "x": -1.3,
+            "z": 16.7
+          },
+          "rotation": 0,
+          "label": "prop.security_intercom.label",
+          "prompt": "prop.security_intercom.prompt",
+          "interactive": true,
+          "dialogue": "luis_costa.intercom"
+        },
+        {
+          "id": "security_desk",
+          "type": "library",
+          "position": {
+            "x": -4,
+            "z": 15.4
+          },
+          "rotation": 1.57,
+          "label": "prop.security_desk.label",
+          "prompt": "prop.security_desk.prompt",
+          "kind": "bench_metal",
+          "w": 1.6,
+          "d": 0.7,
+          "h": 0.94,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "security_cabinet",
+          "type": "library",
+          "position": {
+            "x": -5.3,
+            "z": 19.1
+          },
+          "rotation": 1.57,
+          "label": "prop.security_cabinet.label",
+          "prompt": "prop.security_cabinet.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "security_wait_bench",
+          "type": "library",
+          "position": {
+            "x": -3.5,
+            "z": 20.3
+          },
+          "rotation": 3.14,
+          "label": "prop.security_wait_bench.label",
+          "prompt": "prop.security_wait_bench.prompt",
+          "kind": "tubular-transport-benches",
+          "w": 2.648,
+          "d": 1.59,
+          "h": 1.08,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "security_hold_bench",
+          "type": "library",
+          "position": {
+            "x": 4.3,
+            "z": 20.5
+          },
+          "rotation": 3.14,
+          "label": "prop.security_hold_bench.label",
+          "prompt": "prop.security_hold_bench.prompt",
+          "kind": "tubular-transport-benches",
+          "w": 2.648,
+          "d": 1.59,
+          "h": 1.08,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "security_locker",
+          "type": "library",
+          "position": {
+            "x": 4.5,
+            "z": 11.1
+          },
+          "rotation": 0,
+          "label": "prop.security_locker.label",
+          "prompt": "prop.security_locker.prompt",
+          "kind": "cabinet_metal",
+          "w": 0.96,
+          "d": 0.6,
+          "h": 1.96,
+          "interactive": false,
+          "solid": true
+        },
+        {
+          "id": "security_crate",
+          "type": "crate",
+          "position": {
+            "x": -5.1,
+            "z": 11.4
+          },
+          "rotation": 0,
+          "label": "prop.security_crate.label",
+          "prompt": "prop.security_crate.prompt",
+          "w": 1.1,
+          "d": 0.8,
+          "interactive": false
+        }
+      ],
+      "npcs": [
+        {
+          "id": "owen_price",
+          "x": -3.8,
+          "z": 16.5,
+          "rot": 1.1,
+          "dialogue": "owen_price.hub",
+          "name": "npc.owen_price.name",
+          "routine": {
+            "role": "case-check",
+            "speed": 1.05,
+            "delay": 4,
+            "points": [
+              {
+                "x": -3.8,
+                "z": 16.5,
+                "wait": 9,
+                "facing": 3.14,
+                "activity": "work"
+              },
+              {
+                "x": -2.5,
+                "z": 13.6,
+                "wait": 14,
+                "facing": 3.14,
+                "activity": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "luis_costa",
+          "x": 3.2,
+          "z": 16.6,
+          "rot": -1.57,
+          "dialogue": "luis_costa.hub",
+          "name": "npc.luis_costa.name",
+          "requiresFlag": "f_sq12_started",
+          "unlessFlag": "f_sq12_released",
+          "routine": {
+            "role": "waiting-in-custody",
+            "speed": 0.75,
+            "delay": 6,
+            "points": [
+              {
+                "x": 3.2,
+                "z": 16.6,
+                "wait": 14,
+                "facing": -1.57,
+                "activity": "observe"
+              },
+              {
+                "x": 3.6,
+                "z": 18,
+                "wait": 11,
+                "facing": -1.57,
+                "activity": "observe"
+              },
+              {
+                "x": 3.2,
+                "z": 16.6,
+                "wait": 12,
+                "facing": -1.57,
+                "activity": "observe"
+              }
+            ]
+          }
+        }
+      ],
+      "light": "amber",
+      "access": 0
+    },
+    {
+      "id": "loc_arena_5",
+      "module": "arrival",
+      "name": "loc_arena_5",
+      "rect": {
+        "x": 65,
+        "z": 16.5,
+        "w": 14,
+        "d": 12
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 63.8,
+        "z": 20,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "cover_3",
+          "type": "cover",
+          "position": {
+            "x": 61,
+            "z": 17
+          },
+          "rotation": 0,
+          "w": 2,
+          "h": 1.6,
+          "label": "prop.cover_3.label",
+          "prompt": "prop.cover_3.prompt",
+          "d": 1
+        },
+        {
+          "id": "cover_4",
+          "type": "cover",
+          "position": {
+            "x": 69,
+            "z": 18
+          },
+          "rotation": 0,
+          "w": 2,
+          "h": 1.6,
+          "label": "prop.cover_4.label",
+          "prompt": "prop.cover_4.prompt",
+          "d": 1
+        },
+        {
+          "id": "cover_5",
+          "type": "cover",
+          "position": {
+            "x": 63.5,
+            "z": 12.5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2,
+          "h": 1.6,
+          "label": "prop.cover_5.label",
+          "prompt": "prop.cover_5.prompt",
+          "d": 1
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_5_boss_1",
+          "enemy": "boss",
+          "x": 68.5,
+          "z": 12.5,
+          "rot": 0,
+          "model": "assets/props-code/enemy-boss.js"
+        }
+      ]
+    },
+    {
+      "id": "loc_arena_tir",
+      "module": "arrival",
+      "name": "loc_arena_tir",
+      "rect": {
+        "x": 62.5,
+        "z": 29.5,
+        "w": 32,
+        "d": 8
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 49,
+        "z": 29.5,
+        "facing": 0
+      },
+      "objects": [
+        {
+          "id": "obstacle_2",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 26
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2.label",
+          "prompt": "prop.obstacle_2.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 27
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy.label",
+          "prompt": "prop.obstacle_2_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 28
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 29
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 30
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 31
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy_copy_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 32
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy_copy_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy_copy_copy.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy_copy_copy2",
+          "type": "obstacle",
+          "position": {
+            "x": 75,
+            "z": 33
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy_copy_copy2.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy_copy_copy2.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy2",
+          "type": "obstacle",
+          "position": {
+            "x": 62,
+            "z": 29
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy2.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy2.prompt",
+          "d": 1
+        },
+        {
+          "id": "obstacle_2_copy_copy_copy_copy2_copy",
+          "type": "obstacle",
+          "position": {
+            "x": 62,
+            "z": 30
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1,
+          "h": 0.5,
+          "label": "prop.obstacle_2_copy_copy_copy_copy2_copy.label",
+          "prompt": "prop.obstacle_2_copy_copy_copy_copy2_copy.prompt",
+          "d": 1
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_tir_crimson_soldier_1",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 27,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_tir_crimson_soldier_2",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 28,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_tir_crimson_soldier_3",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 29,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_tir_crimson_soldier_4",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 30,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_tir_crimson_soldier_5",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 31,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        },
+        {
+          "id": "loc_arena_tir_crimson_soldier_6",
+          "enemy": "crimson_soldier",
+          "x": 77,
+          "z": 32,
+          "rot": 0,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb"
+        }
+      ]
+    },
+    {
+      "id": "loc_arena_ares",
+      "module": "arrival",
+      "name": "room.loc_arena_ares.name",
+      "rect": {
+        "x": 88,
+        "z": 9,
+        "w": 20,
+        "d": 14
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 80.5,
+        "z": 9,
+        "facing": 1.571
+      },
+      "objects": [
+        {
+          "id": "loc_arena_ares_cover_1",
+          "type": "cover",
+          "position": {
+            "x": 84.5,
+            "z": 9
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_ares_cover_2",
+          "type": "cover",
+          "position": {
+            "x": 86,
+            "z": 5.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_ares_cover_3",
+          "type": "cover",
+          "position": {
+            "x": 86,
+            "z": 12.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_ares_cover_4",
+          "type": "cover",
+          "position": {
+            "x": 90,
+            "z": 5.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_ares_cover_5",
+          "type": "cover",
+          "position": {
+            "x": 90,
+            "z": 12.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_ares_cover_6",
+          "type": "cover",
+          "position": {
+            "x": 91.25,
+            "z": 9
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_ares_unit_1",
+          "enemy": "crimson_soldier",
+          "x": 93.5,
+          "z": 8,
+          "rot": -1.571,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "name": "t.combat.enemy.ares_training.name",
+            "level": 3,
+            "attrs": {
+              "body": 3,
+              "reflex": 4,
+              "tech": 3,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "surround",
+            "aiSquad": "ares_training",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_evam4",
+              "layer": "layer_ap6",
+              "head": "head_ap",
+              "implant": "implant_ap"
+            },
+            "abilities": [
+              "assault_suppress",
+              "grenade_flash",
+              "marksman_mark",
+              "medkit"
+            ],
+            "items": {
+              "grenade_flash": 1,
+              "medkit": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_ares_unit_2",
+          "enemy": "crimson_soldier",
+          "x": 95,
+          "z": 8,
+          "rot": -1.571,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "name": "t.combat.enemy.ares_training.name",
+            "level": 3,
+            "attrs": {
+              "body": 3,
+              "reflex": 4,
+              "tech": 3,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "surround",
+            "aiSquad": "ares_training",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_evam4",
+              "layer": "layer_ap6",
+              "head": "head_ap",
+              "implant": "implant_ap"
+            },
+            "abilities": [
+              "assault_suppress",
+              "grenade_flash",
+              "marksman_mark",
+              "medkit"
+            ],
+            "items": {
+              "grenade_flash": 1,
+              "medkit": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_ares_unit_3",
+          "enemy": "crimson_soldier",
+          "x": 93.5,
+          "z": 9.5,
+          "rot": -1.571,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "name": "t.combat.enemy.ares_training.name",
+            "level": 3,
+            "attrs": {
+              "body": 3,
+              "reflex": 4,
+              "tech": 3,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "surround",
+            "aiSquad": "ares_training",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_evam4",
+              "layer": "layer_ap6",
+              "head": "head_ap",
+              "implant": "implant_ap"
+            },
+            "abilities": [
+              "assault_suppress",
+              "grenade_flash",
+              "marksman_mark",
+              "medkit"
+            ],
+            "items": {
+              "grenade_flash": 1,
+              "medkit": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_ares_unit_4",
+          "enemy": "crimson_soldier",
+          "x": 95,
+          "z": 9.5,
+          "rot": -1.571,
+          "model": "assets/models/characters/crimson_sentinel/crimson_sentinel.glb",
+          "overrides": {
+            "name": "t.combat.enemy.ares_training.name",
+            "level": 3,
+            "attrs": {
+              "body": 3,
+              "reflex": 4,
+              "tech": 3,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "surround",
+            "aiSquad": "ares_training",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_evam4",
+              "layer": "layer_ap6",
+              "head": "head_ap",
+              "implant": "implant_ap"
+            },
+            "abilities": [
+              "assault_suppress",
+              "grenade_flash",
+              "marksman_mark",
+              "medkit"
+            ],
+            "items": {
+              "grenade_flash": 1,
+              "medkit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "loc_arena_builds",
+      "module": "arrival",
+      "name": "room.loc_arena_builds.name",
+      "rect": {
+        "x": 90,
+        "z": 28,
+        "w": 20,
+        "d": 14
+      },
+      "level": 0,
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": 82.5,
+        "z": 28,
+        "facing": 1.571
+      },
+      "objects": [
+        {
+          "id": "loc_arena_builds_cover_1",
+          "type": "cover",
+          "position": {
+            "x": 85,
+            "z": 28.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_builds_cover_2",
+          "type": "cover",
+          "position": {
+            "x": 87,
+            "z": 24.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_builds_cover_3",
+          "type": "cover",
+          "position": {
+            "x": 90,
+            "z": 27
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_builds_cover_4",
+          "type": "cover",
+          "position": {
+            "x": 92,
+            "z": 29.8
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_builds_cover_5",
+          "type": "cover",
+          "position": {
+            "x": 91,
+            "z": 24.5
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        },
+        {
+          "id": "loc_arena_builds_cover_6",
+          "type": "cover",
+          "position": {
+            "x": 88,
+            "z": 32
+          },
+          "rotation": 0,
+          "w": 2,
+          "d": 0.9,
+          "h": 1.2,
+          "label": "prop.arena_ares_cover.label",
+          "prompt": "prop.arena_ares_cover.prompt"
+        }
+      ],
+      "npcs": [],
+      "light": "amber",
+      "access": 0,
+      "enemies": [
+        {
+          "id": "loc_arena_builds_01_mark",
+          "enemy": "helios_mix",
+          "x": 96.5,
+          "z": 23.5,
+          "rot": -1.571,
+          "model": "assets/models/characters/helios_technician/helios_v4.glb",
+          "overrides": {
+            "name": "t.combat.enemy.build_test_sniper.name",
+            "level": 3,
+            "attrs": {
+              "body": 2,
+              "reflex": 3,
+              "tech": 2,
+              "perception": 5,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "sniper",
+            "weapon": "paralyzer",
+            "gear": {
+              "handR": "paralyzer",
+              "body": "suit_transit",
+              "layer": "layer_kepler",
+              "head": "head_kepler",
+              "belt": "belt_kepler"
+            },
+            "abilities": [
+              "marksman_mark",
+              "marksman_aim",
+              "medkit"
+            ],
+            "items": {
+              "medkit": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_builds_02_control",
+          "enemy": "neon_assault",
+          "x": 96.5,
+          "z": 26,
+          "rot": -1.571,
+          "model": "assets/models/characters/neon_sentinel/neon_sentinel.glb",
+          "overrides": {
+            "name": "t.combat.enemy.build_test_assault.name",
+            "level": 3,
+            "attrs": {
+              "body": 3,
+              "reflex": 4,
+              "tech": 3,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "assault",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_evam4",
+              "layer": "layer_ap6",
+              "head": "head_ap",
+              "implant": "implant_ap"
+            },
+            "abilities": [
+              "assault_charge",
+              "assault_suppress",
+              "grenade_flash"
+            ],
+            "items": {
+              "grenade_flash": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_builds_03_guard",
+          "enemy": "guard",
+          "x": 96.5,
+          "z": 28.5,
+          "rot": -1.571,
+          "model": "assets/models/characters/aegis_nova/aegis_nova.glb",
+          "overrides": {
+            "name": "t.combat.enemy.build_test_tank.name",
+            "level": 3,
+            "attrs": {
+              "body": 4,
+              "reflex": 4,
+              "tech": 2,
+              "perception": 2,
+              "charisma": 2,
+              "will": 2
+            },
+            "aiRole": "tank",
+            "weapon": "pulserifle",
+            "gear": {
+              "handR": "pulse_rifle",
+              "body": "suit_goliath",
+              "layer": "layer_monolith",
+              "head": "head_monolith",
+              "implant": "implant_monolith"
+            },
+            "abilities": [
+              "tank_taunt",
+              "tank_bastion",
+              "medkit"
+            ],
+            "items": {
+              "medkit": 1
+            }
+          }
+        },
+        {
+          "id": "loc_arena_builds_04_support",
+          "enemy": "helios_me",
+          "x": 96.5,
+          "z": 31,
+          "rot": -1.571,
+          "model": "assets/models/characters/helios_technician/helios_v4.glb",
+          "overrides": {
+            "name": "t.combat.enemy.build_test_support.name",
+            "level": 3,
+            "attrs": {
+              "body": 2,
+              "reflex": 2,
+              "tech": 4,
+              "perception": 2,
+              "charisma": 2,
+              "will": 4
+            },
+            "aiRole": "support",
+            "weapon": "arcemitter",
+            "gear": {
+              "handR": "arc_emitter",
+              "body": "suit_evam4",
+              "layer": "layer_lavoisier",
+              "head": "head_lavoisier",
+              "implant": "implant_lavoisier"
+            },
+            "abilities": [
+              "medic_heal",
+              "officer_assist",
+              "officer_order",
+              "engineer_hack",
+              "medkit"
+            ],
+            "items": {
+              "medkit": 1
+            }
+          }
+        }
+      ]
     }
   ]
 }

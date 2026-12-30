@@ -1,0 +1,116 @@
+{
+  "approved": false,
+  "liveApproval": {"exterior": false, "interior": false},
+  "video": {
+    "exterior": {"approved": false, "src": null},
+    "full": {"approved": false, "src": null}
+  },
+  "models": {
+    "transport": "assets/models/intro/soltrans-transport.glb",
+    "dock": "assets/models/intro/r7-exterior-dock.glb",
+    "airlock": "assets/models/intro/airlock-assembly.js"
+  },
+  "cuts": {
+    "approach": 8,
+    "docking": 14,
+    "shipStop": 16.8,
+    "contact": 18.2,
+    "airlock": 19,
+    "handoff": 27,
+    "arrival": 30
+  },
+  "cues": [
+    [
+      8,
+      "whoosh"
+    ],
+    [
+      14,
+      "whoosh"
+    ],
+    [
+      16.8,
+      "door_open"
+    ],
+    [
+      18.2,
+      "beep"
+    ],
+    [
+      19,
+      "door_open"
+    ],
+    [
+      20.17,
+      "step"
+    ],
+    [
+      20.69,
+      "step"
+    ],
+    [
+      21.21,
+      "step"
+    ],
+    [
+      21.73,
+      "step"
+    ],
+    [
+      22.25,
+      "step"
+    ],
+    [
+      22.37,
+      "beep"
+    ],
+    [
+      22.77,
+      "step"
+    ],
+    [
+      23.29,
+      "step"
+    ],
+    [
+      23.81,
+      "step"
+    ],
+    [
+      24.33,
+      "step"
+    ],
+    [
+      24.85,
+      "step"
+    ],
+    [
+      25.37,
+      "step"
+    ],
+    [
+      25.89,
+      "step"
+    ],
+    [
+      26.41,
+      "step"
+    ],
+    [
+      26.93,
+      "step"
+    ],
+    [
+      27.45,
+      "step"
+    ],
+    [
+      27.97,
+      "step"
+    ],
+    [
+      28.49,
+      "step"
+    ]
+  ]
+}

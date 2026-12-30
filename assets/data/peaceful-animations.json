@@ -1,0 +1,20 @@
+{
+  "library": "./assets/models/GG_CLIPS_ONLY.glb",
+  "clips": {
+    "terminalCode": "peace_terminal_code",
+    "talkStand": "peace_talk_stand",
+    "talkFemale": "peace_talk_female",
+    "sitToType": "peace_sit_to_type",
+    "typing": "peace_typing",
+    "typeToSit": "peace_type_to_sit",
+    "agree": "peace_agree",
+    "pressButton": "peace_press_button",
+    "point": "peace_point",
+    "shrug": "peace_shrug",
+    "sitTalk": "peace_sit_talk",
+    "floorPickup": "peace_floor_pickup",
+    "sitIn": "peace_sit_in",
+    "sit": "peace_sit_idle",
+    "sitOut": "peace_sit_out"
+  }
+}

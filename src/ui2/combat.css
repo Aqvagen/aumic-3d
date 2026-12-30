@@ -19,6 +19,9 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 /* экран лежит поверх мира, но под HUD: кнопки HUD (пауза, рюкзак) остаются
    нажимаемыми, а мимо панелей клик уходит в мир — по нему работает бой */
 #combat2d[hidden]{display:none!important}
+/* Сохраняем размеры панелей и состояние очереди под модальным слоем. */
+body:is(.menu-open,.modal-open,.photo) #combat2d,
+body:has(#dlg.open) #combat2d.is-idle{visibility:hidden}
 #combat2d .b2d-result[hidden],
 #combat2d .b2d-celltip[hidden],
 #combat2d .b2d-forecast[hidden],
@@ -34,6 +37,15 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
   background:linear-gradient(180deg,#222b31,#0e151bef);
   border:1px solid #53616a;border-top:0;border-radius:0 0 6px 6px;
   box-shadow:0 4px 22px #03070b99,inset 0 -3px 0 #080e14}
+/* сюрприз первого раунда */
+.b2d-surprise{position:absolute;left:50%;top:calc(74px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+  z-index:32;padding:6px 16px;border:1px solid #ffb457;border-radius:3px;
+  background:linear-gradient(180deg,rgba(48,32,12,.96),rgba(24,16,6,.94));color:#ffd08b;
+  font:700 11px var(--font-mono,monospace);letter-spacing:.16em;text-transform:uppercase;
+  pointer-events:none;box-shadow:0 0 20px #ffb45738;animation:b2dSurprise .8s ease-in-out infinite alternate}
+.b2d-surprise[hidden]{display:none}
+@keyframes b2dSurprise{from{opacity:.68}to{opacity:1}}
+@media (max-width:720px){.b2d-surprise{top:calc(96px + env(safe-area-inset-top,0px));font-size:9px;padding:5px 10px}}
 .b2d-round{display:flex;flex-direction:column;gap:2px;flex:0 0 auto;padding-right:9px;
   border-right:1px solid #41515a;font-family:var(--font-mono,"Cascadia Mono",monospace);text-transform:uppercase}
 .b2d-round__r{font-size:10px;letter-spacing:.1em;color:#f7b866}
@@ -41,7 +53,15 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-round__n{font-size:10px;letter-spacing:.03em;color:#d5e6eb;
   max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .b2d-queue{display:flex;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;
-  padding:2px 0;scrollbar-width:thin;pointer-events:auto}
+  padding:2px 0;scrollbar-width:thin;pointer-events:auto;min-width:0}
+/* Playback speed belongs to the turn order, not the action buttons. */
+.b2d-speed{display:grid;place-items:center;flex:none;box-sizing:border-box;
+  width:30px;height:28px;padding:0;pointer-events:auto;cursor:pointer;
+  color:#aebfc8;background:#18242c;border:1px solid #40525e;border-radius:3px;
+  font:700 11px/1 var(--font-mono,monospace)}
+.b2d-speed[aria-pressed="true"]{color:#ffca83;border-color:#956d42;background:#30271d}
+.b2d-speed:is(:hover,:focus-visible):not(:disabled){color:#ffdc9f;border-color:var(--r7-gold)}
+.b2d-speed:disabled{opacity:.4;cursor:not-allowed}
 .b2d-q{--tone:#8cc4db;--shade:#233641;position:relative;display:flex;align-items:center;
   flex:0 0 clamp(62px,5.4vw,88px);min-width:0;gap:4px;height:44px;padding:3px 2px 2px;
   background:linear-gradient(120deg,var(--shade),#11181eef);border:1px solid #394954;border-top:2px solid var(--tone);
@@ -56,6 +76,8 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-q__face[data-face="mate"]{background-position:100% 0}
 .b2d-q__face[data-face="guard"]{background-position:0 100%}
 .b2d-q__face[data-face="drone"]{background-position:100% 100%}
+/* UNI-7: отдельный портрет кодекса, а не клетка спрайта отряда */
+.b2d-q__face[data-face="uni7"]{background-image:url("../../assets/img/uni.png");background-size:cover;background-position:top center}
 .b2d-q__info{display:flex;flex-direction:column;gap:2px;min-width:0;color:#e7ecee;font-size:10px}
 .b2d-q__info span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b2d-q__info b{font:11px var(--font-mono,monospace);color:var(--tone)}
@@ -90,6 +112,7 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-log__round:first-child{border-top:0}
 .b2d-row--bark.is-party .b2d-row__t{color:#9fe8ff}
 .b2d-row--bark.is-enemy .b2d-row__t{color:#ffc49a}
+.b2d-row--bark.is-neutral .b2d-row__t{color:#d3d9cf}
 .b2d-row[data-log-index]{cursor:help}
 .b2d-row[data-log-index]:is(:hover,:focus-visible){background:#1b2831;outline:1px solid #3c5460}
 
@@ -144,7 +167,7 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
    причина недоступности и краткое описание. */
 .b2d-qtip--slot{min-width:180px;max-width:min(284px,91vw);padding:10px 12px;border-radius:4px;
   border-color:#61717a;border-top-color:#e9a856;background:linear-gradient(175deg,#222e36,#10191ffb)}
-.b2d-qtip--slot .b2d-qt__name{font-size:13px;color:#fff4dc}
+.b2d-qtip--slot .b2d-qt__name{font-size:13px;color:#fff4dc;white-space:normal;overflow-wrap:anywhere}
 .b2d-qtip--slot .b2d-qt__row{font-size:11px;color:#b7c9d5}
 .b2d-qtip--slot .b2d-qt__row b{font-size:12px;color:#ffbf76}
 .b2d-st__cd{margin-top:2px;font-size:9.5px;letter-spacing:.06em;color:var(--amber,#ffb457)}
@@ -163,6 +186,8 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-hpu__n{font-family:var(--font-mono,"Cascadia Mono",monospace);font-size:11px;font-weight:700;
   line-height:1;letter-spacing:.02em;white-space:nowrap;color:var(--ink,#e9f1fa);
   text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+.b2d-hpu__st{max-width:132px;text-align:center;font-size:9px;line-height:1.15;
+  color:#ffd27d;text-shadow:0 1px 2px rgba(0,0,0,.95);white-space:normal}
 .b2d-hpu__bar{box-sizing:border-box;width:56px;height:8px;padding:1px;border-radius:3px;
   background:linear-gradient(180deg,rgba(4,7,12,.96),rgba(10,16,24,.92));
   border:1px solid rgba(140,200,255,.34);
@@ -216,13 +241,15 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-bark__who{font-weight:700;text-transform:uppercase;white-space:nowrap}
 .b2d-bark.is-party{color:#9fe8ff;border-color:#2d5a6b}
 .b2d-bark.is-enemy{color:#ffc49a;border-color:#6b4a2d}
+.b2d-bark.is-neutral{color:#d3d9cf;border-color:#56645b}
 .b2d-bark__t{color:#e8eef0}
 @keyframes b2d-bark-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ── панель способностей снизу ── */
 .b2d-bar{position:absolute;left:50%;bottom:env(safe-area-inset-bottom,0px);
   z-index:31;transform:translateX(-50%);display:flex;align-items:stretch;gap:13px;
-  padding:11px 15px 9px;max-width:96vw;box-sizing:border-box;pointer-events:auto;
+  width:max-content;max-width:96vw;
+  padding:11px 15px 9px;box-sizing:border-box;pointer-events:auto;
   color:#eaf0f1;background:linear-gradient(180deg,#354048 0,#161e25 7px,#10171df7 100%);
   border:1px solid #65717a;border-bottom:0;border-radius:10px 10px 0 0;
   box-shadow:0 -4px 22px #0205089c,inset 0 0 0 3px #10161c,inset 0 0 0 4px #333c43}
@@ -232,7 +259,25 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-actor__data strong{font:600 12px/1.12 var(--font-ui,sans-serif);text-transform:uppercase;
   color:#eef3f3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .b2d-actor .b2d-q__hp{height:5px}
-.b2d-slots{display:flex;gap:6px;min-width:0}
+.b2d-slots{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:730px}
+.b2d-rows{display:flex;flex-direction:column;justify-content:center;gap:4px;padding-left:2px}
+.b2d-rows__btn{width:22px;height:22px;padding:0;font:12px/1 var(--font-mono,monospace);
+  color:#cfe6ee;background:#1a2329;border:1px solid #3d4d56;border-radius:3px;cursor:pointer}
+.b2d-rows__btn:hover:not(:disabled){border-color:#a1dbec;color:#fff}
+.b2d-rows__btn:disabled{opacity:.35;cursor:default}
+/* порядок слотов вне боя: микрокнопка-карандаш и сброс только в режиме */
+.b2d-order-tools{display:flex;flex-direction:column;justify-content:center;gap:4px;padding-left:2px}
+.b2d-order-tools[hidden],.b2d-order-reset[hidden]{display:none!important}
+.b2d-slot-edit,.b2d-order-reset{display:grid;place-items:center;box-sizing:border-box;
+  width:22px;height:22px;padding:0;color:#cfe6ee;background:#1a2329;border:1px solid #3d4d56;
+  border-radius:3px;cursor:pointer;font:12px/1 var(--font-mono,monospace)}
+.b2d-slot-edit:hover,.b2d-order-reset:hover{border-color:#a1dbec;color:#fff}
+.b2d-slot-edit[aria-pressed="true"]{color:#ffca83;border-color:#956d42;background:#30271d}
+.b2d-slot__btn.is-order-edit{cursor:grab}
+.b2d-slot__btn.is-order-edit.is-off{opacity:.78;filter:none;cursor:grab}
+.b2d-slot__btn.is-order-source{border-color:#ffb457;
+  background:linear-gradient(145deg,#5a3d22,#2a2118);
+  box-shadow:inset 0 0 14px #ffbf6755,0 0 8px #ffa44155;color:#ffdcaa}
 .b2d-slot{position:relative;width:86px;height:74px;min-width:0}
 .b2d-slot.is-empty{display:none}
 .b2d-slot__key{position:absolute;top:4px;left:5px;z-index:2;pointer-events:none;
@@ -262,6 +307,11 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 /* ── очки действия и конец хода ── */
 .b2d-side{display:flex;flex-direction:column;justify-content:center;gap:9px;
   padding-left:13px;border-left:1px solid #394750}
+
+/* Only during a peaceful dialogue: the underlying skill bar must not intercept
+   the dialogue controls. Idle skills remain interactive outside that dialogue. */
+body:has(#dlg.open) #combat2d.is-idle .b2d-bar,
+body:has(#dlg.open) #combat2d.is-idle .b2d-bar *{pointer-events:none!important}
 .b2d-pips{display:flex;align-items:center;justify-content:center;gap:4px;height:19px}
 .b2d-pips i{width:10px;height:11px;background:#342b24;border:1px solid #695238;transition:background .2s}
 .b2d-pips i.on{background:linear-gradient(#ffce83,#e89137);border-color:#efb665;box-shadow:0 0 6px #e9902750}
@@ -273,6 +323,11 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-end:hover:not(:disabled){background:linear-gradient(180deg,#ffd390,#f19534)}
 .b2d-end:disabled{opacity:.45;cursor:not-allowed}
 .b2d-end__k{padding:1px 3px;border:1px solid #74401b90;border-radius:2px;font-size:9px}
+.b2d-flee{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;cursor:pointer;
+  background:#16222b;border:1px solid #40525e;border-radius:4px;color:#b9ceda;
+  font:600 10px var(--font-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.b2d-flee:hover:not(:disabled){border-color:#7fa6b8;color:#fff;background:#1e303b}
+.b2d-flee:disabled{opacity:.4;cursor:not-allowed}
 
 /* Две строки подсказок занимают одну область над панелью и не закрывают карту. */
 .b2d-hint,.b2d-legend{position:absolute;left:50%;transform:translateX(-50%);text-align:center;
@@ -301,10 +356,10 @@ body.combat-on #joyKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
 .b2d-loot--none{color:var(--dim,rgba(198,220,240,.52))}
 .b2d-result__foot{display:flex;gap:10px;margin-top:20px}
 .b2d-result__foot .btn{flex:1 1 auto}
+#combat2d .b2d-result__foot > button[hidden]{display:none!important}
 
 /* В мире тот же набор действий, без очереди и конца хода. */
-.b2d.is-idle :is(.b2d-top,.b2d-log,.b2d-legend,.b2d-actor,.b2d-end){display:none}
-body.combat-idle #prompt{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
+.b2d.is-idle :is(.b2d-top,.b2d-log,.b2d-legend,.b2d-actor,.b2d-end,.b2d-flee,.b2d-speed){display:none}
 @media(min-width:1101px){
   body.combat-on .b2d-bar{max-width:calc(100vw - 338px)}
 }
@@ -348,7 +403,7 @@ body.combat-idle #prompt{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
   .b2d-slot{width:auto;height:48px}
   .b2d-slot__btn{grid-template-columns:8px minmax(0,1fr) 15px;grid-template-rows:42px}
   .b2d-slot__name{display:none}
-  .b2d-side{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;
+  .b2d-side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
     padding:5px 0 0;border:0;border-top:1px solid #394750}
   .b2d-pips{height:auto}
   .b2d-pips i{width:7px}
@@ -359,9 +414,727 @@ body.combat-idle #prompt{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
   .b2d.is-idle .b2d-slot{flex:1 1 20%;min-width:0}
   body.combat-idle .b2d-bar{left:8px;right:calc(78px + env(safe-area-inset-right,0px));
     bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none}
-  body.combat-idle #prompt{bottom:calc(298px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:640px) and (min-width:721px){
   .b2d-log__list{max-height:calc(100dvh - 274px)}
   .b2d-legend{display:none}
 }
+
+/* ── letterbox bars during cinematic/crit-shot (body.battle-crit-cine) ── */
+body.battle-crit-cine #combat2d::before {
+  content: '';
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--crit-bar-h, 20px);
+  background: rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 27;
+}
+body.battle-crit-cine #combat2d::after {
+  content: '';
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0;
+  right: 0;
+  height: var(--crit-bar-h, 20px);
+  background: rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 27;
+}
+
+/* Adaptive cap for narrow portrait devices – not exact 390×844 */
+@media (max-width: 480px) and (orientation: portrait) {
+  body.battle-crit-cine #combat2d::before,
+  body.battle-crit-cine #combat2d::after {
+    height: calc(min(var(--crit-bar-h, 20px), 25px));
+  }
+}
+
+/* Dim and hide combat panels/queue/log during cinematic – free central scene */
+body.battle-crit-cine #combat2d .b2d-queue,
+body.battle-crit-cine #combat2d .b2d-bar,
+body.battle-crit-cine #combat2d .b2d-log,
+body.battle-crit-cine #combat2d .b2d-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* HP/damage layers – keep pointer-events:none so canvas clicks pass through */
+body.battle-crit-cine #combat2d .b2d-hpnums,
+body.battle-crit-cine #combat2d .b2d-dmg {
+  pointer-events: none !important;
+}
+
+/* Hide queue wrapper .b2d-top and tooltips during cinematic */
+body.battle-crit-cine #combat2d .b2d-top,
+body.battle-crit-cine #combat2d .b2d-forecast,
+body.battle-crit-cine #combat2d .b2d-qtip,
+body.battle-crit-cine #combat2d .b2d-tip,
+body.battle-crit-cine #combat2d .b2d-celltip {
+  display: none !important;
+}
+
+/* Block descendants of remaining interactive panels during cinematic */
+body.battle-crit-cine #combat2d .b2d-queue *,
+body.battle-crit-cine #combat2d .b2d-bar *,
+body.battle-crit-cine #combat2d .b2d-log *,
+body.battle-crit-cine #combat2d .b2d-hint * {
+  pointer-events: none !important;
+}
+
+/* result outside the cinematic class – untouched */
+
+#combat2d .b2d-inspect[hidden]{display:none!important}
+.b2d-inspect{position:absolute;right:16px;top:100px;bottom:165px;width:min(380px,calc(100vw - 32px));z-index:45;pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;color:var(--ink,#e9f1fa);background:linear-gradient(150deg,#18252e,#0c131c);border:1px solid #526b7a;border-top:2px solid var(--cyan,#6fe3ff);box-shadow:0 12px 44px #000b;border-radius:7px;font-size:13px}
+.b2d-inspect__head{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #42525c;background:#18232c;flex-shrink:0}
+.b2d-inspect__head small{font-size:10px;letter-spacing:.13em;color:var(--cyan,#6fe3ff)}
+.b2d-inspect__head h2{margin:3px 0 0;font-size:19px;font-weight:700;line-height:1.2}
+.b2d-inspect__close{border:1px solid #71838e;border-radius:4px;background:#152029;color:#f4f7fb;font-size:24px;line-height:1;min-width:36px;min-height:36px;cursor:pointer}
+.b2d-inspect__body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:12px;scrollbar-width:thin;scrollbar-color:#506c79 #15212a}
+.b2d-inspect__vitals{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.b2d-inspect__vitals .b2d-inspect__row{display:flex;flex-direction:column;padding:7px 8px;background:#182630;border:1px solid #344550;align-items:flex-start}
+.b2d-inspect__vitals b{font-size:17px;color:#e9f1fa}
+.b2d-inspect__section{border-top:1px solid #3c505d;padding:8px 0;margin-top:8px}
+.b2d-inspect__section h3{color:var(--cyan,#6fe3ff);font-size:11px;letter-spacing:.09em;margin:0 0 5px;text-transform:uppercase}
+.b2d-inspect__row{display:flex;justify-content:space-between;gap:10px;padding:3px 5px}
+.b2d-inspect__row span{color:#9eacb6}.b2d-inspect__row b{font-variant-numeric:tabular-nums;text-align:right}
+.b2d-inspect__item{padding:7px 6px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #273944;overflow-wrap:anywhere}
+.b2d-inspect__item small{font-size:12px;color:#a6b4bf;line-height:1.35}
+.b2d-inspect__set{border-left:2px solid #be9a65;margin:5px 0;padding-left:5px}
+.b2d-inspect__none,.b2d-inspect__state{color:#9eacb6;margin:4px 5px}
+body.battle-crit-cine #combat2d .b2d-inspect{visibility:hidden;pointer-events:none}
+@media(max-width:680px){.b2d-inspect{right:8px;top:74px;bottom:152px;width:min(360px,calc(100vw - 16px))}.b2d-inspect__head h2{font-size:16px}}
+
+/* Штатный бой и мирный пояс используют одну шкалу и один набор кнопок.
+   Тестовые компоновки A/B ниже сохраняют собственную геометрию. */
+.b2d:is(.is-tactical,.is-idle){
+  --brass:var(--r7-gold);--ice:var(--r7-mint);--hostile:var(--r7-red);--muted:var(--r7-soft);
+  --rim:var(--r7-edge);--edge:var(--r7-seam);--steel:var(--r7-face);--bevel:var(--r7-depth);
+  --dock:7px;--deck-h:calc(var(--battle-bar-height,92px) + var(--dock) + env(safe-area-inset-bottom,0px));
+  font-variant-numeric:tabular-nums;
+}
+.b2d:is(.is-tactical,.is-idle) :is(.b2d-top,.b2d-bar,.b2d-log,.b2d-result__card,.b2d-inspect){
+  background:var(--steel);border:1px solid var(--rim);border-radius:4px;box-shadow:var(--bevel)}
+.b2d:is(.is-tactical,.is-idle) :is(button,summary):focus-visible{outline:var(--r7-ring);outline-offset:-3px}
+
+/* Инициатива. Ход выделен золотым указателем, цель — парой скобок.
+   Длинная очередь прокручивается внутри рамки, скорость всегда доступна. */
+.is-tactical .b2d-top{
+  top:calc(var(--r7-gutter) + env(safe-area-inset-top,0px));width:max-content;
+  max-width:calc(100vw - 460px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  padding:4px 7px 4px 10px;gap:8px}
+.is-tactical .b2d-round{min-width:86px;max-width:132px;gap:1px;border-color:var(--rim);
+  padding-right:10px;color:var(--ice);font:600 11px/1.12 var(--font-ui);text-transform:none}
+.is-tactical .is-hostile .b2d-round{color:var(--hostile)}
+.is-tactical .b2d-round__r{color:var(--brass);font:700 11px/1.1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase}
+.is-tactical .b2d-round__t{font-size:11px;letter-spacing:0;color:inherit}
+.is-tactical .b2d-round__n{max-width:119px;font-size:14px;color:var(--r7-paper);letter-spacing:.01em}
+.is-tactical .b2d-queue{padding:2px 1px;gap:4px;scrollbar-color:var(--rim) #111719;scrollbar-width:thin;overscroll-behavior:contain}
+.is-tactical .b2d-q{
+  --tone:var(--ice);flex:0 0 clamp(94px,7vw,120px);height:48px;gap:5px;padding:0 4px 3px 0;
+  border:1px solid #42524e;border-radius:2px;background:linear-gradient(120deg,#223835,#121d1c);
+  color:var(--r7-paper);box-shadow:inset 0 1px #ffffff0d}
+.is-tactical .b2d-q.is-enemy{--tone:var(--hostile);background:linear-gradient(120deg,#452d26,#231d1b);border-color:#69483e}
+.is-tactical .b2d-q__face{position:relative;width:42px;height:42px;border-radius:1px;overflow:hidden;
+  font:700 18px var(--font-ui);color:var(--tone);background-color:#0d1415}
+.is-tactical .b2d-q__face[data-face="renn"]{background:url("../../assets/img/renn.png") top center/cover}
+.is-tactical .b2d-q__face[data-face="curator"]{background:url("../../assets/img/curator.png") top center/cover}
+.is-tactical .b2d-q__face::after{content:"";position:absolute;inset:1px auto auto 1px;
+  border:1px solid #171d1e;background:var(--tone);width:7px;height:7px;transform:rotate(45deg)}
+.is-tactical .is-enemy .b2d-q__face::after{width:12px;height:10px;transform:none;clip-path:polygon(0 0,100% 0,50% 100%)}
+.is-tactical .b2d-q__info{gap:4px;font:500 11px/1.1 var(--font-ui)}
+.is-tactical .b2d-q__info b{font:700 13px/1 var(--font-mono)}
+.is-tactical .b2d-q__effects{bottom:4px;left:0;background:#111919;color:var(--brass);border-left:2px solid}
+.is-tactical .b2d-q__hp{height:4px;background:#080c0d}
+.is-tactical .b2d-q__hp i{background:var(--tone);box-shadow:inset 0 1px #ffffff42}
+.is-tactical .b2d-q.is-current{
+  border-color:var(--brass);box-shadow:0 0 0 1px #b68a4e;
+  background:var(--r7-pressed)}
+.is-tactical .b2d-q.is-current::after{
+  content:"";position:absolute;left:50%;top:-1px;width:16px;height:7px;transform:translateX(-50%);
+  background:var(--brass);clip-path:polygon(0 0,100% 0,50% 100%)}
+.is-tactical .b2d-q:hover{border-color:var(--brass)}
+.is-tactical .b2d-speed{width:max-content;min-width:30px;height:28px;padding:0 3px;white-space:nowrap;
+  font:650 13px/1 var(--font-ui);background:var(--r7-inset);color:var(--r7-paper);
+  border-color:var(--rim);box-shadow:inset 0 -3px #393f3e}
+@media(max-width:1100px),(pointer:coarse){
+  .is-tactical .b2d-speed{min-width:34px;height:34px}
+}
+.is-tactical .b2d-speed[aria-pressed="true"]{background:var(--r7-pressed);color:var(--brass);border-color:#c49253;box-shadow:inset 0 -3px #ad7740}
+.is-tactical .b2d-surprise{top:calc(86px + env(safe-area-inset-top,0px));animation:none}
+.is-tactical .b2d-hpu.is-current::before{
+  content:"";position:absolute;left:calc(50% - 7px);bottom:calc(100% + 2px);width:14px;height:7px;
+  background:var(--brass);clip-path:polygon(0 0,50% 32%,100% 0,50% 100%)}
+.is-tactical .b2d-hpu__n{font:650 12px/1.2 var(--font-mono);text-shadow:0 1px 2px #000,0 0 4px #000,0 0 6px #000}
+.is-tactical .b2d-hpu__bar{border-radius:1px}
+.is-tactical .b2d-hpu__st:not(:empty){
+  font:600 11px/13px var(--font-ui);color:#ffda99;background:#101315e6;padding:0 4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.is-tactical .b2d-hpu.is-target{opacity:1}
+.is-tactical .b2d-hpu.is-target .b2d-hpu__n{color:#fff3d8;background:#171d1ef2;padding:2px 4px}
+.is-tactical .b2d-q.is-target::before,.is-tactical .b2d-hpu.is-target::after{
+  content:"";position:absolute;inset:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(#fff0bd,#fff0bd) top left/9px 2px,
+    linear-gradient(#fff0bd,#fff0bd) top left/2px 9px,
+    linear-gradient(#fff0bd,#fff0bd) bottom right/9px 2px,
+    linear-gradient(#fff0bd,#fff0bd) bottom right/2px 9px;
+  background-repeat:no-repeat}
+.is-tactical .b2d-hpu.is-target::after{inset:-3px}
+
+/* Пояс действий. Отдельные секции для бойца, слотов и команд хода. */
+.b2d:is(.is-idle,.is-tactical) .b2d-bar{
+  --slot-w:clamp(76px,6vw,88px);--slot-h:66px;bottom:calc(var(--dock) + env(safe-area-inset-bottom,0px));
+  padding:5px 7px;align-items:center;gap:6px;box-shadow:var(--bevel)}
+.b2d:is(.is-tactical,.is-idle) .b2d-bar::before{
+  content:"";position:absolute;inset:-1px 43% auto;height:2px;background:#c49b62}
+.is-tactical .b2d-actor{--tone:var(--ice);display:flex;flex:none;gap:8px;padding-right:9px;border-color:var(--rim)}
+.is-tactical .b2d-actor.is-enemy{--tone:var(--hostile)}
+.is-tactical .b2d-actor .b2d-q__face{width:58px;height:64px;border:1px solid #7b827b;box-shadow:0 0 0 2px #0a1111}
+.is-tactical .b2d-actor__data{width:102px;gap:5px;color:var(--r7-paper);font:600 12px/1 var(--font-mono)}
+.is-tactical .b2d-actor__data strong{font:650 14px/1.07 var(--font-ui);text-transform:none;overflow-wrap:normal}
+.is-tactical .b2d-actor .b2d-q__hp{height:7px;box-shadow:0 1px #ffffff20;transform:skew(-12deg)}
+.is-tactical .b2d-actor .b2d-q__hp i{background:var(--r7-hp)}
+.b2d:is(.is-tactical,.is-idle) .b2d-slots{
+  --count:var(--columns,var(--peace-count,8));
+  display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));flex:0 1 auto;
+  width:calc(var(--count) * var(--slot-w));max-width:none;max-height:max(82px,30dvh);
+  gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot{width:100%;height:var(--slot-h)}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:35px minmax(0,1fr);padding:0 2px 2px;
+  background:var(--r7-key);
+  border:1px solid var(--rim);border-radius:3px;color:var(--r7-paper);
+  box-shadow:inset 0 1px #fff2,inset 0 -2px #0c100f}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn[data-kind="attack"]{
+  background:linear-gradient(#3e3930,#2d2923);border-color:#886f52}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__icon{
+  grid-area:1/1;width:min(56%,33px);color:var(--r7-paper);filter:drop-shadow(0 1px 1px #0009)}
+.b2d-slot__icon:has(svg){background:none;mix-blend-mode:normal}
+.b2d-slot__icon.b2d-slot__icon--inventory{background:none;mix-blend-mode:normal}
+.b2d-slot__item-image{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.b2d-slot__icon.b2d-slot__icon--atlas{position:relative;overflow:hidden;background:none}
+.b2d-slot__atlas-image{display:block;position:absolute;width:400%;height:400%;max-width:none;max-height:none;object-fit:fill;pointer-events:none;user-select:none}
+.b2d-slot__icon svg{display:block;width:100%;height:100%}
+.b2d-etch{stroke:var(--brass,#ffd395)}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__key{
+  left:2px;top:2px;min-width:13px;text-align:center;font:600 11px/15px var(--font-mono);
+  background:#0c1313d6;color:#d2d9d5;border-bottom:1px solid #75817a}
+.b2d-slot__key:empty{display:none}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__ap{
+  position:absolute;grid-area:auto;top:1px;right:1px;min-width:16px;padding:2px 1px;gap:1px;
+  font:600 9px/1 var(--font-ui);background:#151510ed;color:#ebc796}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__ap b{font:700 14px/1 var(--font-mono);color:var(--brass)}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__name{
+  grid-area:2/1;display:-webkit-box;font:600 12px/1.08 var(--font-ui);overflow-wrap:normal;text-wrap:balance}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn:not(:has(.b2d-slot__icon)) .b2d-slot__name{grid-row:1/-1;padding-top:23px}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn:is(:hover,:focus-visible):not(.is-off){
+  border-color:var(--brass);background:linear-gradient(#45473b,#2b3027);color:#ffdc9f}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn:is(.is-selected,.is-order-source){
+  border-color:var(--brass);box-shadow:inset 3px 0 var(--brass);
+  background:var(--r7-pressed);color:#fff7da}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn:is(.is-selected,.is-order-source)::before{
+  content:"";position:absolute;top:0;left:calc(50% - 7px);width:14px;height:6px;
+  background:var(--brass);clip-path:polygon(0 0,100% 0,50% 100%)}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn.is-off:not(.is-order-edit){
+  opacity:1;filter:none;border-color:#3b4541;color:#acb6b2;background:#131a18;box-shadow:inset 0 2px 4px #070b0d}
+.b2d:is(.is-tactical,.is-idle) .is-off .b2d-slot__icon{opacity:.43}
+.b2d:is(.is-tactical,.is-idle) .is-off .b2d-slot__ap b{color:#b5bcb7}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__btn.is-off:not(.is-order-edit)::after{
+  content:"";position:absolute;top:22px;right:3px;width:11px;height:11px;border-radius:50%;
+  background:linear-gradient(-45deg,transparent 41%,currentColor 42% 58%,transparent 59%);border:1.5px solid}
+.b2d:is(.is-tactical,.is-idle) .b2d-slot__cd{
+  position:absolute;grid-area:auto;top:22px;left:2px;padding:2px 3px;color:#ffda98;border:1px solid #ca9856;
+  font-size:13px;background:#191612}
+.b2d:is(.is-tactical,.is-idle) .b2d-rows{flex:none;padding:0;gap:3px}
+.b2d-rows:empty,.is-tactical .is-observing :is(.b2d-slots,.b2d-flee,.b2d-end){display:none}
+.b2d:is(.is-tactical,.is-idle) :is(.b2d-rows__btn,.b2d-slot-edit,.b2d-order-reset){
+  width:27px;height:27px;font-size:16px;border-radius:2px;background:var(--r7-inset);border-color:var(--rim)}
+.b2d.is-idle .b2d-slot-edit[aria-pressed=true]{color:var(--brass);border-color:currentColor}
+
+/* Сплошной сегмент остаётся, штриховка показывает расход. */
+.is-tactical .b2d-side{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:none;align-items:center;
+  width:181px;padding:0 0 0 9px;border-color:var(--rim)}
+.b2d:is(.is-tactical,.is-idle) .b2d-pips{grid-column:1/-1;height:18px;gap:3px;min-width:0}
+.b2d:is(.is-tactical,.is-idle) .b2d-pips i{
+  flex:1 1 0;min-width:0;height:10px;border:0;transform:skewX(-13deg);
+  background:linear-gradient(to right,#f2b85e var(--keep),transparent var(--keep) var(--fill),#3b4440 var(--fill)),
+    repeating-linear-gradient(-55deg,#ffce7f 0 2px,#664423 2px 4px);
+  box-shadow:inset 0 1px #ffffff38,inset 0 -1px #0007}
+.b2d:is(.is-idle,.is-tactical) .b2d-pips__num{font:700 14px/1 var(--font-mono);color:var(--brass)}
+.b2d.is-idle .b2d-side{width:113px;flex:none;padding:0 4px 0 12px;border-color:var(--rim)}
+.b2d.is-idle .b2d-pips{display:flex;flex-wrap:wrap;justify-content:center;height:auto;gap:5px 3px;width:100%}
+.b2d.is-idle .b2d-pips i{background:#414842;max-width:19px}
+.b2d.is-idle .b2d-pips i.on{background:linear-gradient(#ffda8e,#cf8c3e)}
+.b2d.is-idle .b2d-pips__num{order:-1;width:100%;text-align:center;margin:0;font-size:16px}
+.is-tactical .b2d-flee{
+  width:100%;min-width:0;height:26px;padding:0 2px;border-radius:2px;border-color:var(--rim);
+  background:var(--r7-inset);color:var(--r7-paper);font-size:12px;letter-spacing:0;text-transform:none}
+.b2d:is(.is-idle,.is-tactical) :is(.b2d-flee,.b2d-rows__btn,.b2d-slot-edit,.b2d-order-reset):hover:not(:disabled){
+  border-color:var(--brass);color:var(--brass)}
+.is-tactical .b2d-end{
+  grid-column:1/-1;height:32px;padding:0 5px;border:1px solid #ffdb98;border-radius:2px;
+  background:var(--r7-primary);color:#2a190a;box-shadow:inset 0 1px #fff6,inset 0 -2px #ae7639;
+  font-size:12px;letter-spacing:.025em;text-transform:none}
+.is-tactical .b2d-end::after{
+  content:"";width:13px;height:11px;background:currentColor;
+  clip-path:polygon(0 0,30% 0,55% 50%,30% 100%,0 100%,25% 50%,0 0,45% 0,75% 0,100% 50%,75% 100%,45% 100%,70% 50%,45% 0)}
+.is-tactical .b2d-end:hover:not(:disabled){background:linear-gradient(#ffe2ac,#ffba5d)}
+.is-tactical .b2d-end__k{font-size:10px;letter-spacing:0;text-transform:none}
+.is-tactical .b2d-side button:disabled{opacity:1;background:#171c1b;color:#9da8a2;border-color:#424a47;box-shadow:none}
+.is-tactical .is-observing .b2d-side{border:0;padding-left:0}
+.b2d:is(.is-tactical,.is-idle) .b2d-hint{
+  bottom:calc(var(--deck-h) + 3px);padding:3px 16px;font:500 12px/15px var(--font-ui);
+  color:var(--r7-paper);letter-spacing:.01em;background:linear-gradient(90deg,transparent,#091010ec 6% 94%,transparent)}
+body.combat-idle #prompt{bottom:calc(var(--r7-bar-h,88px) + 41px + env(safe-area-inset-bottom,0px))}
+/* Контекстное действие заменяет стандартную шпаргалку. Подсказка
+   выбранного навыка и пояснение режима перестановки остаются видны. */
+body.combat-idle:has(.ui2-hud.has-prompt) .b2d-hint.is-generic{visibility:hidden}
+@media(min-width:721px){
+  body.combat-idle:has(#combat2d.is-idle .b2d-hint.is-generic) #prompt{
+    bottom:calc(var(--r7-bar-h,88px) + 16px + env(safe-area-inset-bottom,0px))}
+}
+.is-tactical .b2d-barks{bottom:calc(var(--deck-h) + 44px)}
+.is-tactical .b2d-bark{font:500 13px/1.28 var(--font-ui)}
+
+/* Прогноз, журнал и подсказки. В недоступном прогнозе главное — причина. */
+.b2d:is(.is-idle,.is-tactical) :is(.b2d-forecast,.b2d-qtip,.b2d-tip,.b2d-celltip){
+  color:var(--r7-paper);background:var(--steel);border:1px solid var(--rim);
+  border-radius:2px;box-shadow:var(--bevel);font:500 13px/1.35 var(--font-ui)}
+.is-tactical .b2d-forecast{
+  width:min(248px,92vw);max-width:none;min-width:0;padding:9px 12px;border-top:2px solid var(--hostile)}
+.is-tactical .b2d-forecast.is-party{border-top-color:var(--ice)}
+.is-tactical :is(.b2d-fc__name,.b2d-qt__name){
+  color:var(--r7-paper);font:700 16px/1.15 var(--font-ui);letter-spacing:.02em;overflow-wrap:normal}
+.is-tactical :is(.b2d-fc__hp,.b2d-fc__row,.b2d-qt__hp,.b2d-qt__row){
+  align-items:baseline;color:var(--muted);font-size:12px;letter-spacing:.015em;text-transform:none}
+.is-tactical :is(.b2d-fc__row,.b2d-qt__hp,.b2d-qt__row) b{
+  color:var(--r7-paper);font-size:13px;text-align:right;overflow-wrap:normal}
+.is-tactical .b2d-fc__hit,.is-tactical .b2d-fc__damage{color:var(--r7-paper);font-weight:600}
+.is-tactical .b2d-fc__hit b{color:var(--brass);font:bold 26px/1 var(--font-mono)}
+.is-tactical .b2d-fc__scale{height:5px;margin:4px 0 6px;background:var(--edge);position:relative}
+.is-tactical .b2d-fc__scale i{display:block;background:var(--brass);height:100%}
+.is-tactical .b2d-fc__scale::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#101a20 calc(10% - 2px) 10%)}
+.is-tactical .b2d-fc__damage{padding-bottom:5px;margin-bottom:4px;border-bottom:1px solid var(--edge)}
+.is-tactical .b2d-fc__damage b{font-size:16px}
+.is-tactical :is(.b2d-fc__reason,.b2d-fc__state,.b2d-qt__state){
+  color:#ffb29f;font-size:13px;font-weight:600;letter-spacing:0}
+.is-tactical .b2d-fc__reason{margin:6px 0;padding:5px 8px;background:#442823;border-left:3px solid var(--hostile)}
+.is-tactical .is-blocked :is(.b2d-fc__hit,.b2d-fc__damage) b{color:var(--muted);font-size:14px}
+.is-tactical .is-blocked .b2d-fc__scale{display:none}
+.is-tactical .b2d-qtip{padding:10px 12px;border-top:2px solid var(--ice)}
+.is-tactical .b2d-qtip--slot,.is-tactical .b2d-celltip{border-top:2px solid var(--brass)}
+.is-tactical .b2d-celltip{width:max-content;max-width:min(298px,92vw);white-space:normal;
+  padding:6px 10px;color:var(--r7-soft);letter-spacing:normal;text-transform:none}
+.is-tactical .b2d-fc__action{margin-bottom:4px;color:var(--r7-soft);font-size:13px}
+.is-tactical .b2d-price{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;
+  flex-wrap:wrap;font:600 13px/1.3 var(--font-ui);color:var(--brass);font-variant-numeric:tabular-nums}
+.is-tactical .b2d-price b{color:var(--ice);font-weight:600}
+.is-tactical .b2d-price:has(+ *){margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--edge)}
+.is-tactical .b2d-celltip.is-blocked{border-top-color:var(--hostile)}
+.is-tactical .b2d-celltip.is-blocked>b,.is-tactical .is-blocked .b2d-price b{color:var(--hostile)}
+body.big-font .is-tactical :is(.b2d-price,.b2d-celltip){font-size:15px}
+.is-tactical .b2d-st__desc{font-size:13px}
+
+/* Фильтры и подробности пользуются той же кромкой, что и приборы. */
+.is-tactical .b2d-log{right:calc(var(--r7-gutter) + env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px))}
+.is-tactical .b2d-log__head{font:600 12px var(--font-ui);letter-spacing:.035em;
+  text-transform:none;padding:8px 12px;color:var(--r7-paper)}
+.is-tactical .b2d-log__head::marker,.is-tactical .b2d-log[open] .b2d-log__head{color:var(--brass)}
+.is-tactical .b2d-log__list{width:min(356px,88vw);max-height:clamp(64px,100dvh - var(--deck-h) - 260px,35dvh);
+  scrollbar-color:var(--rim) #121818;gap:0;overscroll-behavior:contain}
+.is-tactical .b2d-log__filters{max-width:min(356px,88vw);border-bottom:1px solid var(--edge)}
+.is-tactical .b2d-log__filter{font:600 12px/1.2 var(--font-ui);padding:5px 7px;letter-spacing:0;text-transform:none;
+  background:var(--r7-inset);border:1px solid var(--edge);color:var(--muted)}
+.is-tactical .b2d-log__filter:hover{color:#ffdc9f;border-color:var(--brass)}
+.is-tactical .b2d-log__filter.on{background:var(--r7-pressed);color:var(--brass);border-color:#b88953;box-shadow:inset 0 -2px #bc8850}
+.is-tactical .b2d-log__round{font-size:11px;color:var(--muted)}
+.is-tactical .b2d-row{font:500 13px/1.35 var(--font-ui);color:var(--r7-paper);padding:5px;border-bottom:1px solid var(--edge)}
+.is-tactical .b2d-row__r{font-size:11px;color:var(--muted)}
+.is-tactical .b2d-inspect{bottom:max(125px,var(--deck-h) + 12px);border-top:2px solid var(--brass)}
+.is-tactical .b2d-inspect__head{background:#0c1212a1;border-color:var(--edge)}
+.is-tactical .b2d-inspect__head small,.is-tactical .b2d-inspect__section h3{color:var(--brass)}
+.is-tactical .b2d-inspect__vitals .b2d-inspect__row,.is-tactical .b2d-inspect__close{
+  background:var(--r7-inset);border-color:var(--edge)}
+.is-tactical .b2d-inspect__row span,.is-tactical .b2d-inspect__item small{color:var(--muted)}
+.is-tactical .b2d-result__card{max-height:92dvh;overflow:auto;border-top:3px solid var(--brass)}
+.is-tactical .is-lose .b2d-result__card{border-top-color:var(--hostile)}
+.is-tactical .b2d-result__sec{color:var(--muted);font-size:11px;letter-spacing:.1em}
+.is-tactical .b2d-result__text,.is-tactical .b2d-loot{font-size:14px}
+body.big-font .b2d:is(.is-idle,.is-tactical) .b2d-slot{height:83px}
+body.big-font .b2d:is(.is-idle,.is-tactical) .b2d-slot__name{font-size:13px}
+body.big-font .b2d:is(.is-idle,.is-tactical) :is(.b2d-row,.b2d-hint,.b2d-log__head,.b2d-fc__row,.b2d-qt__row){font-size:14px}
+@media(prefers-reduced-motion:reduce){
+  .b2d :is(.b2d-q,.b2d-q__hp i,.b2d-slot__btn,.b2d-pips i){transition:none}}
+
+/* Под картой оставляем физический просвет. Ширина рядов меняется
+   до того, как придётся убрать имя и HP действующего бойца. */
+@media(min-width:1101px) and (max-width:1450px){
+  body.combat-on .b2d.is-tactical .b2d-bar{
+    left:calc(50% - 69px);max-width:calc(100vw - 176px);gap:6px;padding-inline:7px}
+  .is-tactical .b2d-hint{left:calc(50% - 69px)}
+}
+@media(max-width:1350px){
+  .is-tactical .b2d-q{flex-basis:66px;justify-content:flex-start}
+  .is-tactical .b2d-q .b2d-q__face{width:36px;height:39px}
+  .is-tactical .b2d-q__info{display:flex}
+  .is-tactical .b2d-q__info span{display:none}
+  .is-tactical .b2d-q__info b{font-size:12px}
+  .is-tactical .b2d-actor{padding-right:6px;gap:6px}
+  .is-tactical .b2d-actor .b2d-q__face{width:49px;height:54px}
+  .is-tactical .b2d-actor__data{width:83px}
+  .is-tactical .b2d-side{width:163px;padding-left:6px}
+  .is-tactical .b2d-end__k{display:none}
+}
+@media(min-width:721px) and (max-width:1100px){
+  .is-tactical .b2d-top{left:calc(50% - 101px);max-width:calc(100vw - 235px)}
+  .is-tactical .b2d-surprise{max-width:55vw;text-align:center}
+  .is-tactical .b2d-bar{max-width:calc(100vw - 16px)}
+}
+@media(min-width:721px) and (max-width:940px){
+  .b2d.is-tactical .b2d-bar{gap:5px;padding-inline:6px}
+  .is-tactical .b2d-bar:not(.is-observing) .b2d-actor .b2d-q__face{display:none}
+  .is-tactical .b2d-bar:not(.is-observing) .b2d-actor__data{width:77px;font-size:11px}
+  .is-tactical .b2d-side{width:147px}
+  .b2d.is-tactical .b2d-slots{gap:3px;grid-template-columns:repeat(var(--columns),minmax(59px,1fr))}
+}
+@media(max-width:720px){
+  .is-tactical .b2d-top{top:calc(48px + env(safe-area-inset-top,0px));max-width:calc(100vw - 12px);gap:5px;padding:3px 5px}
+  .is-tactical .b2d-round{min-width:0;max-width:83px;padding-right:5px}
+  .is-tactical .b2d-round__n,.is-tactical .b2d-round__r,.is-tactical .b2d-round__t{font-size:11px}
+  .is-tactical .b2d-round__n{max-width:100%}
+  .is-tactical .b2d-q{flex-basis:42px;height:43px;padding:0 0 3px;justify-content:center}
+  .is-tactical .b2d-q__info{display:none}
+  .is-tactical .b2d-log{top:calc(108px + env(safe-area-inset-top,0px))}
+  .is-tactical .b2d-log__head{font-size:12px;padding:7px}
+  .is-tactical .b2d-surprise{left:8px;max-width:55vw;transform:none;top:calc(108px + env(safe-area-inset-top,0px))}
+  .is-tactical .b2d-hint:not(.is-generic){display:block;max-width:92vw}
+  .b2d.is-tactical .b2d-bar{max-width:560px;gap:4px;padding:6px;align-items:stretch}
+  .b2d.is-tactical .b2d-slots{
+    grid-template-columns:repeat(min(4,var(--columns)),minmax(0,1fr));width:100%;max-height:max(70px,24dvh)}
+  .b2d:is(.is-idle,.is-tactical) .b2d-slot{height:65px}
+  .b2d:is(.is-idle,.is-tactical) .b2d-slot__btn{grid-template-rows:35px minmax(0,1fr)}
+  .b2d:is(.is-idle,.is-tactical) .b2d-slot__icon{width:min(60%,34px)}
+  .b2d:is(.is-idle,.is-tactical) .b2d-slot__key{display:none}
+  .b2d:is(.is-idle,.is-tactical) .b2d-slot__cd{top:12px}
+  .b2d:is(.is-idle,.is-tactical) .b2d-rows{flex-direction:row;gap:5px}
+  .b2d:is(.is-idle,.is-tactical) .b2d-rows__btn{width:46px;height:33px}
+  .is-tactical .b2d-side{width:100%;padding:0;border:0;grid-template-columns:1fr 1fr 1.55fr;gap:4px}
+  .is-tactical .b2d-pips i{max-width:36px}
+  .is-tactical .b2d-end,.is-tactical .b2d-flee{height:37px;grid-column:auto;font-size:12px;letter-spacing:0}
+  .is-tactical .b2d-end{padding:0 4px}
+  .b2d.is-tactical .b2d-bar.is-observing{width:max-content;max-width:96vw;flex-direction:row;align-items:center}
+  .is-tactical .is-observing .b2d-side{width:126px}
+  .is-tactical .b2d-barks{bottom:calc(var(--deck-h) + 6px)}
+  .is-tactical .b2d-inspect{bottom:calc(var(--deck-h) + 5px);top:calc(108px + env(safe-area-inset-top,0px))}
+  /* Один прокручиваемый ряд над тач-кластером. */
+  body.combat-idle .b2d.is-idle .b2d-bar{bottom:calc(144px + env(safe-area-inset-bottom,0px));
+    display:grid;grid-template-columns:auto 1fr auto;gap:4px;padding:5px}
+  .b2d.is-idle .b2d-slots{grid-column:1/-1;width:100%;grid-template-columns:repeat(var(--count),minmax(66px,1fr));max-height:78px}
+  .b2d.is-idle .b2d-side{grid-column:3;width:92px;padding:0 3px;border:0}
+  .b2d.is-idle .b2d-order-tools{flex-direction:row}
+  .b2d.is-idle .b2d-rows__btn{width:28px;height:28px}
+  .b2d.is-idle .b2d-pips__num{font-size:12px}
+  body.combat-idle #prompt{bottom:calc(155px + var(--r7-bar-h,122px) + env(safe-area-inset-bottom,0px))}
+}
+@media(max-height:540px){
+  .is-tactical .b2d-inspect{top:8px;bottom:8px}
+  .is-tactical .b2d-log[open]{top:calc(62px + env(safe-area-inset-top,0px));max-height:70dvh;overflow:auto}
+  .is-tactical .b2d-log__list{max-height:38dvh}
+  .is-tactical .b2d-barks{bottom:calc(var(--deck-h) + 26px)}
+}
+@media(max-height:540px) and (max-width:720px) and (orientation:landscape){
+  .b2d.is-tactical .b2d-bar{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .b2d.is-tactical .b2d-slots{grid-template-columns:repeat(var(--columns),minmax(57px,1fr));max-height:70px}
+  .b2d.is-tactical .b2d-rows{flex-direction:column;gap:1px}
+  .b2d.is-tactical .b2d-rows__btn{width:32px;height:22px}
+  .is-tactical .b2d-side{grid-column:1/-1;grid-template-columns:1.5fr 1fr 1fr 1.5fr}
+  .is-tactical .b2d-pips{grid-column:auto}
+  .b2d.is-tactical .b2d-bar.is-observing{display:flex}
+  .is-tactical .is-observing .b2d-pips{grid-column:1/-1}
+}
+
+/* Прибытие. У рамок инициативы и команд одна геометрия от сигнала
+   до первого хода. До получения очереди в них только состояние охраны. */
+.b2d.is-tactical.is-arrival .b2d-top{width:clamp(540px,64vw,740px);height:66px}
+.is-tactical.is-arrival .b2d-round{box-sizing:border-box;width:126px}
+.is-tactical.is-arrival .b2d-queue{flex:1 1 0}
+.b2d.is-tactical.is-arrival .b2d-bar{width:calc(8 * var(--slot-w) + 364px);min-height:90px}
+.b2d.is-tactical.is-arrival .b2d-slots{flex:1 1 0;min-width:0}
+@media(min-width:721px){
+  .b2d.is-tactical.is-arrival .b2d-slots{grid-template-columns:repeat(var(--columns),minmax(55px,104px));justify-content:safe center}
+  .b2d:is(.is-idle,.is-tactical) .b2d-rows__btn{height:24px}
+  .b2d:is(.is-idle,.is-tactical) .b2d-rows{gap:2px}
+}
+.b2d.is-deploying .b2d-top{border-top-color:#d69152}
+.is-deploying .b2d-round{flex-direction:row;align-items:center;justify-content:center;gap:7px;
+  height:38px;font:700 14px/1 var(--font-ui);letter-spacing:.055em;text-transform:uppercase;color:#ffb373}
+.is-deploying .b2d-round svg{width:22px;height:22px;flex:none}
+.is-deploying .b2d-queue{pointer-events:none}
+.b2d-deploy-phase{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:46px;
+  color:#ffdda9;font:650 18px/1.1 var(--font-ui);letter-spacing:.025em;
+  background:linear-gradient(90deg,transparent,#6a421e66 35% 65%,transparent)}
+.b2d-deploy-phase::before,.b2d-deploy-phase::after{
+  content:"";flex:1;height:6px;background:linear-gradient(90deg,transparent,#c49660) center/100% 1px no-repeat;
+  border-right:5px double #dca461;transform:skew(-23deg)}
+.b2d-deploy-phase::after{transform:scaleX(-1) skew(-23deg)}
+.b2d-deploy-mark{box-sizing:border-box;width:58px;height:64px;padding:5px;color:#efb576;
+  background:linear-gradient(145deg,#392e20,#181915);border:1px solid #8e724e;box-shadow:0 0 0 2px #0a1111}
+.is-deploying .b2d-actor__data span{font:500 12px/1.15 var(--font-ui);color:var(--muted)}
+.b2d.has-command-notice .b2d-slots{display:flex;height:var(--slot-h);box-sizing:border-box;
+  border-block:1px solid #ffffff1f;background:linear-gradient(90deg,transparent,#090f0fc9 9% 91%,transparent)}
+.b2d-command-notice{margin:auto;padding:4px 14px;max-width:46ch;color:var(--r7-paper);
+  font:600 15px/1.32 var(--font-ui);text-align:center;text-wrap:balance}
+.is-deploying .b2d-command-notice{color:#ffe5bf}
+.b2d-ap-lock{grid-column:1/-1;height:18px;display:flex;justify-content:center;align-items:center;gap:7px;
+  font:600 12px/1 var(--font-ui);color:#ebbd87}
+.b2d-ap-lock::before{content:"";width:10px;height:13px;background:currentColor;
+  clip-path:polygon(evenodd,0 100%,0 40%,12% 40%,12% 17%,30% 0,70% 0,88% 17%,88% 40%,100% 40%,100% 100%,0 100%,30% 40%,70% 40%,70% 21%,60% 14%,40% 14%,30% 21%,30% 40%)}
+.is-deploying .b2d-end__k,#combat2d :is(.b2d-ap-lock,.b2d-pips,.b2d-hint)[hidden]{display:none}
+.is-deploying .b2d-speed:disabled{opacity:.7}
+/* В кадре тревоги сообщения о событии приходят одновременно с панелью. */
+body:has(#combat2d.is-arrival) #toasts{top:calc(88px + env(safe-area-inset-top,0px))}
+@media(min-width:721px){
+  body:has(#combat2d.is-arrival .b2d-surprise:not([hidden])) #toasts{top:calc(128px + env(safe-area-inset-top,0px))}
+}
+@media(max-width:1350px){
+  .b2d-deploy-mark{width:49px;height:54px}
+}
+@media(min-width:721px) and (max-width:940px){
+  .b2d-deploy-mark{display:none}
+}
+@media(max-width:720px){
+  .b2d.is-tactical.is-arrival .b2d-top{height:58px}
+  .is-tactical.is-arrival .b2d-round{width:79px}
+  .is-deploying .b2d-round{font-size:12px;letter-spacing:0}
+  .is-deploying .b2d-round svg,.b2d-deploy-phase::before,.b2d-deploy-phase::after{display:none}
+  .b2d-deploy-phase{font-size:clamp(12px,3.8vw,16px);letter-spacing:0}
+  .b2d.is-tactical.is-arrival .b2d-bar{width:calc(100vw - 12px);display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .is-arrival.is-tactical .b2d-actor{grid-column:1/-1;padding:0;border:0}
+  .is-arrival.is-tactical .b2d-actor :is(.b2d-q__face,.b2d-deploy-mark){width:32px;height:32px}
+  .is-arrival.is-tactical .b2d-actor__data{display:flex;flex-direction:row;align-items:center;gap:8px;flex:1;width:auto}
+  .is-arrival.is-tactical .b2d-actor__data strong{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .is-arrival .b2d-actor .b2d-q__hp{flex:1}
+  .b2d.is-tactical.is-arrival .b2d-slots{width:100%;grid-template-columns:repeat(var(--columns),minmax(66px,1fr));height:75px}
+  .b2d.is-tactical.is-arrival .b2d-rows{flex-direction:column;gap:2px}
+  .b2d.is-tactical.is-arrival .b2d-rows__btn{width:30px;height:22px}
+  .is-arrival.is-tactical .b2d-side{grid-column:1/-1}
+  .b2d-command-notice{font-size:13px;padding-inline:6px}
+  body:has(#combat2d.is-arrival) #toasts{top:calc(149px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:540px) and (max-width:720px) and (orientation:landscape){
+  .is-arrival.is-tactical .b2d-actor{display:none}
+  .is-arrival.is-tactical .b2d-ap-lock{grid-column:auto}
+}
+
+/* ASTRA-03.1 · один экран, две компоновки только для ?astra03=a/b. */
+.b2d[data-astra03]{
+  --deck:calc(var(--astra-bar-height,120px) + env(safe-area-inset-bottom,0px) + 8px);
+  --rim:calc(16px + env(safe-area-inset-right,0px));
+  --nav:calc(62px + env(safe-area-inset-top,0px));
+  --steel:linear-gradient(115deg,#1b2b34fa,#0a1219f5 68%);
+  --amber:#ffc070;--ice:#8bdfed;
+}
+.b2d[data-astra03] :is(.b2d-top,.b2d-bar,.b2d-forecast){
+  box-sizing:border-box;background:var(--steel);border:1px solid #52636c;
+  border-radius:3px;box-shadow:0 5px 18px #03080c80,inset 0 1px #ffffff0c;
+}
+.b2d[data-astra03] .b2d-layout{
+  pointer-events:auto;flex:none;width:40px;height:40px;border:1px solid #af8656;
+  color:var(--amber);background:#34291d;cursor:pointer;font:700 16px var(--font-mono,monospace);
+}
+.b2d[data-astra03] .b2d-layout:is(:hover,:focus-visible){background:var(--amber);color:#241808}
+.b2d[data-astra03] .b2d-queue{min-width:0;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain}
+.b2d[data-astra03] .b2d-q{box-sizing:border-box;border-radius:1px}
+.b2d[data-astra03] .b2d-q.is-current{outline:1px solid var(--amber);outline-offset:-2px}
+.b2d[data-astra03] .b2d-round__r{color:var(--amber);font-weight:700}
+.b2d[data-astra03] .b2d-round__n{font-size:12px;text-transform:none}
+.b2d[data-astra03] .b2d-log{top:var(--nav);right:var(--rim)}
+.b2d[data-astra03] .b2d-hint{bottom:var(--deck);max-width:min(42vw,660px)}
+.b2d[data-astra03] .b2d-barks{bottom:calc(var(--deck) + 44px)}
+.b2d[data-astra03] .b2d-inspect{bottom:max(var(--deck),210px);top:calc(var(--nav) + 40px)}
+.b2d[data-astra03] .b2d-bar{
+  align-items:center;gap:10px;padding:8px 12px;border-bottom:0;
+  border-top:2px solid #75909d;max-width:calc(100vw - 340px);
+}
+.b2d[data-astra03] .b2d-actor{color:var(--ice);border-left:3px solid currentColor;padding-left:7px}
+.b2d[data-astra03] .b2d-actor.is-enemy{color:#ff907c}
+.b2d[data-astra03] .b2d-actor .b2d-q__hp i{background:currentColor;color:var(--ice)}
+.b2d[data-astra03] .b2d-actor.is-enemy .b2d-q__hp i{color:#ff907c}
+.b2d[data-astra03] .b2d-actor__data strong{overflow-wrap:anywhere;text-transform:none;font-size:14px}
+.b2d[data-astra03] .b2d-slots{
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:clamp(460px,45vw,730px);
+  gap:4px;max-height:32dvh;overflow:auto;overflow-x:hidden;scrollbar-width:thin;
+}
+.b2d[data-astra03] .b2d-slots:empty{display:none}
+.b2d[data-astra03] .b2d-slot{width:auto}
+.b2d[data-astra03] .b2d-slot__name{overflow-wrap:anywhere}
+.b2d[data-astra03] .b2d-slot__btn.is-selected{box-shadow:inset 0 -4px var(--amber)}
+.b2d[data-astra03] .b2d-rows:empty{display:none}
+.b2d[data-astra03] .b2d-rows__btn{width:30px;height:26px;font-size:17px}
+.b2d[data-astra03] .b2d-side{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:212px;flex:none;padding-left:9px;
+}
+.b2d[data-astra03] .b2d-pips{grid-column:1/-1}
+.b2d[data-astra03] .b2d-pips__num{font-size:14px;font-weight:700}
+.b2d[data-astra03] .b2d-side button{min-width:0;padding:7px 3px;letter-spacing:.025em;border-radius:2px}
+.b2d[data-astra03] .b2d-end{grid-column:1/-1}
+.b2d[data-astra03] .b2d-end__k{display:none}
+.b2d[data-astra03] .b2d-forecast{
+  width:256px;max-width:none;overflow-wrap:anywhere;border-top:2px solid #e98b70;
+  font-size:12px;color:#daebf3;font-variant-numeric:tabular-nums;
+}
+.b2d[data-astra03] .b2d-forecast.is-party{border-top-color:var(--ice)}
+.b2d[data-astra03] .b2d-fc__name{font-size:15px;letter-spacing:.02em}
+.b2d[data-astra03] .b2d-fc__row{font-size:10px;align-items:baseline;color:#adbdc5;letter-spacing:.04em}
+.b2d[data-astra03] .b2d-fc__row b{text-align:right;font-size:12px}
+.b2d[data-astra03] .b2d-fc__hit b{color:var(--ice);font-size:21px}
+.b2d[data-astra03] .b2d-fc__damage b{color:var(--amber);font-size:16px}
+
+/* A · лента портретов сверху, прогноз в правой колонке под журналом. */
+.b2d[data-astra03="a"] .b2d-top{width:max-content;max-width:calc(100vw - 620px);padding:5px 8px;border-top:0}
+.b2d[data-astra03="a"] .b2d-queue{flex-wrap:wrap;max-height:96px;gap:3px}
+.b2d[data-astra03="a"] .b2d-q{flex:0 0 42px;justify-content:center}
+.b2d[data-astra03="a"] .b2d-q__info{display:none}
+.b2d[data-astra03="a"] .b2d-q.is-current{flex-basis:50px;border-bottom:3px solid var(--amber)}
+.b2d[data-astra03="a"] .b2d-forecast{right:var(--rim);top:calc(var(--nav) + 42px)}
+.b2d[data-astra03="a"] .b2d-log[open] ~ .b2d-forecast{right:calc(var(--rim) + 340px)}
+.b2d[data-astra03="a"] .b2d-surprise{top:calc(var(--nav) + 48px)}
+
+/* B · порядок хода вдоль левого края, прогноз и цена действия рядом внизу. */
+.b2d[data-astra03="b"] .b2d-top{
+  left:calc(12px + env(safe-area-inset-left,0px));top:var(--nav);transform:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);
+  width:190px;max-width:none;max-height:calc(100dvh - var(--nav) - var(--deck) - 8px);
+  padding:7px;gap:7px;border-left:2px solid #78c6d8;
+}
+.b2d[data-astra03="b"] .b2d-round{border:0;padding:0}
+.b2d[data-astra03="b"] .b2d-round__n{max-width:100%}
+.b2d[data-astra03="b"] .b2d-queue{grid-area:2/1/3/-1;flex-direction:column;align-items:stretch}
+.b2d[data-astra03="b"] .b2d-q{
+  flex:0 0 44px;gap:8px;justify-content:flex-start;padding:3px 6px;
+  border-width:1px 0 1px 3px;border-color:#34434c transparent #34434c var(--tone);
+}
+.b2d[data-astra03="b"] .b2d-q__info{display:flex;font-size:12px;padding-right:9px}
+.b2d[data-astra03="b"] .b2d-q__info span{display:block}
+.b2d[data-astra03="b"] .b2d-q.is-current{border-left-width:7px}
+.b2d[data-astra03="b"] .b2d-bar{border-top-color:var(--amber);background:linear-gradient(90deg,#132731fa,#0b1219f5 28%,#18232dfa)}
+.b2d[data-astra03="b"] .b2d-forecast{
+  right:max(176px,calc(50vw - 585px));bottom:var(--deck);
+  width:min(374px,35vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,40%);
+  gap:3px 12px;border-top:1px solid #586975;border-left:3px solid #ed997b;
+}
+.b2d[data-astra03="b"] .b2d-forecast>*{grid-column:1}
+.b2d[data-astra03="b"] .b2d-forecast.is-unit{display:block;width:244px}
+.b2d[data-astra03="b"] .b2d-forecast.is-party{border-left-color:var(--ice)}
+.b2d[data-astra03="b"] .b2d-forecast :is(.b2d-fc__hit,.b2d-fc__damage){
+  grid-column:2;background:#24374199;justify-content:space-between;padding:4px 6px;gap:4px;flex-wrap:wrap;
+}
+.b2d[data-astra03="b"] .b2d-fc__hit{grid-row:1}
+.b2d[data-astra03="b"] .b2d-fc__damage{grid-row:2}
+.b2d[data-astra03="b"] .b2d-forecast:not([hidden]) ~ :is(.b2d-hint,.b2d-barks){
+  left:max(208px,calc(50vw - 575px));max-width:calc(50vw - 260px);transform:none;text-align:left;
+}
+
+@media(max-width:1350px){
+  .b2d[data-astra03] .b2d-bar{padding:6px;gap:6px}
+  .b2d[data-astra03] .b2d-slots{grid-template-columns:repeat(4,minmax(0,1fr));width:360px}
+  .b2d[data-astra03] .b2d-actor{padding:0 5px}
+  .b2d[data-astra03] .b2d-actor__data{width:85px}
+  .b2d[data-astra03] .b2d-side{width:196px}
+}
+@media(max-width:1100px){
+  .b2d[data-astra03] .b2d-bar{max-width:98vw}
+  .b2d[data-astra03="a"] .b2d-top{top:var(--nav);max-width:calc(100vw - 255px)}
+  .b2d[data-astra03="a"] .b2d-forecast{top:calc(var(--nav) + 118px)}
+  .b2d[data-astra03="a"] .b2d-surprise{top:calc(var(--nav) + 116px)}
+  .b2d[data-astra03="b"] .b2d-top{width:146px;left:5px}
+  .b2d[data-astra03="b"] .b2d-forecast{right:168px}
+  .b2d[data-astra03="b"] .b2d-forecast:not([hidden]) ~ :is(.b2d-hint,.b2d-barks){
+    left:12px;max-width:calc(65vw - 196px);
+  }
+}
+@media(max-width:900px){
+  .b2d[data-astra03] .b2d-hint{display:none}
+  .b2d[data-astra03="b"] .b2d-top{width:116px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
+  .b2d[data-astra03="b"] .b2d-speed{grid-area:2/1/3/-1;justify-self:center}
+  .b2d[data-astra03="b"] .b2d-queue{grid-area:3/1/4/-1}
+  .b2d[data-astra03="b"] .b2d-q{gap:3px;padding-inline:2px}
+  .b2d[data-astra03="b"] .b2d-forecast{width:294px}
+}
+@media(max-width:720px){
+  .b2d[data-astra03]{--rim:calc(6px + env(safe-area-inset-right,0px));--nav:calc(48px + env(safe-area-inset-top,0px))}
+  .b2d[data-astra03] .b2d-bar{
+    width:min(510px,96vw);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;
+  }
+  .b2d[data-astra03] .b2d-actor{display:flex;gap:5px;border-right:0;min-width:0}
+  .b2d[data-astra03] .b2d-actor .b2d-q__face{width:34px;height:34px}
+  .b2d[data-astra03] .b2d-actor__data{width:100%;min-width:0;gap:1px}
+  .b2d[data-astra03] .b2d-actor__data strong{font-size:12px;white-space:nowrap;display:block}
+  .b2d[data-astra03] .b2d-rows{grid-area:1/2;flex-direction:row}
+  .b2d[data-astra03] .b2d-rows__btn{width:38px;height:38px}
+  .b2d[data-astra03] .b2d-slots{grid-column:1/-1;width:100%;max-height:24dvh;align-self:start}
+  .b2d[data-astra03] .b2d-slot{height:54px}
+  .b2d[data-astra03] .b2d-slot__btn{grid-template-rows:32px 1fr}
+  .b2d[data-astra03] .b2d-slot__icon{width:30px}
+  .b2d[data-astra03] .b2d-slot__name{display:block;width:100%;white-space:nowrap}
+  .b2d[data-astra03] .b2d-side{grid-column:1/-1;width:100%;padding:0;border:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .b2d[data-astra03] .b2d-end{grid-column:auto}
+  .b2d[data-astra03] .b2d-side button{padding:4px 1px;min-height:40px;font-size:10px;white-space:normal;letter-spacing:0}
+  .b2d[data-astra03] .b2d-inspect{top:calc(var(--nav) + 111px);bottom:var(--deck)}
+  .b2d[data-astra03] .b2d-layout{width:42px;height:42px}
+  .b2d[data-astra03] .b2d-forecast{padding:7px 9px;font-size:11px;width:min(226px,74vw)}
+  .b2d[data-astra03] .b2d-fc__name{font-size:13px}
+  .b2d[data-astra03="a"] .b2d-top{width:96vw;max-width:none;padding:3px 5px;gap:5px}
+  .b2d[data-astra03="a"] .b2d-log{top:calc(var(--nav) + 110px)}
+  .b2d[data-astra03="a"] .b2d-forecast{top:calc(var(--nav) + 144px)}
+  .b2d[data-astra03="a"] .b2d-log[open] ~ .b2d-forecast{top:auto;bottom:var(--deck);right:var(--rim)}
+  .b2d[data-astra03="a"] .b2d-surprise{left:6px;transform:none;max-width:60vw}
+  .b2d[data-astra03="b"] .b2d-top{width:56px;grid-template-columns:1fr;grid-template-rows:auto auto auto minmax(0,1fr);padding:4px;gap:4px}
+  .b2d[data-astra03="b"] .b2d-layout{grid-row:1}
+  .b2d[data-astra03="b"] .b2d-round{grid-row:2;text-align:center}
+  .b2d[data-astra03="b"] .b2d-round__r{font-size:9px;letter-spacing:0}
+  .b2d[data-astra03="b"] :is(.b2d-round__t,.b2d-round__n,.b2d-q__info){display:none}
+  .b2d[data-astra03="b"] .b2d-speed{grid-area:3/1}
+  .b2d[data-astra03="b"] .b2d-queue{grid-area:4/1}
+  .b2d[data-astra03="b"] .b2d-q{justify-content:center}
+  .b2d[data-astra03="b"] .b2d-forecast{right:var(--rim);width:min(330px,calc(100vw - 76px));gap:3px 6px}
+  .b2d[data-astra03="b"] .b2d-forecast:not([hidden]) ~ .b2d-barks{left:70px;transform:none;top:calc(var(--nav) + 48px);bottom:auto;max-width:calc(100vw - 82px)}
+}
+
+/* Actual GPU-captured models for these authored demo encounters only. */
+.b2d-q__face[data-face^="arena-"]{background-image:url("../../assets/img/r7-arena-portraits.webp");background-size:200% 200%}
+.b2d-q__face[data-face="arena-crimson"]{background-position:0 0}
+.b2d-q__face[data-face="arena-helios"]{background-position:100% 0}
+.b2d-q__face[data-face="arena-neon"]{background-position:0 100%}
+.b2d-q__face[data-face="arena-aegis"]{background-position:100% 100%}
+
+/* Peace has no AP meter. The battle and deployment controls keep their existing rules. */
+.b2d.is-idle .b2d-side,.b2d.is-idle .b2d-pips{display:none!important}
+/* The single lock is always visible during an actionable turn; no drag
+   affordance or reorder input while closed. */
+.b2d:is(.is-tactical,.is-idle) .b2d-slot-edit{width:27px;height:27px;padding:4px;color:var(--r7-soft);border-color:var(--rim)}
+.b2d .b2d-slot-edit svg{width:17px;height:17px;pointer-events:none}
+.b2d .b2d-slot-edit[aria-pressed=true]{color:var(--r7-gold);border-color:var(--r7-gold);background:var(--r7-pressed)}
+.b2d:is(.is-idle,.is-tactical) .b2d-slot__btn.is-draggable{cursor:grab;user-select:none}
+.b2d .b2d-slot__grip{position:absolute;right:3px;bottom:2px;width:8px;height:12px;pointer-events:none;
+ background:radial-gradient(circle,#c5b596 1px,transparent 1.4px) 0 0/4px 4px;opacity:.65}
+.b2d.is-slot-dragging .b2d-slots,.b2d.is-slot-dragging .b2d-slot__btn{cursor:grabbing}
+.b2d.is-slot-dragging .b2d-slot__btn.is-drag-source{opacity:.55;border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.b2d.is-slot-dragging .b2d-slot__btn.is-drag-target{outline:2px solid var(--r7-mint);outline-offset:-2px;background:var(--r7-pressed);color:var(--r7-paper)}
+
+/* Reserve the reset control's footprint; the lock must not relayout cards.
+   Hidden reset remains invisible and cannot receive pointer/focus. */
+.b2d-order-tools:not([hidden]) .b2d-order-reset[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
+
+/* Informative treatment of skills currently unavailable in the world.
+   No extra card, width change, or new battle rule. */
+.b2d.is-idle .b2d-slot__btn.is-peace-unavailable:not(.is-order-edit){color:#aab5af}
+.b2d.is-idle .b2d-slot__btn.is-peace-unavailable:not(.is-order-edit) .b2d-slot__icon{opacity:.5}
+
+/* Neutral initiative entries have neither hostile nor party tint. */
+.b2d-q.is-neutral,.b2d-actor.is-neutral,.b2d-hpu.is-neutral{--unit-color:#b8c2c8;color:#c6d0d5;border-color:#73828a}
+.b2d-q.is-neutral .b2d-q__hp i,.b2d-actor.is-neutral .b2d-q__hp i{background:#a4b0b6}

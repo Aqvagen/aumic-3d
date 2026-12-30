@@ -1,0 +1,316 @@
+{
+  "chassis": {
+    "drone_base": {
+      "type": "base",
+      "name": "CF-12 «Стриж»",
+      "ai": 1,
+      "skills": 2
+    },
+    "drone_advanced": {
+      "type": "advanced",
+      "name": "HD-28 «Орион»",
+      "ai": 2,
+      "skills": 4
+    }
+  },
+  "ai": {
+    "drone_ai_mika": {
+      "name": "GTB-02 «Мика»",
+      "protocol": "mika",
+      "passive": "medic",
+      "desc": "В начале хода с вероятностью 50% сокращает длительность одного случайного негативного эффекта на 1 ход."
+    },
+    "drone_ai_relay": {
+      "name": "HD-04 «Relay»",
+      "protocol": "relay",
+      "passive": "tech",
+      "desc": "+1 к проверкам Техники в бою."
+    },
+    "drone_ai_surveyor": {
+      "name": "CF-07 «Surveyor»",
+      "protocol": "surveyor",
+      "passive": "initiative",
+      "desc": "+1 к инициативе."
+    },
+    "drone_ai_vanguard": {
+      "name": "AS-03 «Vanguard»",
+      "protocol": "vanguard",
+      "passive": "firstDamage",
+      "desc": "+1 урон первой атаке владельца за ход."
+    },
+    "drone_ai_bastion": {
+      "name": "VM-02 «Заслон»",
+      "protocol": "bastion",
+      "passive": "areaEvade",
+      "desc": "50% вероятность избежать атаки по области."
+    }
+  },
+  "skills": {
+    "drone_therapy": {
+      "name": "Отложенная терапия",
+      "protocol": "mika",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "ally",
+      "range": 4,
+      "effect": {
+        "droneTherapy": 3,
+        "duration": 2
+      },
+      "desc": "Союзник восстанавливает 3 HP в начале каждого из следующих двух ходов.",
+      "upgrade": {
+        "effect": {
+          "droneTherapy": 4
+        },
+        "desc": "4 HP за ход вместо 3.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_stabilize": {
+      "name": "Стабилизация",
+      "protocol": "mika",
+      "ap": 1,
+      "cooldown": 4,
+      "target": "ally",
+      "range": 4,
+      "effect": {
+        "droneStabilize": 2
+      },
+      "desc": "На 2 хода приостанавливает отсчёт до гибели павшего союзника.",
+      "upgrade": {
+        "effect": {
+          "droneStabilize": 3
+        },
+        "desc": "Стабилизация на 3 хода вместо 2.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_overload": {
+      "name": "Перегрузка контура",
+      "protocol": "relay",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "status": "overloaded",
+        "duration": 2,
+        "requiredTargetClass": "mechanical"
+      },
+      "desc": "Накладывает «Перегрузку» на механическую цель на 2 хода.",
+      "upgrade": {
+        "effect": {
+          "duration": 3
+        },
+        "desc": "Перегрузка длится 3 хода.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_diagnosis": {
+      "name": "Диагностика корпуса",
+      "protocol": "relay",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "status": "exposed",
+        "duration": 1,
+        "requiredTargetClass": "mechanical"
+      },
+      "desc": "Снижает защиту механической цели на 1 ход.",
+      "upgrade": {
+        "effect": {
+          "duration": 2
+        },
+        "desc": "Снижение защиты действует 2 хода.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_scout": {
+      "name": "Разведка",
+      "protocol": "surveyor",
+      "ap": 1,
+      "cooldown": 0,
+      "oncePerBattle": true,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "droneScout": 12,
+        "duration": 1
+      },
+      "desc": "+12 м к обзору владельца на 1 ход. Один раз за бой.",
+      "upgrade": {
+        "effect": {
+          "droneScout": 15
+        },
+        "desc": "+15 м к обзору вместо 12 м.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_track": {
+      "name": "Слежение",
+      "protocol": "surveyor",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 12,
+      "effect": {
+        "droneTracking": true,
+        "duration": 2
+      },
+      "desc": "На 2 хода сохраняет видимым положение неприятеля. Не позволяет атаковать через стены.",
+      "upgrade": {
+        "effect": {
+          "duration": 3
+        },
+        "desc": "Слежение длится 3 хода.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_reserve": {
+      "name": "Резервный импульс",
+      "protocol": "vanguard",
+      "passive": "reserve",
+      "desc": "Первый промах владельца за ход наносит цели 1d4 урона от дрона.",
+      "upgrade": {
+        "reserveDice": "1d6",
+        "desc": "Резервный импульс наносит 1d6 вместо 1d4.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_thermal": {
+      "name": "Тепловой импульс",
+      "protocol": "vanguard",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "droneStrike": "1d4",
+        "status": "burning",
+        "duration": 2
+      },
+      "desc": "Наносит 1d4 урона. При попадании вызывает горение на 2 хода.",
+      "upgrade": {
+        "effect": {
+          "droneStrike": "1d6"
+        },
+        "desc": "Урон 1d6 вместо 1d4.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_pin": {
+      "name": "Блокировка маршрута",
+      "protocol": "bastion",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 5,
+      "effect": {
+        "status": "pinned",
+        "duration": 1
+      },
+      "desc": "Обездвиживает цель на 1 ход.",
+      "upgrade": {
+        "range": 7,
+        "desc": "Дальность 7 м вместо 5 м.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_compensator": {
+      "name": "Аварийный компенсатор",
+      "protocol": "bastion",
+      "passive": "critGuard",
+      "desc": "Первый критический удар по владельцу за бой становится обычным.",
+      "upgrade": {
+        "critUses": 2,
+        "desc": "Два первых критических попадания за бой становятся обычными.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_adrenaline": {
+      "name": "Адреналин",
+      "protocol": null,
+      "ap": 0,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "droneAdrenaline": true
+      },
+      "desc": "+2 ОД сейчас, −2 ОД в следующий ход.",
+      "upgrade": {
+        "cooldown": 2,
+        "desc": "КД 2 хода вместо 3. Цена по-прежнему 0 ОД.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_parallel": {
+      "name": "Параллельный процессор",
+      "protocol": null,
+      "passive": "parallel",
+      "desc": "Позволяет применить один активный навык дрона дважды за ход. Обе активации стоят обычное количество ОД; разовые навыки не удваиваются.",
+      "upgrade": {
+        "doubleLimit": 2,
+        "desc": "Позволяет дважды применить каждый из двух разных навыков за ход, за полную стоимость ОД.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    },
+    "drone_intimidate": {
+      "name": "Запугивание",
+      "protocol": null,
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 4,
+      "attr": "charisma",
+      "effect": {
+        "resistWill": true,
+        "status": "feared",
+        "duration": 2
+      },
+      "desc": "При провале сопротивления вызывает страх на 2 хода.",
+      "upgrade": {
+        "range": 6,
+        "desc": "Дальность 6 м вместо 4 м.",
+        "cost": {
+          "drone_upgrade_kit": 1
+        }
+      }
+    }
+  },
+  "materials": {
+    "drone_upgrade_kit": {
+      "name": "Комплект модернизации",
+      "desc": "Комплект деталей для улучшения установленного модуля дрона до II ранга."
+    }
+  }
+}

@@ -16,6 +16,20 @@
       "access": 0
     },
     {
+      "_comment": "loc_corridor → loc_baggage_terminal: дверь на западной стене коридора.",
+      "from": "corridor_terminal_door",
+      "to": "baggage_terminal_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "_comment": "loc_baggage_terminal → loc_corridor: обратная сторона перехода.",
+      "from": "baggage_terminal_door",
+      "to": "corridor_terminal_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
       "from": "door_2",
       "to": "door_1",
       "kind": "door",
@@ -62,6 +76,282 @@
       "to": "airlock_1",
       "kind": "airlock",
       "access": 0
+    },
+    {
+      "from": "corridor_medbay_door",
+      "to": "medbay_corridor_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "medbay_corridor_door",
+      "to": "corridor_medbay_door",
+      "kind": "door",
+      "access": 0
+    },
+    {
+      "from": "bag_service_door",
+      "to": "korda_service_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -18.25,
+        "z": 29.9,
+        "facing": 0
+      }
+    },
+    {
+      "from": "korda_service_door",
+      "to": "bag_service_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -18.25,
+        "z": 26,
+        "facing": 3.1416
+      }
+    },
+    {
+      "from": "bag_warehouse_door",
+      "to": "warehouse_bag_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -31.2,
+        "z": 19.3,
+        "facing": -1.57
+      }
+    },
+    {
+      "from": "warehouse_bag_door",
+      "to": "bag_warehouse_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -27.1,
+        "z": 19.3,
+        "facing": 1.57
+      }
+    },
+    {
+      "from": "bag_dock_technical_door",
+      "to": "dock_technical_bag_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -24.4,
+        "z": 4.5,
+        "facing": 3.1416
+      }
+    },
+    {
+      "from": "dock_technical_bag_door",
+      "to": "bag_dock_technical_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": -24.4,
+        "z": 7.7,
+        "facing": 0
+      }
+    },
+    {
+      "from": "corridor_security_door",
+      "to": "security_corridor_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": 0,
+        "z": 11.3,
+        "facing": 0
+      }
+    },
+    {
+      "from": "security_corridor_door",
+      "to": "corridor_security_door",
+      "kind": "door",
+      "access": 0,
+      "spawn": {
+        "x": 0,
+        "z": 8,
+        "facing": 3.1416
+      }
+    },
+    {
+      "from": "arrival_cocoon_door",
+      "to": "cocoon_arrival_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -19.8,
+        "z": 39.2,
+        "facing": 0
+      }
+    },
+    {
+      "from": "cocoon_arrival_door",
+      "to": "arrival_cocoon_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": 3.6,
+        "z": 8.1,
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "from": "cocoon_workers_door",
+      "to": "cocoon_hub_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -19.8,
+        "z": 59.3,
+        "facing": 0
+      }
+    },
+    {
+      "from": "cocoon_hub_door",
+      "to": "cocoon_workers_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -19.8,
+        "z": 55.1,
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "from": "cocoon_sector_z_door",
+      "to": "cocoon_sector_z_hub_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -33.2,
+        "z": 47.2,
+        "facing": -1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_sector_z_hub_door",
+      "to": "cocoon_sector_z_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -28.7,
+        "z": 47.2,
+        "facing": 1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_dining_door",
+      "to": "cocoon_dining_hub_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -6.4,
+        "z": 42.4,
+        "facing": 1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_dining_hub_door",
+      "to": "cocoon_dining_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -10.9,
+        "z": 42.4,
+        "facing": -1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_cantina_door",
+      "to": "cocoon_cantina_hub_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -6.4,
+        "z": 52.7,
+        "facing": 1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_cantina_hub_door",
+      "to": "cocoon_cantina_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -10.9,
+        "z": 52.7,
+        "facing": -1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_water_door",
+      "to": "cocoon_water_hub_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -33.2,
+        "z": 56.05,
+        "facing": -1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_water_hub_door",
+      "to": "cocoon_water_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -28.7,
+        "z": 56.05,
+        "facing": 1.5707963267948966
+      }
+    },
+    {
+      "from": "cocoon_heart_lift",
+      "to": "heart_admin_cocoon_lift",
+      "kind": "lift",
+      "access": 1,
+      "spawn": {
+        "x": -43.2,
+        "z": -14.8,
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "from": "heart_admin_cocoon_lift",
+      "to": "cocoon_heart_lift",
+      "kind": "lift",
+      "access": 1,
+      "spawn": {
+        "x": -26.347,
+        "z": 39.9,
+        "facing": 0
+      }
+    },
+    {
+      "from": "heart_admin_comms_door",
+      "to": "heart_comms_admin_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -31.8,
+        "z": -19.1,
+        "facing": 1.5707963267948966
+      }
+    },
+    {
+      "from": "heart_comms_admin_door",
+      "to": "heart_admin_comms_door",
+      "kind": "door",
+      "access": 1,
+      "spawn": {
+        "x": -36.2,
+        "z": -19.1,
+        "facing": -1.5707963267948966
+      }
     }
   ]
 }

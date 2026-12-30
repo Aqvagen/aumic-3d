@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {loadWorld} from '../src/world/loader.js';
+import {campaignMapRoute} from '../src/core/station-map-travel.js';
+import {codexStateFromGame,codexLevel,codexStatus} from '../src/core/codex-visibility.js';
+import {arrivalPublicTerminal} from '../src/core/arrival-terminal.js';
+import {PROPS} from '../src/data.js';
+globalThis.window={};const storage=new Map();
+globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+const world=await loadWorld();
+const {State,Game,Progress,testCond,applyIntent,Save,Dialogue}=await import('../src/core.js');
+test('stored zero is not missing access; registration upgrades to1 and GrailOS stays public locked until MaskLink',()=>{
+ assert.equal(Game.newGame(1,{intro:false}),true);assert.equal(State.player.access,1,'preserve authored start');
+ State.player.access=0;assert.equal(PROPS.main_term.access,0);
+ assert.equal(applyIntent('interact',{tag:'main_term'}).ok,true);
+ assert.equal(arrivalPublicTerminal(State.flags,State.inv).length,0);
+ assert.equal(applyIntent('interact',{tag:'med_locker'}).error,'access_denied');
+ assert.equal(testCond({access:1}).ok,false);
+ assert.equal(window.__AUMIC__.access,0);
+ assert.equal(codexStateFromGame(State).level,0);
+ assert.equal(Save.save(true,'manual-1'),true);assert.equal(Save.load(true,'manual-1'),true);
+ assert.equal(State.player.access,0);
+ assert.equal(Dialogue.start('cross.hub'),true);assert.equal(Dialogue.choose('reg_start'),true);assert.equal(Dialogue.choose('verify_help'),true);Dialogue.end();
+ assert.equal(State.player.access,1);assert.equal(State.inv.masklink,1);
+ assert.equal(arrivalPublicTerminal(State.flags,State.inv).length,2);
+ assert.equal(applyIntent('interact',{tag:'med_locker'}).ok,true);
+ for(let n=0;n<=5;n++){State.player.access=n;assert.equal(window.__AUMIC__.access,n);assert.equal(testCond({access:n}).ok,true);assert.equal(testCond({access:n+1}).ok,false);assert.equal(codexStateFromGame(State).level,n);assert.equal(codexLevel({level:n}),n);}
+ delete State.player.access;assert.equal(window.__AUMIC__.access,1);assert.equal(testCond({access:1}).ok,true);assert.equal(codexLevel({}),1);
+ State.player.access=0;Progress.access(1);assert.equal(State.player.access,1);Progress.access(5);assert.equal(State.player.access,5);Progress.access(0);assert.equal(State.player.access,5);
+});
+test('actual manual door branch and real known map route agree about access0 vs1',()=>{
+ const s=readFileSync(new URL('../src/engine/interaction.js',import.meta.url),'utf8');
+ const branch=s.slice(s.indexOf("  if (tag.startsWith('door:'))"),s.indexOf('  const chr = Object.values(CHARACTERS)'));
+ const d={id:'A',target:0,access:1};let opened=0;
+ const ctx={tag:'door:A',deps:{player:{root:{position:{x:0,z:0}}}},State:{player:{access:0}},World:{doors:{A:d},setDoor(){opened++;return true;}},Audio:{play(){}},toast(){},t:k=>k};
+ const i=s.indexOf('function environmentalFoleyOptions('),j=s.indexOf('\n}',i)+2;
+ runInNewContext(s.slice(i,j)+'\nfunction go(){'+branch+'}',ctx);
+ ctx.go();assert.equal(opened,0);
+ d.access=0;ctx.go();assert.equal(opened,1,'explicitly public door stays allowed');
+ d.access=1;ctx.State.player.access=1;ctx.go();assert.equal(opened,2);
+ delete ctx.State.player.access;ctx.go();assert.equal(opened,3,'missing legacy access fallback stays1');
+ const map={visited:['loc_main','loc_corridor','loc_cocoon_hub']},flags={registered:true,f_arrival_onboarding_complete:true};
+ const route=access=>campaignMapRoute({world,map,flags,player:{location:'loc_corridor',access},to:'loc_cocoon_hub'});
+ assert.equal(route(0),null);assert.equal(route(1)?.[0].from,'arrival_cocoon_door');
+});
+test('known level1 Codex records locked at access0, public0 entry and normal1 remain available',()=>{
+ const entry={access:1,discover:{always:true}},state={level:0};
+ assert.equal(codexStatus(entry,'known',state),'locked');
+ assert.equal(codexStatus({...entry,access:0},'public',state),'new');
+ assert.equal(codexStatus(entry,'known',{level:1}),'new');
+ assert.equal(codexStatus(entry,'known',{}),'new');
+});

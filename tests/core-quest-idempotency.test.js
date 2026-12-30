@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadModule} from '../src/world/loader.js';
+import {arrivalPublicTerminal,arrivalTerminalMode} from '../src/core/arrival-terminal.js';
+globalThis.window={};const memory=new Map();
+globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
+await loadModule('arrival');
+const {State,Game,Dialogue,Games,Items,Merchant,Quests,Save,Bus}=await import('../src/core.js');
+test('registration, real terminal authorization, ordinary barter and dedicated loot cannot replay quest effects after reload',()=>{
+ assert.equal(Game.newGame(1,{intro:false}),true);
+ assert.equal(Quests.status('q_order'),'inactive');assert.equal(Quests.status('q_med'),'inactive');
+ assert.equal(arrivalPublicTerminal(State.flags,State.inv).length,0);
+ const events=[];const off=Bus.on('world:event',e=>events.push(e));
+ try{
+  const xp=State.player.xp;
+  assert.equal(Dialogue.start('cross.hub'),true);assert.equal(Dialogue.choose('reg_start'),true);assert.equal(Dialogue.choose('verify_help'),true);Dialogue.end();
+  assert.equal(State.player.xp,xp+15);assert.equal(Items.count('masklink'),1);
+  assert.equal(Quests.status('q_arrival_registration'),'done');
+  assert.equal(arrivalTerminalMode(State.flags),'public');assert.equal(arrivalPublicTerminal(State.flags,State.inv).length,2);
+  assert.equal(events.filter(e=>e==='item:masklink').length,1);
+  const questBefore=structuredClone(State.quests),knowledgeBefore=structuredClone(State.knowledge);
+  assert.equal(Dialogue.start('vonom.hub'),true);assert.equal(Dialogue.choose('merchant_trade'),true);
+  const offer=Merchant.info('vonom');assert.equal(offer.ok,true);
+  const row=offer.items.find(r=>r.id==='medkit'),initial=Items.count('medkit');
+  const proposal={vendorId:'vonom',revision:offer.revision,credits:offer.credits,buy:[{itemId:'medkit',quantity:1,stock:row.stock,inventory:row.inventory,unitPrice:row.buyPrice}],sell:[]};
+  assert.equal(Merchant.exchange(proposal).ok,true);assert.equal(Merchant.exchange(proposal).ok,false);
+  Dialogue.end();assert.equal(Items.count('medkit'),initial+1);const credits=State.player.credits;
+  events.length=0;State.player.location='loc_medbay';
+  assert.deepEqual(Games.propContents('med_locker'),[{id:'medkit',count:1}]);
+  assert.equal(Items.count('medkit'),initial+1);assert.equal(events.length,0);
+  assert.equal(Games.takeProp('med_locker','medkit'),true);assert.equal(Games.takeProp('med_locker'),false);
+  assert.equal(events.filter(e=>e==='item:medkit').length,1);assert.equal(Items.count('medkit'),initial+2);
+  assert.equal(Save.save(true,'manual-1'),true);assert.equal(Save.load(true,'manual-1'),true);
+  events.length=0;assert.equal(Games.takeProp('med_locker'),false);assert.equal(events.length,0);
+  State.player.location='loc_main';
+  assert.equal(Dialogue.start('cross.hub'),true);
+  assert.equal(Dialogue._view(State.dialogue.id).choices.some(c=>c.id==='reg_start'),false);Dialogue.end();
+  assert.equal(Items.count('masklink'),1);assert.equal(Items.count('medkit'),initial+2);
+  assert.equal(State.player.xp,xp+15);assert.equal(State.player.credits,credits);
+  assert.equal(Quests.status('q_order'),'inactive');assert.equal(Quests.status('q_med'),'inactive');
+  assert.deepEqual(State.quests,questBefore);assert.deepEqual(State.knowledge,knowledgeBefore);
+  assert.equal(events.filter(e=>e==='item:masklink'||e==='item:medkit').length,0);
+  assert.equal(arrivalTerminalMode(State.flags),'public');assert.equal(arrivalPublicTerminal(State.flags,State.inv).length,2);
+ }finally{off();}
+});

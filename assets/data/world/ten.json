@@ -7,16 +7,16 @@
       "module": "ten",
       "name": "room.loc_ten_hub.name",
       "rect": {
-        "x": 0,
-        "z": 64,
+        "x": 110.4,
+        "z": -56.5,
         "w": 14,
         "d": 14
       },
       "h": 3,
       "floor": "plate",
       "spawn": {
-        "x": 0,
-        "z": 64,
+        "x": 110.4,
+        "z": -56.5,
         "facing": 0
       },
       "objects": [],

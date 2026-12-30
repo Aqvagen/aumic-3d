@@ -1,0 +1,231 @@
+{
+  "unlockLevel": 3,
+  "classes": [
+    {
+      "id": "tank",
+      "attr": "body",
+      "color": "#d6a26a",
+      "icon": "shield",
+      "skills": [
+        {
+          "id": "tank_taunt",
+          "ap": 1,
+          "cooldown": 3,
+          "icon": "target",
+          "scale": {
+            "attr": "will",
+            "mode": "multiply",
+            "factor": 3,
+            "cap": 25,
+            "sample": 2,
+            "metric": "range"
+          }
+        },
+        {
+          "id": "tank_intercept",
+          "ap": 2,
+          "cooldown": 3,
+          "icon": "shield"
+        },
+        {
+          "id": "tank_bastion",
+          "ap": 2,
+          "cooldown": 4,
+          "icon": "wall"
+        }
+      ],
+      "passive": {
+        "kind": "firstHitReduction",
+        "offset": 0
+      }
+    },
+    {
+      "id": "assault",
+      "attr": "reflex",
+      "color": "#e68a79",
+      "icon": "bolt",
+      "skills": [
+        {
+          "id": "assault_charge",
+          "ap": 2,
+          "cooldown": 2,
+          "icon": "bolt",
+          "scale": {
+            "attr": "reflex",
+            "mode": "add",
+            "base": 0,
+            "sample": 2,
+            "metric": "damage"
+          }
+        },
+        {
+          "id": "assault_melee",
+          "ap": 3,
+          "cooldown": 3,
+          "icon": "impact"
+        },
+        {
+          "id": "assault_suppress",
+          "ap": 3,
+          "cooldown": 2,
+          "icon": "target"
+        }
+      ],
+      "passive": {
+        "kind": "firstMoveReactionPenalty",
+        "offset": 1
+      }
+    },
+    {
+      "id": "marksman",
+      "attr": "perception",
+      "color": "#91c8df",
+      "icon": "target",
+      "skills": [
+        {
+          "id": "marksman_aim",
+          "ap": 3,
+          "cooldown": 3,
+          "icon": "target"
+        },
+        {
+          "id": "marksman_mark",
+          "ap": 1,
+          "cooldown": 3,
+          "icon": "diamond"
+        },
+        {
+          "id": "marksman_overwatch",
+          "ap": 3,
+          "cooldown": 0,
+          "icon": "eye"
+        }
+      ],
+      "passive": {
+        "kind": "firstLongRangeDamage",
+        "offset": 0,
+        "minDistance": 8
+      }
+    },
+    {
+      "id": "engineer",
+      "attr": "tech",
+      "color": "#77ccb8",
+      "icon": "chip",
+      "skills": [
+        {
+          "id": "engineer_hack",
+          "ap": 3,
+          "cooldown": 2,
+          "icon": "chip"
+        },
+        {
+          "id": "engineer_holo",
+          "ap": 2,
+          "cooldown": 3,
+          "icon": "diamond"
+        },
+        {
+          "id": "engineer_barricade",
+          "ap": 2,
+          "cooldown": 2,
+          "icon": "wall"
+        }
+      ],
+      "passive": {
+        "kind": "firstFailedHackRefund",
+        "offset": 0,
+        "capSkillAp": "engineer_hack"
+      }
+    },
+    {
+      "id": "officer",
+      "attr": "charisma",
+      "color": "#c3a4e6",
+      "icon": "flag",
+      "skills": [
+        {
+          "id": "officer_order",
+          "ap": 2,
+          "cooldown": 2,
+          "icon": "flag",
+          "scale": {
+            "attr": "charisma",
+            "mode": "threshold",
+            "base": 2,
+            "threshold": 5,
+            "bonus": 1,
+            "sample": 2,
+            "metric": "ap"
+          }
+        },
+        {
+          "id": "officer_assist",
+          "ap": 3,
+          "cooldown": 3,
+          "icon": "spark"
+        },
+        {
+          "id": "officer_joint",
+          "ap": 3,
+          "cooldown": 3,
+          "icon": "impact"
+        }
+      ],
+      "passive": {
+        "kind": "commandReach",
+        "offset": 0
+      }
+    },
+    {
+      "id": "medic",
+      "attr": "will",
+      "color": "#a1cf93",
+      "icon": "cross",
+      "skills": [
+        {
+          "id": "medic_heal",
+          "ap": 2,
+          "cooldown": 3,
+          "icon": "cross",
+          "scale": {
+            "attr": "will",
+            "mode": "add",
+            "base": 6,
+            "sample": 2,
+            "metric": "heal"
+          }
+        },
+        {
+          "id": "medic_toxin",
+          "ap": 2,
+          "cooldown": 3,
+          "icon": "drop"
+        },
+        {
+          "id": "medic_cleanse",
+          "ap": 1,
+          "cooldown": 2,
+          "icon": "spark"
+        }
+      ],
+      "passive": {
+        "kind": "reviveRange",
+        "offset": 1
+      }
+    }
+  ],
+  "passiveScaling": {
+    "thresholds": [
+      5,
+      10
+    ],
+    "base": 1,
+    "maxRank": 3,
+    "sample": 2
+  },
+  "choiceLevels": [
+    3,
+    6
+  ]
+}

@@ -1,28 +1,2433 @@
 {
-  "_comment": "комнаты модуля cocoon",
+  "_comment": "Кокон: общая зона, жилые секторы C/Z, столовая, кантина и водораспределение.",
   "rooms": [
     {
-      "_comment": "Заглушка модуля cocoon — комната без объектов и NPC, чтобы масштаб был виден в данных.",
       "id": "loc_cocoon_hub",
       "module": "cocoon",
       "name": "room.loc_cocoon_hub.name",
       "rect": {
-        "x": 53,
-        "z": 27.5,
-        "w": 14,
+        "x": -19.8,
+        "z": 47.2,
+        "w": 22,
+        "d": 20
+      },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": {
+        "x": -19.8,
+        "z": 39.2,
+        "facing": 0
+      },
+      "light": {
+        "color": "#ffd0a0",
+        "intensity": 0.83,
+        "ambient": {
+          "intensity": 0.27
+        },
+        "hemi": {
+          "intensity": 0.68
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.54
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.9
+        },
+        "exposure": 1
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_arrival_door",
+          "tag": "cocoon_arrival_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -19.8,
+            "z": 37.85
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_arrival_door.label",
+          "prompt": "prop.cocoon_arrival_door.prompt",
+          "event": "door:cocoon_arrival_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_workers_door",
+          "tag": "cocoon_workers_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -19.8,
+            "z": 56.55
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_workers_door.label",
+          "prompt": "prop.cocoon_workers_door.prompt",
+          "event": "door:cocoon_workers_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_table_1",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 46.7
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_table_1.label",
+          "prompt": "prop.cocoon_table_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_bench_1_1",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 45.660000000000004
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_1_1.label",
+          "prompt": "prop.cocoon_bench_1_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_bench_1_2",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 47.74
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_1_2.label",
+          "prompt": "prop.cocoon_bench_1_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_table_2",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 51.3
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_table_2.label",
+          "prompt": "prop.cocoon_table_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_bench_2_1",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 50.26
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_2_1.label",
+          "prompt": "prop.cocoon_bench_2_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_bench_2_2",
+          "type": "library",
+          "position": {
+            "x": -25,
+            "y": 0,
+            "z": 52.339999999999996
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_2_2.label",
+          "prompt": "prop.cocoon_bench_2_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_table_3",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 46.7
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_table_3.label",
+          "prompt": "prop.cocoon_table_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_bench_3_1",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 45.660000000000004
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_3_1.label",
+          "prompt": "prop.cocoon_bench_3_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_bench_3_2",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 47.74
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_3_2.label",
+          "prompt": "prop.cocoon_bench_3_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_table_4",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 51.3
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_table_4.label",
+          "prompt": "prop.cocoon_table_4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_bench_4_1",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 50.26
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_4_1.label",
+          "prompt": "prop.cocoon_bench_4_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_bench_4_2",
+          "type": "library",
+          "position": {
+            "x": -15,
+            "y": 0,
+            "z": 52.339999999999996
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_bench_4_2.label",
+          "prompt": "prop.cocoon_bench_4_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_notice",
+          "type": "library",
+          "position": {
+            "x": -11.5,
+            "y": 1,
+            "z": 39
+          },
+          "rotation": 0,
+          "w": 1.52,
+          "d": 0.24,
+          "h": 0.96,
+          "label": "prop.cocoon_notice.label",
+          "prompt": "prop.cocoon_notice.prompt",
+          "interactive": false,
+          "solid": false,
+          "kind": "coreweave_os_board"
+        },
+        {
+          "id": "cocoon_lounge_1",
+          "type": "library",
+          "position": {
+            "x": -10.3,
+            "y": 0,
+            "z": 40.2
+          },
+          "rotation": -1.5707963267948966,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_lounge_1.label",
+          "prompt": "prop.cocoon_lounge_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_lounge_2",
+          "type": "library",
+          "position": {
+            "x": -10.3,
+            "y": 0,
+            "z": 55.4
+          },
+          "rotation": -1.5707963267948966,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_lounge_2.label",
+          "prompt": "prop.cocoon_lounge_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_storage",
+          "type": "library",
+          "position": {
+            "x": -30.45,
+            "y": 0,
+            "z": 53.5
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_storage.label",
+          "prompt": "prop.cocoon_storage.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_lounge_shelf",
+          "type": "library",
+          "position": {
+            "x": -9.3,
+            "y": 0,
+            "z": 47.5
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_lounge_shelf.label",
+          "prompt": "prop.cocoon_lounge_shelf.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_sector_z_door",
+          "tag": "cocoon_sector_z_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -30.15,
+            "z": 47.2
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_sector_z_door.label",
+          "prompt": "prop.cocoon_sector_z_door.prompt",
+          "event": "door:cocoon_sector_z_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_dining_door",
+          "tag": "cocoon_dining_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -9.45,
+            "z": 42.4
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_dining_door.label",
+          "prompt": "prop.cocoon_dining_door.prompt",
+          "event": "door:cocoon_dining_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_cantina_door",
+          "tag": "cocoon_cantina_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -9.45,
+            "z": 52.7
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_cantina_door.label",
+          "prompt": "prop.cocoon_cantina_door.prompt",
+          "event": "door:cocoon_cantina_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_water_door",
+          "tag": "cocoon_water_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -30.15,
+            "z": 56.05
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_water_door.label",
+          "prompt": "prop.cocoon_water_door.prompt",
+          "event": "door:cocoon_water_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_heart_lift",
+          "type": "lift",
+          "tag": "cocoon_heart_lift",
+          "position": {
+            "x": -26.347,
+            "z": 38.267
+          },
+          "rotation": 0,
+          "w": 2.906,
+          "h": 2.131,
+          "d": 2.134,
+          "model": "assets/models/props/bulkhead-elevator.glb",
+          "scale": 0.31,
+          "anim": {
+            "actions": [
+              {
+                "name": "act1",
+                "clip": "BulkheadDoorSequence_baked",
+                "mode": "once"
+              }
+            ],
+            "press": "act1"
+          },
+          "label": "prop.cocoon_heart_lift.label",
+          "prompt": "prop.cocoon_heart_lift.prompt"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "cocoon_ilya_baranov",
+          "x": -16.8,
+          "z": 43.2,
+          "rot": 2.2,
+          "dialogue": "cocoon_ilya_baranov.hub",
+          "name": "npc.cocoon_ilya_baranov.name",
+          "routine": {
+            "role": "off-shift",
+            "speed": 0.85,
+            "delay": 8,
+            "points": [
+              {
+                "x": -16.8,
+                "z": 43.2,
+                "wait": 16,
+                "facing": 2.2,
+                "activity": "observe"
+              },
+              {
+                "x": -18.7,
+                "z": 43.8,
+                "wait": 12,
+                "facing": 3.141592653589793,
+                "activity": "observe"
+              },
+              {
+                "x": -18.7,
+                "z": 48.2,
+                "wait": 16,
+                "facing": -1.5707963267948966,
+                "activity": "observe"
+              }
+            ]
+          }
+        }
+      ],
+      "signage": [
+        {
+          "door": "cocoon_arrival_door",
+          "destination": "loc_corridor",
+          "label": "nav.cocoon.arrival",
+          "short": "nav.cocoon.arrival.short",
+          "subtitle": "nav.cocoon.arrival.subtitle"
+        },
+        {
+          "door": "cocoon_workers_door",
+          "destination": "loc_cocoon_workers",
+          "label": "nav.cocoon.workers",
+          "short": "nav.cocoon.workers.short",
+          "subtitle": "nav.cocoon.workers.subtitle"
+        },
+        {
+          "door": "cocoon_sector_z_door",
+          "destination": "loc_cocoon_sector_z",
+          "label": "nav.cocoon.sector_z",
+          "short": "nav.cocoon.sector_z.short",
+          "subtitle": "nav.cocoon.sector_z.subtitle"
+        },
+        {
+          "door": "cocoon_dining_door",
+          "destination": "loc_cocoon_dining",
+          "label": "nav.cocoon.dining",
+          "short": "nav.cocoon.dining.short",
+          "subtitle": "nav.cocoon.dining.subtitle"
+        },
+        {
+          "door": "cocoon_cantina_door",
+          "destination": "loc_cocoon_cantina",
+          "label": "nav.cocoon.cantina",
+          "short": "nav.cocoon.cantina.short",
+          "subtitle": "nav.cocoon.cantina.subtitle"
+        },
+        {
+          "door": "cocoon_water_door",
+          "destination": "loc_cocoon_water",
+          "label": "nav.cocoon.water",
+          "short": "nav.cocoon.water.short",
+          "subtitle": "nav.cocoon.water.subtitle"
+        },
+        {
+          "door": "cocoon_heart_lift",
+          "destination": "loc_heart_admin",
+          "label": "nav.cocoon.heart",
+          "short": "nav.cocoon.heart.short",
+          "subtitle": "nav.cocoon.heart.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_cocoon_workers",
+      "module": "cocoon",
+      "name": "room.loc_cocoon_workers.name",
+      "rect": {
+        "x": -19.8,
+        "z": 66.2,
+        "w": 22,
+        "d": 18
+      },
+      "h": 3.4,
+      "floor": "plate",
+      "spawn": {
+        "x": -19.8,
+        "z": 59.3,
+        "facing": 0
+      },
+      "light": {
+        "color": "#ffcb94",
+        "intensity": 0.72,
+        "ambient": {
+          "intensity": 0.29
+        },
+        "hemi": {
+          "intensity": 0.62
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.45
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.8
+        },
+        "exposure": 0.94
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_hub_door",
+          "tag": "cocoon_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -19.8,
+            "z": 57.85
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_hub_door.label",
+          "prompt": "prop.cocoon_hub_door.prompt",
+          "event": "door:cocoon_hub_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_berth_L1",
+          "type": "library",
+          "position": {
+            "x": -30,
+            "y": 0,
+            "z": 61.6
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_L1.label",
+          "prompt": "prop.cocoon_berth_L1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_L1",
+          "type": "library",
+          "position": {
+            "x": -30.45,
+            "y": 0,
+            "z": 59.675
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_L1.label",
+          "prompt": "prop.cocoon_locker_L1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_L1",
+          "type": "library",
+          "position": {
+            "x": -29.84,
+            "y": 0,
+            "z": 62.9
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_L1.label",
+          "prompt": "prop.cocoon_divider_L1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_L2",
+          "type": "library",
+          "position": {
+            "x": -30,
+            "y": 0,
+            "z": 65.4
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_L2.label",
+          "prompt": "prop.cocoon_berth_L2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_L2",
+          "type": "library",
+          "position": {
+            "x": -30.45,
+            "y": 0,
+            "z": 63.475
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_L2.label",
+          "prompt": "prop.cocoon_locker_L2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_L2",
+          "type": "library",
+          "position": {
+            "x": -29.84,
+            "y": 0,
+            "z": 66.7
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_L2.label",
+          "prompt": "prop.cocoon_divider_L2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_L3",
+          "type": "library",
+          "position": {
+            "x": -30,
+            "y": 0,
+            "z": 69.2
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_L3.label",
+          "prompt": "prop.cocoon_berth_L3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_L3",
+          "type": "library",
+          "position": {
+            "x": -30.45,
+            "y": 0,
+            "z": 67.275
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_L3.label",
+          "prompt": "prop.cocoon_locker_L3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_L3",
+          "type": "library",
+          "position": {
+            "x": -29.84,
+            "y": 0,
+            "z": 70.5
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_L3.label",
+          "prompt": "prop.cocoon_divider_L3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_L4",
+          "type": "library",
+          "position": {
+            "x": -30,
+            "y": 0,
+            "z": 73
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_L4.label",
+          "prompt": "prop.cocoon_berth_L4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_L4",
+          "type": "library",
+          "position": {
+            "x": -30.45,
+            "y": 0,
+            "z": 71.075
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_L4.label",
+          "prompt": "prop.cocoon_locker_L4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_berth_R1",
+          "type": "library",
+          "position": {
+            "x": -9.6,
+            "y": 0,
+            "z": 61.6
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_R1.label",
+          "prompt": "prop.cocoon_berth_R1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_R1",
+          "type": "library",
+          "position": {
+            "x": -9.15,
+            "y": 0,
+            "z": 59.675
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_R1.label",
+          "prompt": "prop.cocoon_locker_R1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_R1",
+          "type": "library",
+          "position": {
+            "x": -9.76,
+            "y": 0,
+            "z": 62.9
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_R1.label",
+          "prompt": "prop.cocoon_divider_R1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_R2",
+          "type": "library",
+          "position": {
+            "x": -9.6,
+            "y": 0,
+            "z": 65.4
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_R2.label",
+          "prompt": "prop.cocoon_berth_R2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_R2",
+          "type": "library",
+          "position": {
+            "x": -9.15,
+            "y": 0,
+            "z": 63.475
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_R2.label",
+          "prompt": "prop.cocoon_locker_R2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_R2",
+          "type": "library",
+          "position": {
+            "x": -9.76,
+            "y": 0,
+            "z": 66.7
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_R2.label",
+          "prompt": "prop.cocoon_divider_R2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_R3",
+          "type": "library",
+          "position": {
+            "x": -9.6,
+            "y": 0,
+            "z": 69.2
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_R3.label",
+          "prompt": "prop.cocoon_berth_R3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_R3",
+          "type": "library",
+          "position": {
+            "x": -9.15,
+            "y": 0,
+            "z": 67.275
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_R3.label",
+          "prompt": "prop.cocoon_locker_R3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_divider_R3",
+          "type": "library",
+          "position": {
+            "x": -9.76,
+            "y": 0,
+            "z": 70.5
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_divider_R3.label",
+          "prompt": "prop.cocoon_divider_R3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_berth_R4",
+          "type": "library",
+          "position": {
+            "x": -9.6,
+            "y": 0,
+            "z": 73
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_berth_R4.label",
+          "prompt": "prop.cocoon_berth_R4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_locker_R4",
+          "type": "library",
+          "position": {
+            "x": -9.15,
+            "y": 0,
+            "z": 71.075
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_locker_R4.label",
+          "prompt": "prop.cocoon_locker_R4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_dryshower",
+          "type": "glb",
+          "position": {
+            "x": -19.8,
+            "y": 0,
+            "z": 73.3
+          },
+          "rotation": 0,
+          "w": 1.117,
+          "d": 0.98,
+          "h": 2.1185,
+          "label": "prop.cocoon_dryshower.label",
+          "prompt": "prop.cocoon_dryshower.prompt",
+          "interactive": false,
+          "solid": true,
+          "url": "assets/models/props/cocon/dryshower-x9.glb",
+          "scale": 1
+        },
+        {
+          "id": "cocoon_wash_shelf",
+          "type": "library",
+          "position": {
+            "x": -18.1,
+            "y": 0,
+            "z": 73.4
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_wash_shelf.label",
+          "prompt": "prop.cocoon_wash_shelf.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_shift_seat",
+          "type": "library",
+          "position": {
+            "x": -21.7,
+            "y": 0,
+            "z": 71
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_shift_seat.label",
+          "prompt": "prop.cocoon_shift_seat.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_shift_counter",
+          "type": "library",
+          "position": {
+            "x": -21.7,
+            "y": 0,
+            "z": 69.6
+          },
+          "rotation": 0,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_shift_counter.label",
+          "prompt": "prop.cocoon_shift_counter.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "cocoon_lena_santos",
+          "x": -17.2,
+          "z": 60.1,
+          "rot": 1.8,
+          "dialogue": "cocoon_lena_santos.hub",
+          "name": "npc.cocoon_lena_santos.name",
+          "routine": {
+            "role": "residential-supervision",
+            "speed": 0.9,
+            "delay": 4,
+            "points": [
+              {
+                "x": -17.2,
+                "z": 60.1,
+                "wait": 19,
+                "facing": 1.8,
+                "activity": "work"
+              },
+              {
+                "x": -13,
+                "z": 64.7,
+                "wait": 12,
+                "facing": 1.5707963267948966,
+                "activity": "inspect"
+              },
+              {
+                "x": -12.2,
+                "z": 69.4,
+                "wait": 14,
+                "facing": 1.5707963267948966,
+                "activity": "observe"
+              },
+              {
+                "x": -19,
+                "z": 63,
+                "wait": 10,
+                "facing": 0,
+                "activity": "work"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cocoon_jun_park",
+          "x": -24.8,
+          "z": 70.7,
+          "rot": 0.7,
+          "dialogue": "cocoon_jun_park.hub",
+          "name": "npc.cocoon_jun_park.name",
+          "routine": {
+            "role": "residential-maintenance",
+            "speed": 0.8,
+            "delay": 7,
+            "points": [
+              {
+                "x": -24.8,
+                "z": 70.7,
+                "wait": 17,
+                "facing": 0.7,
+                "activity": "work"
+              },
+              {
+                "x": -24,
+                "z": 68.5,
+                "wait": 12,
+                "facing": -1.5707963267948966,
+                "activity": "inspect"
+              },
+              {
+                "x": -22.7,
+                "z": 72.4,
+                "wait": 18,
+                "facing": 1.5707963267948966,
+                "activity": "inspect"
+              }
+            ]
+          }
+        }
+      ],
+      "signage": [
+        {
+          "door": "cocoon_hub_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.return",
+          "short": "nav.cocoon.return.short",
+          "subtitle": "nav.cocoon.return.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_cocoon_sector_z",
+      "module": "cocoon",
+      "name": "room.loc_cocoon_sector_z.name",
+      "rect": {
+        "x": -41,
+        "z": 47.2,
+        "w": 20,
         "d": 14
       },
       "h": 3.2,
       "floor": "plate",
       "spawn": {
-        "x": 53,
-        "z": 27.5,
-        "facing": 0
+        "x": -33.2,
+        "z": 47.2,
+        "facing": -1.5707963267948966
       },
-      "objects": [],
+      "light": {
+        "color": "#ffd5b0",
+        "intensity": 0.7,
+        "ambient": {
+          "intensity": 0.29
+        },
+        "hemi": {
+          "intensity": 0.62
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.45
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.8
+        },
+        "exposure": 0.95
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_sector_z_hub_door",
+          "tag": "cocoon_sector_z_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -31.65,
+            "z": 47.2
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_sector_z_hub_door.label",
+          "prompt": "prop.cocoon_sector_z_hub_door.prompt",
+          "event": "door:cocoon_sector_z_hub_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_z_berth_L1",
+          "type": "library",
+          "position": {
+            "x": -50.2,
+            "y": 0,
+            "z": 43
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_z_berth_L1.label",
+          "prompt": "prop.cocoon_z_berth_L1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_z_locker_L1",
+          "type": "library",
+          "position": {
+            "x": -50.65,
+            "y": 0,
+            "z": 41.075
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_z_locker_L1.label",
+          "prompt": "prop.cocoon_z_locker_L1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_z_div_L1_1",
+          "type": "library",
+          "position": {
+            "x": -50.04,
+            "y": 0,
+            "z": 44.4
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_z_div_L1_1.label",
+          "prompt": "prop.cocoon_z_div_L1_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_z_berth_L2",
+          "type": "library",
+          "position": {
+            "x": -50.2,
+            "y": 0,
+            "z": 47
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_z_berth_L2.label",
+          "prompt": "prop.cocoon_z_berth_L2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_z_locker_L2",
+          "type": "library",
+          "position": {
+            "x": -50.65,
+            "y": 0,
+            "z": 45.075
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_z_locker_L2.label",
+          "prompt": "prop.cocoon_z_locker_L2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_z_div_L2_1",
+          "type": "library",
+          "position": {
+            "x": -50.04,
+            "y": 0,
+            "z": 48.4
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_z_div_L2_1.label",
+          "prompt": "prop.cocoon_z_div_L2_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_z_berth_L3",
+          "type": "library",
+          "position": {
+            "x": -50.2,
+            "y": 0,
+            "z": 51
+          },
+          "rotation": 1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_z_berth_L3.label",
+          "prompt": "prop.cocoon_z_berth_L3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_z_locker_L3",
+          "type": "library",
+          "position": {
+            "x": -50.65,
+            "y": 0,
+            "z": 49.075
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_z_locker_L3.label",
+          "prompt": "prop.cocoon_z_locker_L3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_z_berth_R1",
+          "type": "library",
+          "position": {
+            "x": -31.8,
+            "y": 0,
+            "z": 43
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_z_berth_R1.label",
+          "prompt": "prop.cocoon_z_berth_R1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_z_locker_R1",
+          "type": "library",
+          "position": {
+            "x": -31.35,
+            "y": 0,
+            "z": 41.075
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_z_locker_R1.label",
+          "prompt": "prop.cocoon_z_locker_R1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_z_div_R1_1",
+          "type": "library",
+          "position": {
+            "x": -31.96,
+            "y": 0,
+            "z": 44.55
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_z_div_R1_1.label",
+          "prompt": "prop.cocoon_z_div_R1_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_z_div_R1_2",
+          "type": "library",
+          "position": {
+            "x": -31.96,
+            "y": 0,
+            "z": 49.675
+          },
+          "rotation": 0,
+          "w": 1.75,
+          "d": 0.16,
+          "h": 2.2,
+          "label": "prop.cocoon_z_div_R1_2.label",
+          "prompt": "prop.cocoon_z_div_R1_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_privacy"
+        },
+        {
+          "id": "cocoon_z_berth_R2",
+          "type": "library",
+          "position": {
+            "x": -31.8,
+            "y": 0,
+            "z": 51
+          },
+          "rotation": -1.5707963267948966,
+          "w": 2.35,
+          "d": 1.24,
+          "h": 1.74,
+          "label": "prop.cocoon_z_berth_R2.label",
+          "prompt": "prop.cocoon_z_berth_R2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_berth_shell"
+        },
+        {
+          "id": "cocoon_z_locker_R2",
+          "type": "library",
+          "position": {
+            "x": -31.35,
+            "y": 0,
+            "z": 49.075
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_z_locker_R2.label",
+          "prompt": "prop.cocoon_z_locker_R2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_z_common_seat",
+          "type": "library",
+          "position": {
+            "x": -41,
+            "y": 0,
+            "z": 53
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_z_common_seat.label",
+          "prompt": "prop.cocoon_z_common_seat.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_z_common_counter",
+          "type": "library",
+          "position": {
+            "x": -41,
+            "y": 0,
+            "z": 41.2
+          },
+          "rotation": 0,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_z_common_counter.label",
+          "prompt": "prop.cocoon_z_common_counter.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        }
+      ],
       "npcs": [],
-      "light": "amber",
-      "access": 1
+      "signage": [
+        {
+          "door": "cocoon_sector_z_hub_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.sector_z.return",
+          "short": "nav.cocoon.sector_z.return.short",
+          "subtitle": "nav.cocoon.sector_z.return.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_cocoon_dining",
+      "module": "cocoon",
+      "name": "room.loc_cocoon_dining.name",
+      "rect": {
+        "x": -0.6,
+        "z": 42.4,
+        "w": 16,
+        "d": 10
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -6.4,
+        "z": 42.4,
+        "facing": 1.5707963267948966
+      },
+      "light": {
+        "color": "#ffe2bd",
+        "intensity": 0.85,
+        "ambient": {
+          "intensity": 0.27
+        },
+        "hemi": {
+          "intensity": 0.68
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.54
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.9
+        },
+        "exposure": 1
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_dining_hub_door",
+          "tag": "cocoon_dining_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -7.95,
+            "z": 42.4
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_dining_hub_door.label",
+          "prompt": "prop.cocoon_dining_hub_door.prompt",
+          "event": "door:cocoon_dining_hub_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_dining_table_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 39.8
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_dining_table_1.label",
+          "prompt": "prop.cocoon_dining_table_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_dining_bench_1_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 38.76
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_1_1.label",
+          "prompt": "prop.cocoon_dining_bench_1_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_bench_1_2",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 40.84
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_1_2.label",
+          "prompt": "prop.cocoon_dining_bench_1_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_table_2",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 39.8
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_dining_table_2.label",
+          "prompt": "prop.cocoon_dining_table_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_dining_bench_2_1",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 38.76
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_2_1.label",
+          "prompt": "prop.cocoon_dining_bench_2_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_bench_2_2",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 40.84
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_2_2.label",
+          "prompt": "prop.cocoon_dining_bench_2_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_table_3",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 44.8
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_dining_table_3.label",
+          "prompt": "prop.cocoon_dining_table_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_dining_bench_3_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 43.76
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_3_1.label",
+          "prompt": "prop.cocoon_dining_bench_3_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_bench_3_2",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 45.84
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_3_2.label",
+          "prompt": "prop.cocoon_dining_bench_3_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_table_4",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 44.8
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_dining_table_4.label",
+          "prompt": "prop.cocoon_dining_table_4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_dining_bench_4_1",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 43.76
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_4_1.label",
+          "prompt": "prop.cocoon_dining_bench_4_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dining_bench_4_2",
+          "type": "library",
+          "position": {
+            "x": 0.3,
+            "y": 0,
+            "z": 45.84
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_dining_bench_4_2.label",
+          "prompt": "prop.cocoon_dining_bench_4_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_dispenser_1",
+          "type": "library",
+          "position": {
+            "x": 6.55,
+            "y": 0.81,
+            "z": 40
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.98,
+          "d": 0.68,
+          "h": 1.62,
+          "label": "prop.cocoon_dispenser_1.label",
+          "prompt": "prop.cocoon_dispenser_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "supply_dispenser"
+        },
+        {
+          "id": "cocoon_dispenser_2",
+          "type": "library",
+          "position": {
+            "x": 6.55,
+            "y": 0.81,
+            "z": 45
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.98,
+          "d": 0.68,
+          "h": 1.62,
+          "label": "prop.cocoon_dispenser_2.label",
+          "prompt": "prop.cocoon_dispenser_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "supply_dispenser"
+        },
+        {
+          "id": "cocoon_ration_counter",
+          "type": "library",
+          "position": {
+            "x": 4.8,
+            "y": 0,
+            "z": 42.4
+          },
+          "rotation": -1.5707963267948966,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_ration_counter.label",
+          "prompt": "prop.cocoon_ration_counter.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "cocoon_nadia_volkova",
+          "x": 6,
+          "z": 42.4,
+          "rot": -1.5707963267948966,
+          "dialogue": "cocoon_nadia_volkova.hub",
+          "name": "npc.cocoon_nadia_volkova.name",
+          "routine": {
+            "role": "ration-service",
+            "speed": 0.72,
+            "delay": 6,
+            "points": [
+              {
+                "x": 6,
+                "z": 42.4,
+                "wait": 20,
+                "facing": -1.5707963267948966,
+                "activity": "work"
+              },
+              {
+                "x": 6,
+                "z": 41.5,
+                "wait": 11,
+                "facing": 0,
+                "activity": "inspect"
+              },
+              {
+                "x": 6,
+                "z": 43.5,
+                "wait": 14,
+                "facing": 3.141592653589793,
+                "activity": "inspect"
+              }
+            ]
+          }
+        }
+      ],
+      "signage": [
+        {
+          "door": "cocoon_dining_hub_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.dining.return",
+          "short": "nav.cocoon.dining.return.short",
+          "subtitle": "nav.cocoon.dining.return.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_cocoon_cantina",
+      "module": "cocoon",
+      "name": "room.loc_cocoon_cantina.name",
+      "rect": {
+        "x": -0.6,
+        "z": 52.7,
+        "w": 16,
+        "d": 10
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -6.4,
+        "z": 52.7,
+        "facing": 1.5707963267948966
+      },
+      "light": {
+        "color": "#ffc291",
+        "intensity": 0.67,
+        "ambient": {
+          "intensity": 0.27
+        },
+        "hemi": {
+          "intensity": 0.68
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.54
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.9
+        },
+        "exposure": 0.91
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_cantina_hub_door",
+          "tag": "cocoon_cantina_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -7.95,
+            "z": 52.7
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_cantina_hub_door.label",
+          "prompt": "prop.cocoon_cantina_hub_door.prompt",
+          "event": "door:cocoon_cantina_hub_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_cantina_table_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 50
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_cantina_table_1.label",
+          "prompt": "prop.cocoon_cantina_table_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_cantina_bench_1_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 48.96
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_1_1.label",
+          "prompt": "prop.cocoon_cantina_bench_1_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_bench_1_2",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 51.04
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_1_2.label",
+          "prompt": "prop.cocoon_cantina_bench_1_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_table_2",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 55.1
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_cantina_table_2.label",
+          "prompt": "prop.cocoon_cantina_table_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_cantina_bench_2_1",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 54.06
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_2_1.label",
+          "prompt": "prop.cocoon_cantina_bench_2_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_bench_2_2",
+          "type": "library",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": 56.14
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_2_2.label",
+          "prompt": "prop.cocoon_cantina_bench_2_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_table_3",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 55.1
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_cantina_table_3.label",
+          "prompt": "prop.cocoon_cantina_table_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        },
+        {
+          "id": "cocoon_cantina_bench_3_1",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 54.06
+          },
+          "rotation": 0,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_3_1.label",
+          "prompt": "prop.cocoon_cantina_bench_3_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_bench_3_2",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 56.14
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_cantina_bench_3_2.label",
+          "prompt": "prop.cocoon_cantina_bench_3_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        },
+        {
+          "id": "cocoon_cantina_chair_1",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 48.95
+          },
+          "rotation": 0,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.cocoon_cantina_chair_1.label",
+          "prompt": "prop.cocoon_cantina_chair_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "cocoon_cantina_chair_2",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 51.05
+          },
+          "rotation": 3.141592653589793,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.cocoon_cantina_chair_2.label",
+          "prompt": "prop.cocoon_cantina_chair_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "cocoon_cantina_chair_3",
+          "type": "library",
+          "position": {
+            "x": 2.1,
+            "y": 0,
+            "z": 50
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.cocoon_cantina_chair_3.label",
+          "prompt": "prop.cocoon_cantina_chair_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "cocoon_cantina_chair_4",
+          "type": "library",
+          "position": {
+            "x": -1.3,
+            "y": 0,
+            "z": 50
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.52,
+          "d": 0.55,
+          "h": 0.9,
+          "label": "prop.cocoon_cantina_chair_4.label",
+          "prompt": "prop.cocoon_cantina_chair_4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_chair"
+        },
+        {
+          "id": "cocoon_cantina_bar_1",
+          "type": "library",
+          "position": {
+            "x": 5,
+            "y": 0,
+            "z": 50.6
+          },
+          "rotation": -1.5707963267948966,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_cantina_bar_1.label",
+          "prompt": "prop.cocoon_cantina_bar_1.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        },
+        {
+          "id": "cocoon_cantina_bar_2",
+          "type": "library",
+          "position": {
+            "x": 5,
+            "y": 0,
+            "z": 52.5
+          },
+          "rotation": -1.5707963267948966,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_cantina_bar_2.label",
+          "prompt": "prop.cocoon_cantina_bar_2.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        },
+        {
+          "id": "cocoon_cantina_bar_3",
+          "type": "library",
+          "position": {
+            "x": 5,
+            "y": 0,
+            "z": 53.85
+          },
+          "rotation": -1.5707963267948966,
+          "w": 0.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_cantina_bar_3.label",
+          "prompt": "prop.cocoon_cantina_bar_3.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter_corner"
+        },
+        {
+          "id": "cocoon_cantina_table_4",
+          "type": "library",
+          "position": {
+            "x": 0.4,
+            "y": 0,
+            "z": 50
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.9,
+          "h": 0.78,
+          "label": "prop.cocoon_cantina_table_4.label",
+          "prompt": "prop.cocoon_cantina_table_4.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_table"
+        }
+      ],
+      "npcs": [],
+      "signage": [
+        {
+          "door": "cocoon_cantina_hub_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.cantina.return",
+          "short": "nav.cocoon.cantina.return.short",
+          "subtitle": "nav.cocoon.cantina.return.subtitle"
+        }
+      ]
+    },
+    {
+      "id": "loc_cocoon_water",
+      "module": "cocoon",
+      "name": "room.loc_cocoon_water.name",
+      "rect": {
+        "x": -38,
+        "z": 59.8,
+        "w": 14,
+        "d": 10
+      },
+      "h": 3.2,
+      "floor": "plate",
+      "spawn": {
+        "x": -33.2,
+        "z": 56.05,
+        "facing": -1.5707963267948966
+      },
+      "light": {
+        "color": "#d4e4eb",
+        "intensity": 0.77,
+        "ambient": {
+          "intensity": 0.26
+        },
+        "hemi": {
+          "intensity": 0.62
+        },
+        "strips": {
+          "on": true,
+          "intensity": 0.52
+        },
+        "warm": {
+          "on": true,
+          "scale": 0.5
+        },
+        "exposure": 0.94
+      },
+      "access": 1,
+      "objects": [
+        {
+          "id": "cocoon_water_hub_door",
+          "tag": "cocoon_water_hub_door",
+          "type": "door",
+          "w": 1.2,
+          "h": 2.4,
+          "position": {
+            "x": -31.65,
+            "z": 56.05
+          },
+          "rotation": 0,
+          "label": "prop.cocoon_water_hub_door.label",
+          "prompt": "prop.cocoon_water_hub_door.prompt",
+          "event": "door:cocoon_water_hub_door",
+          "show_if": []
+        },
+        {
+          "id": "cocoon_water_panel_a",
+          "type": "library",
+          "position": {
+            "x": -41.2,
+            "y": 0,
+            "z": 55.6
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.76,
+          "h": 1.8,
+          "label": "prop.cocoon_water_panel_a.label",
+          "prompt": "prop.cocoon_water_panel_a.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_water_distribution"
+        },
+        {
+          "id": "cocoon_water_panel_b",
+          "type": "library",
+          "position": {
+            "x": -38.1,
+            "y": 0,
+            "z": 55.6
+          },
+          "rotation": 0,
+          "w": 2.4,
+          "d": 0.76,
+          "h": 1.8,
+          "label": "prop.cocoon_water_panel_b.label",
+          "prompt": "prop.cocoon_water_panel_b.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_water_distribution"
+        },
+        {
+          "id": "cocoon_water_service",
+          "type": "library",
+          "position": {
+            "x": -44.1,
+            "y": 0,
+            "z": 60
+          },
+          "rotation": 1.5707963267948966,
+          "w": 1.8,
+          "d": 0.8,
+          "h": 1.1,
+          "label": "prop.cocoon_water_service.label",
+          "prompt": "prop.cocoon_water_service.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_counter"
+        },
+        {
+          "id": "cocoon_water_storage",
+          "type": "library",
+          "position": {
+            "x": -44.1,
+            "y": 0,
+            "z": 62.3
+          },
+          "rotation": 1.5707963267948966,
+          "w": 0.9,
+          "d": 0.55,
+          "h": 1.96,
+          "label": "prop.cocoon_water_storage.label",
+          "prompt": "prop.cocoon_water_storage.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_locker"
+        },
+        {
+          "id": "cocoon_water_bench",
+          "type": "library",
+          "position": {
+            "x": -38.7,
+            "y": 0,
+            "z": 63.6
+          },
+          "rotation": 3.141592653589793,
+          "w": 1.42,
+          "d": 0.55,
+          "h": 0.89,
+          "label": "prop.cocoon_water_bench.label",
+          "prompt": "prop.cocoon_water_bench.prompt",
+          "interactive": false,
+          "solid": true,
+          "kind": "cocoon_bench"
+        }
+      ],
+      "npcs": [],
+      "signage": [
+        {
+          "door": "cocoon_water_hub_door",
+          "destination": "loc_cocoon_hub",
+          "label": "nav.cocoon.water.return",
+          "short": "nav.cocoon.water.return.short",
+          "subtitle": "nav.cocoon.water.return.subtitle"
+        }
+      ]
     }
   ]
 }

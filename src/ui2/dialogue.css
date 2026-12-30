@@ -43,6 +43,8 @@
   width:100%;height:100%;object-fit:cover;display:block;
   filter:saturate(.85) contrast(1.05);
 }
+/* портрет UNI-7 в полный рост: в квадрат берём верх, а не середину фигуры */
+#dlg .dlg-face[data-portrait="uni"]{object-position:top center}
 #dlg .dlg-mask{
   width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   position:relative;z-index:1;
@@ -121,6 +123,25 @@
 #dlg .choice.locked .req{color:#ff9d7a}
 #dlg .choice.check:not(.locked){border-left-color:rgba(255,180,87,.6)}
 
+/* Уже выбранный повторяемый вариант: приглушён, но доступен. */
+#dlg .choice.picked{
+  color:var(--dim);
+  border-left-color:rgba(111,227,255,.12);
+  background:rgba(8,16,26,.35);
+}
+#dlg .choice.picked:hover,#dlg .choice.picked:focus-visible{
+  color:var(--ink);
+  border-left-color:var(--cyan);
+  background:rgba(16,32,48,.72);
+  transform:translateX(3px);
+}
+#dlg .choice.picked kbd{opacity:.6}
+#dlg .choice__seen{
+  margin-left:auto;flex:none;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(167,184,204,.55);
+}
+
 /* ── кнопки ── */
 #dlg .dlg-btns{display:flex;gap:8px;justify-content:flex-end;padding:0 12px 12px;flex:none}
 
@@ -134,4 +155,23 @@
 }
 @media (prefers-reduced-motion:reduce){
   #dlg .dlg-text::after{animation:none}
+}
+
+.choice--topic { border-left-color:var(--cyan); }
+.choice__topic-arrow { color:var(--cyan); font-size:19px; margin-left:auto; line-height:1; }
+
+
+#dlg .choice--topic.picked .choice__topic-arrow{color:var(--dim)}
+
+
+/* Keep the actors/furniture in the visible shot without hiding long choices.
+   The default sheet and small-screen layout remain unchanged. */
+@media(min-width:1000px) and (min-height:650px){
+  #dlg.arrival-staged{width:min(740px,94vw);max-height:min(43vh,420px);bottom:16px}
+  #dlg.arrival-staged .dlg-head{padding:8px 14px;gap:12px}
+  #dlg.arrival-staged .dlg-portrait{width:45px;height:45px}
+  #dlg.arrival-staged .dlg-text{min-height:42px;max-height:19vh;padding:8px 14px 5px}
+  #dlg.arrival-staged .dlg-choices{padding:5px 10px 7px}
+  #dlg.arrival-staged .choice{padding:6px 10px}
+  #dlg.arrival-staged .dlg-btns{padding:0 10px 8px}
 }

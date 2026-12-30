@@ -1,9 +1,12 @@
 {
   "_comment": "боевые числа: правила, оружие, броня, враги, способности. Код только читает.",
   "rules": {
+    "statusResistBase": 10,
     "apPerTurn": 6,
     "apPerMeter": 1,
     "attackAp": 2,
+    "ventAp": 1,
+    "fleeRadius": 14,
     "hitBase": 12,
     "critRoll": 20,
     "fumbleRoll": 1,
@@ -24,9 +27,16 @@
     "reviveAp": 2,
     "reviveHpPercent": 30,
     "gridCellM": 1,
+    "hazardStatuses": {
+      "fire": "burning",
+      "acid": "toxin",
+      "electric": "overloaded",
+      "steam": "disoriented"
+    },
     "initiativeDice": "1d4",
     "handsFree": 2,
-    "swapWeaponAp": 1,
+    "swapWeaponAp": 0,
+    "reserveSwapAp": 1,
     "defaultDamageType": "kinetic",
     "pierceRule": "pierce: true — выстрел игнорирует укрытие цели (dcCover = 0), dr брони остаётся",
     "durationRule": "debuff длится до конца следующего хода цели; buff на себя — до конца следующего хода атакующего",
@@ -36,61 +46,992 @@
     "_comment": "Реплики боя: события и приоритеты. Тексты - lang/ru/combat.json -> combat.bark.<voice>.<event>[.<n>]; голос юнита - type врага или id героя, запасной - common. cooldownRounds - пауза между репликами одного юнита, раунды; в одном ходу событие с большим priority перебивает меньшее.",
     "cooldownRounds": 2,
     "events": {
-      "hurt": { "priority": 1, "minDamage": 3 },
-      "kill": { "priority": 2 },
-      "cover": { "priority": 3 },
-      "overwatch": { "priority": 4 },
-      "low": { "priority": 5, "hpPct": 30 },
-      "surrounded": { "priority": 6, "enemiesNear": 2 },
-      "retreat": { "priority": 7 },
-      "allyDown": { "priority": 8 }
+      "hurt": {
+        "priority": 1,
+        "minDamage": 3
+      },
+      "kill": {
+        "priority": 2
+      },
+      "cover": {
+        "priority": 3
+      },
+      "overwatch": {
+        "priority": 4
+      },
+      "low": {
+        "priority": 5,
+        "hpPct": 30
+      },
+      "surrounded": {
+        "priority": 6,
+        "enemiesNear": 2
+      },
+      "retreat": {
+        "priority": 7
+      },
+      "allyDown": {
+        "priority": 8
+      }
     }
   },
   "ai": {
     "_comment": "Профили ИИ: веса решений (aggression, caution, focus), порог отступления и идеальная дистанция. Тактики врагов остаются в enemies.<type>.tactic; код решений - src/combat/ai.js.",
+    "roles": {
+      "assault": {
+        "rangeFraction": 0.35,
+        "damage": 1.25,
+        "control": 0.85,
+        "support": 0.6,
+        "defense": 0.5,
+        "risk": 0.7,
+        "combo": 0.85,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 24,
+        "move": 1.3,
+        "stationary": 0,
+        "finishBias": 1.2,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1.15,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1.4
+      },
+      "shooter": {
+        "rangeFraction": 0.7,
+        "damage": 1.2,
+        "control": 0.85,
+        "support": 0.7,
+        "defense": 1,
+        "risk": 0.9,
+        "combo": 0.8,
+        "focus": 1,
+        "ability": 1,
+        "retreatHpPct": 30,
+        "move": 0.9,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.5,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "sniper": {
+        "rangeFraction": 0.95,
+        "damage": 1.5,
+        "control": 0.8,
+        "support": 0.5,
+        "defense": 0.8,
+        "risk": 1.2,
+        "combo": 0.85,
+        "focus": 1.1,
+        "ability": 1.1,
+        "retreatHpPct": 28,
+        "move": 1.05,
+        "stationary": 0,
+        "finishBias": 1.2,
+        "finishHpPct": 30,
+        "apEfficiency": 0.15,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1.5,
+        "controlBias": 1,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 2.1,
+        "mobilitySkillBias": 1
+      },
+      "tank": {
+        "rangeFraction": 0.4,
+        "damage": 0.75,
+        "control": 1.25,
+        "support": 0.9,
+        "defense": 1.7,
+        "risk": 0.65,
+        "combo": 1,
+        "focus": 1.1,
+        "ability": 1,
+        "retreatHpPct": 40,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1.4,
+        "positiveCombo": 1,
+        "buffBias": 1.5,
+        "healAtPct": 75,
+        "medkitAtPct": 45,
+        "healEmergencyPct": 45,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "medic": {
+        "rangeFraction": 0.65,
+        "damage": 0.7,
+        "control": 1,
+        "support": 1.8,
+        "defense": 1.1,
+        "risk": 1.2,
+        "combo": 0.8,
+        "focus": 0.65,
+        "ability": 1.15,
+        "retreatHpPct": 38,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 0.3,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1.65,
+        "buffBias": 1.3,
+        "healAtPct": 88,
+        "medkitAtPct": 55,
+        "healEmergencyPct": 50,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "engineer": {
+        "rangeFraction": 0.7,
+        "damage": 0.85,
+        "control": 1.5,
+        "support": 0.8,
+        "defense": 1,
+        "risk": 1.05,
+        "combo": 1.8,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 32,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1.45,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1.2,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1.3,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "support": {
+        "rangeFraction": 0.75,
+        "damage": 0.8,
+        "control": 1.1,
+        "support": 1.6,
+        "defense": 1.15,
+        "risk": 1.2,
+        "combo": 1.1,
+        "focus": 0.8,
+        "ability": 1.1,
+        "retreatHpPct": 35,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 0.4,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 2.2,
+        "buffBias": 2,
+        "healAtPct": 80,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "stationary": {
+        "rangeFraction": 0.8,
+        "damage": 1.15,
+        "control": 1,
+        "support": 0.5,
+        "defense": 1,
+        "risk": 1,
+        "combo": 0.9,
+        "focus": 1,
+        "ability": 1,
+        "retreatHpPct": 20,
+        "move": 0,
+        "stationary": 1,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1,
+        "buffBias": 1.5,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1.6,
+        "mobilitySkillBias": 0
+      },
+      "flanker": {
+        "rangeFraction": 0.55,
+        "damage": 1.15,
+        "control": 1,
+        "support": 0.65,
+        "defense": 0.7,
+        "risk": 0.85,
+        "combo": 1,
+        "focus": 1.2,
+        "ability": 1,
+        "retreatHpPct": 24,
+        "move": 1.25,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1.4
+      },
+      "surround": {
+        "rangeFraction": 0.7,
+        "damage": 1.2,
+        "control": 1.15,
+        "support": 0.7,
+        "defense": 1,
+        "risk": 0.9,
+        "combo": 1.2,
+        "focus": 1.15,
+        "ability": 1,
+        "retreatHpPct": 30,
+        "move": 0.9,
+        "stationary": 0,
+        "formation": 1.5,
+        "teamplay": 1,
+        "groupRadiusCells": 5,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1.15,
+        "controlBias": 1.25,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "controller": {
+        "rangeFraction": 0.7,
+        "damage": 0.7,
+        "control": 1.75,
+        "support": 0.8,
+        "defense": 1,
+        "risk": 1.05,
+        "combo": 1.2,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 32,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.5,
+        "stunBias": 2.2,
+        "dotBias": 1,
+        "markBias": 0.65,
+        "controlBias": 1.8,
+        "positiveCombo": 1.2,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1.3,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "catalyst": {
+        "rangeFraction": 0.7,
+        "damage": 0.8,
+        "control": 1.2,
+        "support": 0.8,
+        "defense": 1,
+        "risk": 1.05,
+        "combo": 3.0,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 32,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1.2,
+        "dotBias": 1.7,
+        "markBias": 1.5,
+        "controlBias": 1,
+        "positiveCombo": 2.0,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1.3,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "observer": {
+        "rangeFraction": 0.85,
+        "damage": 0.75,
+        "control": 1.1,
+        "support": 1.0,
+        "defense": 1.15,
+        "risk": 1.2,
+        "combo": 1.6,
+        "focus": 0.8,
+        "ability": 1.1,
+        "retreatHpPct": 35,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 0.25,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 0.5,
+        "dotBias": 1,
+        "markBias": 3.1,
+        "controlBias": 0.75,
+        "positiveCombo": 2.2,
+        "buffBias": 1.3,
+        "healAtPct": 80,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "disruptor": {
+        "rangeFraction": 0.7,
+        "damage": 0.85,
+        "control": 1.35,
+        "support": 0.8,
+        "defense": 1,
+        "risk": 1.05,
+        "combo": 1.3,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 32,
+        "move": 1,
+        "stationary": 0,
+        "finishBias": 1,
+        "finishHpPct": 30,
+        "apEfficiency": 0.1,
+        "stunBias": 1.65,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1,
+        "positiveCombo": 1.2,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 2.2,
+        "minAreaTargets": 2,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1
+      },
+      "feral": {
+        "rangeFraction": 0.35,
+        "damage": 1.45,
+        "control": 0.7,
+        "support": 0,
+        "defense": 0.25,
+        "risk": 0.5,
+        "combo": 0.85,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 0,
+        "move": 1.3,
+        "stationary": 0,
+        "finishBias": 0.7,
+        "finishHpPct": 30,
+        "apEfficiency": 0.25,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 1,
+        "controlBias": 1.15,
+        "positiveCombo": 1,
+        "buffBias": 0,
+        "healAtPct": 75,
+        "medkitAtPct": 0,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 2.0
+      },
+      "finisher": {
+        "rangeFraction": 0.35,
+        "damage": 1.25,
+        "control": 0.7,
+        "support": 0.6,
+        "defense": 0.5,
+        "risk": 0.7,
+        "combo": 0.85,
+        "focus": 1,
+        "ability": 1.15,
+        "retreatHpPct": 24,
+        "move": 1.3,
+        "stationary": 0,
+        "finishBias": 3.0,
+        "finishHpPct": 45,
+        "apEfficiency": 0.7,
+        "stunBias": 1,
+        "dotBias": 1,
+        "markBias": 0.7,
+        "controlBias": 1.15,
+        "positiveCombo": 1,
+        "buffBias": 1,
+        "healAtPct": 75,
+        "medkitAtPct": 30,
+        "healEmergencyPct": 35,
+        "areaBias": 1,
+        "minAreaTargets": 1,
+        "stillSkillBias": 1,
+        "mobilitySkillBias": 1.2
+      }
+    },
+    "roleByType": {
+      "drone": "observer",
+      "revisor": "controller",
+      "guard": "assault",
+      "renn": "finisher",
+      "curator": "controller",
+      "boss": "tank",
+      "ares_droid": "shooter",
+      "ares_droid_low": "shooter",
+      "helios_me": "shooter",
+      "helios_mix": "sniper",
+      "test_subject": "shooter",
+      "crimson_soldier": "surround",
+      "neon_assault": "assault",
+      "sentinel": "sniper",
+      "saboteur": "disruptor",
+      "beast": "feral",
+      "turret": "stationary",
+      "korda_leader": "tank",
+      "korda_thug": "assault",
+      "warehouse_worker": "assault",
+      "warehouse_smuggler": "shooter"
+    },
     "defaultProfile": "normal",
+    "buffValues": {
+      "_comment": "оценка баффов (ai.js: buffValue) в единицах ожидаемого урона: вероятность, что враг войдёт в сектор дежурства; ценность бесплатного баффа",
+      "overwatchChance": 0.4,
+      "freeBuff": 1
+    },
     "profiles": {
-      "easy": { "aggression": 0.8, "caution": 0.8, "focus": 0.7, "retreatHpPct": 20, "mistakeChance": 0.2, "idealRange": 4 },
-      "normal": { "aggression": 1, "caution": 1, "focus": 1, "retreatHpPct": 30, "mistakeChance": 0, "idealRange": 3 },
-      "hard": { "aggression": 1.2, "caution": 1.2, "focus": 1.3, "retreatHpPct": 40, "mistakeChance": 0, "idealRange": 3 }
+      "easy": {
+        "aggression": 0.8,
+        "caution": 0.8,
+        "focus": 0.7,
+        "retreatHpPct": 20,
+        "mistakeChance": 0.2,
+        "idealRange": 4
+      },
+      "normal": {
+        "aggression": 1,
+        "caution": 1,
+        "focus": 1,
+        "retreatHpPct": 30,
+        "mistakeChance": 0,
+        "idealRange": 3
+      },
+      "hard": {
+        "aggression": 1.2,
+        "caution": 1.2,
+        "focus": 1.3,
+        "retreatHpPct": 40,
+        "mistakeChance": 0,
+        "idealRange": 3
+      }
+    },
+    "tactics": {
+      "_comment": "Поправки поведения на тактику поверх профиля: те же поля, что у профиля.",
+      "rush": {
+        "aggression": 1.3,
+        "idealRange": 1.5
+      },
+      "cover": {
+        "caution": 1.4
+      },
+      "flank": {
+        "focus": 1.2,
+        "idealRange": 2
+      },
+      "hold": {
+        "caution": 1.2,
+        "aggression": 0.7
+      },
+      "support": {
+        "focus": 0.8
+      },
+      "disable": {
+        "focus": 1.3
+      },
+      "retreat": {
+        "caution": 1.5,
+        "retreatHpPct": 45
+      },
+      "surround": {
+        "focus": 1.3
+      }
+    },
+    "squads": {
+      "surround": {
+        "size": 4,
+        "mode": "cohesive",
+        "sharedWeights": {
+          "mark": 1.5,
+          "control": 1.7,
+          "damage": 1,
+          "formation": 1
+        },
+        "slots": [
+          "unit",
+          "unit",
+          "unit",
+          "unit"
+        ]
+      }
     }
   },
   "progression": {
     "levelsInAct1": 8,
-    "abilitiesAtStart": 5,
+    "abilitiesAtStart": 0,
     "abilitiesPerAct": 0,
     "_note": "в акте 1 все способности класса выдаются сразу (сейчас до четырёх); уровни дают HP и характеристики; новые способности — со второго акта"
   },
   "hero": {
     "_comment": "здоровье и инициатива героя скалируются от характеристик",
     "targetClass": "organic",
-    "hpBase": 30,
-    "hpPerBody": 10,
+    "hpBase": 14,
+    "hpPerBody": 4,
+    "hpPerHighest": 2,
+    "hpPerLevel": 1,
     "initiativeBase": 2,
     "attrDefault": 2,
     "attrClass": 4
   },
   "statuses": {
-    "pinned": { "name": "t.combat.status.pinned", "effect": "не может двигаться, −2 к попаданию", "duration": "до конца следующего хода цели", "turns": 1, "move": false, "acc": -2 },
-    "marked": { "name": "t.combat.status.marked", "effect": "+2 к попаданию по цели от всех союзников", "duration": "2 хода цели", "turns": 2, "accAgainst": 2 },
-    "stim": { "name": "t.combat.status.stim", "effect": "+1 AP на следующий ход", "duration": "один ход", "turns": 1, "ap": 1 },
-    "scout": { "name": "t.combat.status.scout", "effect": "обзор +12 м, игнорирует укрытие при выборе цели", "duration": "1 ход", "turns": 1, "vision": 12, "ignoreCover": true },
-    "aimed": { "name": "t.combat.status.aimed", "effect": "бонус к попаданию", "duration": "один ход", "turns": 1 },
-    "stunned": { "name": "t.combat.status.stunned", "effect": "теряет очки действия", "duration": "один ход", "turns": 1, "skipTurn": true, "ap": 0 },
-    "noCover": { "name": "t.combat.status.noCover", "effect": "укрытие снято", "duration": "до конца хода цели", "turns": 1, "ignoreCover": true },
-    "bleeding": { "name": "t.combat.status.bleeding", "effect": "−2 HP в начале хода цели", "duration": "2 хода цели", "turns": 2, "targetClass": "organic", "hpPerTurn": -2, "tick": "startOfTargetTurn", "stack": "refresh" },
-    "toxin": { "name": "t.combat.status.toxin", "effect": "−2 HP в начале хода цели, −1 к попаданию", "duration": "2 хода цели", "turns": 2, "targetClass": "organic", "hpPerTurn": -2, "acc": -1, "tick": "startOfTargetTurn", "stack": "refresh" },
-    "exposed": { "name": "t.combat.status.exposed", "effect": "−2 к защите цели", "duration": "один ход", "turns": 1, "def": -2, "stack": "refresh" },
-    "disoriented": { "name": "t.combat.status.disoriented", "effect": "−2 к попаданию", "duration": "один ход", "turns": 1, "acc": -2, "move": true, "stack": "refresh" },
-    "overloaded": { "name": "t.combat.status.overloaded", "effect": "−1 AP на ход", "duration": "один ход", "turns": 1, "targetClass": "mechanical", "ap": -1, "stack": "refresh" },
-    "overwatch": { "name": "t.combat.status.overwatch", "effect": "заряд выстрела по движущемуся врагу в зоне видимости и дальности оружия", "duration": "до конца следующего своего хода", "turns": 1, "reaction": "enemyMove" },
-    "provoked": { "name": "t.combat.status.provoked", "effect": "обязан атаковать источник провокации, иначе −2 к попаданию", "duration": "один ход", "turns": 1 },
-    "feared": { "name": "t.combat.status.feared", "effect": "−2 к попаданию, нельзя приближаться к источнику", "duration": "до конца следующего хода цели", "turns": 2, "acc": -2 },
-    "adrenaline": { "name": "t.combat.status.adrenaline", "effect": "сразу +2 ОД, в следующем раунде −2 ОД", "duration": "один ход", "turns": 1, "apNow": 2, "apNext": -2 },
-    "projection": { "name": "t.combat.status.projection", "effect": "голографическая проекция: +5 к DC", "duration": "2 хода", "turns": 2, "def": 5 },
-    "hacked": { "name": "t.combat.status.hacked", "effect": "воюет на стороне взломщика", "duration": "2 хода", "turns": 2 },
-    "suppressed": { "name": "t.combat.status.suppressed", "effect": "−2 к попаданию; действие провоцирует реакцию наблюдателя", "duration": "до начала следующего хода цели", "turns": 1, "acc": -2 }
+    "pinned": {
+      "name": "t.combat.status.pinned",
+      "effect": "не может двигаться",
+      "duration": "до конца следующего хода цели",
+      "turns": 1,
+      "move": false
+    },
+    "marked": {
+      "name": "t.combat.status.marked",
+      "effect": "+2 к попаданию по цели от всех союзников",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "accAgainst": 2
+    },
+    "stim": {
+      "name": "t.combat.status.stim",
+      "effect": "+1 AP на следующий ход",
+      "duration": "один ход",
+      "turns": 1,
+      "ap": 1
+    },
+    "scout": {
+      "name": "t.combat.status.scout",
+      "effect": "обзор +12 м, игнорирует укрытие при выборе цели",
+      "duration": "1 ход",
+      "turns": 1,
+      "vision": 12,
+      "ignoreCover": true
+    },
+    "aimed": {
+      "name": "t.combat.status.aimed",
+      "effect": "бонус к попаданию",
+      "duration": "один ход",
+      "turns": 1
+    },
+    "stunned": {
+      "name": "t.combat.status.stunned",
+      "effect": "теряет очки действия",
+      "duration": "один ход",
+      "turns": 1,
+      "skipTurn": true,
+      "ap": 0
+    },
+    "noCover": {
+      "name": "t.combat.status.noCover",
+      "effect": "укрытие снято",
+      "duration": "до конца хода цели",
+      "turns": 1,
+      "ignoreCover": true
+    },
+    "bleeding": {
+      "name": "t.combat.status.bleeding",
+      "effect": "−2 HP в начале хода цели",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "targetClass": "organic",
+      "hpPerTurn": -2,
+      "tick": "startOfTargetTurn",
+      "stack": "add",
+      "maxStacks": 3
+    },
+    "toxin": {
+      "name": "t.combat.status.toxin",
+      "effect": "−2 HP в начале хода цели, −1 к попаданию",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "targetClass": "organic",
+      "hpPerTurn": -2,
+      "acc": -1,
+      "tick": "startOfTargetTurn",
+      "stack": "add",
+      "maxStacks": 3
+    },
+    "exposed": {
+      "name": "t.combat.status.exposed",
+      "effect": "−2 к защите цели",
+      "duration": "один ход",
+      "turns": 1,
+      "def": -2,
+      "stack": "refresh"
+    },
+    "disoriented": {
+      "name": "t.combat.status.disoriented",
+      "effect": "−2 к попаданию",
+      "duration": "один ход",
+      "turns": 1,
+      "acc": -2,
+      "move": true,
+      "stack": "refresh"
+    },
+    "overloaded": {
+      "name": "t.combat.status.overloaded",
+      "effect": "−1 AP на ход",
+      "duration": "один ход",
+      "turns": 1,
+      "targetClass": "mechanical",
+      "ap": -1,
+      "stack": "refresh"
+    },
+    "overwatch": {
+      "name": "t.combat.status.overwatch",
+      "effect": "заряд выстрела по движущемуся врагу в зоне видимости и дальности оружия",
+      "duration": "до конца следующего своего хода",
+      "turns": 1,
+      "reaction": "enemyMove"
+    },
+    "provoked": {
+      "name": "t.combat.status.provoked",
+      "effect": "обязан атаковать источник провокации, иначе −2 к попаданию",
+      "duration": "один ход",
+      "turns": 1,
+      "acc": -2
+    },
+    "feared": {
+      "name": "t.combat.status.feared",
+      "effect": "−2 к попаданию, нельзя приближаться к источнику",
+      "duration": "до конца следующего хода цели",
+      "turns": 2,
+      "acc": -2
+    },
+    "adrenaline": {
+      "name": "t.combat.status.adrenaline",
+      "effect": "сразу +2 ОД, в следующем раунде −2 ОД",
+      "duration": "один ход",
+      "turns": 1,
+      "apNow": 2,
+      "apNext": -2
+    },
+    "projection": {
+      "name": "t.combat.status.projection",
+      "effect": "голографическая проекция: +5 к DC",
+      "duration": "2 хода",
+      "turns": 2,
+      "def": 5
+    },
+    "hacked": {
+      "name": "t.combat.status.hacked",
+      "effect": "воюет на стороне взломщика",
+      "duration": "2 хода",
+      "turns": 2
+    },
+    "suppressed": {
+      "name": "t.combat.status.suppressed",
+      "effect": "−2 к попаданию; действие провоцирует реакцию наблюдателя",
+      "duration": "до начала следующего хода цели",
+      "turns": 1,
+      "acc": -2
+    },
+    "inspired": {
+      "name": "t.combat.status.inspired",
+      "effect": "+2 к попаданию и сопротивлению негативным статусам",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "acc": 2,
+      "stack": "refresh",
+      "resistBonus": 2
+    },
+    "burning": {
+      "name": "t.combat.status.burning",
+      "effect": "−3 HP в начале хода цели",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "hpPerTurn": -3,
+      "tick": "startOfTargetTurn",
+      "stack": "refresh"
+    },
+    "shattered": {
+      "name": "t.combat.status.shattered",
+      "effect": "−3 к защите, +3 к попаданию по цели; при наложении комбо следующий удар — автокрит",
+      "duration": "один ход",
+      "turns": 1,
+      "def": -3,
+      "accAgainst": 3,
+      "stack": "refresh"
+    },
+    "hemorrhage": {
+      "name": "t.combat.status.hemorrhage",
+      "effect": "−4 HP в начале хода цели",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "hpPerTurn": -4,
+      "tick": "startOfTargetTurn",
+      "stack": "add",
+      "maxStacks": 2
+    },
+    "analyzed": {
+      "name": "t.combat.status.analyzed",
+      "effect": "+4 к попаданию по цели",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "accAgainst": 4,
+      "stack": "refresh"
+    },
+    "meltdown": {
+      "name": "t.combat.status.meltdown",
+      "effect": "−5 HP в начале хода цели",
+      "duration": "2 хода цели",
+      "turns": 2,
+      "hpPerTurn": -5,
+      "tick": "startOfTargetTurn",
+      "stack": "refresh"
+    },
+    "broken": {
+      "name": "t.combat.status.broken",
+      "effect": "−3 к попаданию, −1 AP",
+      "duration": "один ход",
+      "turns": 1,
+      "acc": -3,
+      "ap": -1,
+      "stack": "refresh"
+    },
+    "shorted": {
+      "name": "t.combat.status.shorted",
+      "effect": "−2 AP, −2 к попаданию",
+      "duration": "2 хода",
+      "turns": 2,
+      "targetClass": "mechanical",
+      "ap": -2,
+      "acc": -2,
+      "stack": "refresh"
+    },
+    "intercepted": {
+      "name": "t.combat.status.intercepted",
+      "effect": "Следующий прямой удар принимает танк, −25% урона",
+      "duration": "до начала следующего хода танка",
+      "turns": 1,
+      "expireAtSourceStart": true
+    },
+    "bastion": {
+      "name": "t.combat.status.bastion",
+      "effect": "−30% входящего урона, иммунитет к принудительному перемещению; нельзя двигаться",
+      "duration": "до начала следующего своего хода",
+      "turns": 1,
+      "expireAtSourceStart": true,
+      "damageMultiplier": 0.7,
+      "move": false,
+      "noPush": true
+    },
+    "drone_therapy": {
+      "name": "t.combat.status.drone_therapy",
+      "turns": 2,
+      "stack": "refresh"
+    },
+    "drone_tracking": {
+      "name": "t.combat.status.drone_tracking",
+      "turns": 2,
+      "stack": "refresh",
+      "expireAtSourceStart": false
+    },
+    "drone_scout": {
+      "name": "t.combat.status.drone_scout",
+      "turns": 1,
+      "stack": "refresh"
+    },
+    "battle_ready": {
+      "name": "t.combat.status.battle_ready",
+      "turns": 2,
+      "abilityDiscount": 1,
+      "stack": "refresh"
+    }
   },
+  "statusCombos": [
+    {
+      "a": "exposed",
+      "b": "stunned",
+      "effect": {
+        "status": "shattered",
+        "duration": 1,
+        "autoCrit": true
+      }
+    },
+    {
+      "a": "pinned",
+      "b": "bleeding",
+      "effect": {
+        "status": "hemorrhage",
+        "duration": 2
+      }
+    },
+    {
+      "a": "marked",
+      "b": "exposed",
+      "effect": {
+        "status": "analyzed",
+        "duration": 2
+      }
+    },
+    {
+      "a": "burning",
+      "b": "toxin",
+      "effect": {
+        "status": "meltdown",
+        "duration": 2
+      }
+    },
+    {
+      "a": "suppressed",
+      "b": "feared",
+      "effect": {
+        "status": "broken",
+        "duration": 1
+      }
+    },
+    {
+      "a": "overloaded",
+      "b": "stunned",
+      "effect": {
+        "status": "shorted",
+        "duration": 2
+      }
+    }
+  ],
+  "positiveStatusCombos": [
+    {
+      "a": "inspired",
+      "b": "stim",
+      "name": "battle_ready",
+      "effect": {
+        "status": "battle_ready",
+        "duration": 2
+      }
+    },
+    {
+      "a": "inspired",
+      "b": "overwatch",
+      "name": "coordinated",
+      "effect": {
+        "extraReaction": 1
+      }
+    },
+    {
+      "a": "drone_therapy",
+      "b": "intercepted",
+      "name": "rehab",
+      "effect": {
+        "cleanse": 1
+      }
+    },
+    {
+      "a": "drone_therapy",
+      "b": "bastion",
+      "name": "recovery",
+      "effect": {
+        "healPct": 0.1
+      }
+    }
+  ],
   "weapons": {
     "cfsting": {
       "name": "t.item.cfsting.name",
@@ -102,7 +1043,16 @@
       "acc": 1,
       "pierce": false,
       "damageType": "kinetic",
-      "cost": 120
+      "cost": 120,
+      "onHit": [
+        {
+          "status": "bleeding",
+          "duration": 2,
+          "attr": "body"
+        }
+      ],
+      "manufacturer": "Ceres Foundry",
+      "modelIndex": "CF KN-1"
     },
     "shockneedler": {
       "name": "t.item.shockneedler.name",
@@ -114,7 +1064,17 @@
       "acc": 0,
       "pierce": false,
       "damageType": "tech",
-      "cost": 90
+      "cost": 90,
+      "onHit": [
+        {
+          "status": "pinned",
+          "duration": 1,
+          "attr": "reflex",
+          "resistWill": true
+        }
+      ],
+      "manufacturer": "GrailTech",
+      "modelIndex": "GT/P9"
     },
     "pressureline": {
       "name": "t.item.pressureline.name",
@@ -126,19 +1086,39 @@
       "acc": -1,
       "pierce": false,
       "damageType": "kinetic",
-      "cost": 240
+      "cost": 240,
+      "onHit": [
+        {
+          "status": "provoked",
+          "duration": 2,
+          "attr": "body",
+          "resistWill": true
+        }
+      ],
+      "manufacturer": "Vega Mining",
+      "modelIndex": "VM-06"
     },
     "scattergun": {
       "name": "t.item.scattergun.name",
       "dice": "1d8",
       "bonus": 2,
-      "range": 4,
-      "band": "short",
+      "range": 6,
+      "band": "mid",
       "hands": 2,
       "acc": -1,
       "pierce": false,
-      "damageType": "kinetic",
-      "cost": 300
+      "damageType": "acoustic",
+      "cost": 300,
+      "onHit": [
+        {
+          "status": "feared",
+          "duration": 2,
+          "attr": "tech",
+          "resistWill": true
+        }
+      ],
+      "manufacturer": "ARES Systems",
+      "modelIndex": "S-6"
     },
     "glasshot": {
       "name": "t.item.glasshot.name",
@@ -150,7 +1130,16 @@
       "acc": 1,
       "pierce": false,
       "damageType": "kinetic",
-      "cost": 180
+      "cost": 180,
+      "onHit": [
+        {
+          "status": "bleeding",
+          "duration": 2,
+          "attr": "reflex"
+        }
+      ],
+      "manufacturer": "ARES Systems",
+      "modelIndex": "RX-23"
     },
     "arcemitter": {
       "name": "t.item.arcemitter.name",
@@ -163,7 +1152,9 @@
       "pierce": false,
       "damageType": "tech",
       "cost": 260,
-      "stun": true
+      "stun": true,
+      "manufacturer": "Vega Mining",
+      "modelIndex": "E-08"
     },
     "irlash": {
       "name": "t.item.irlash.name",
@@ -175,7 +1166,16 @@
       "acc": 0,
       "pierce": true,
       "damageType": "kinetic",
-      "cost": 300
+      "cost": 300,
+      "onHit": [
+        {
+          "status": "bleeding",
+          "duration": 2,
+          "attr": "body"
+        }
+      ],
+      "manufacturer": "Ceres Foundry",
+      "modelIndex": "CF K-24"
     },
     "pulserifle": {
       "name": "t.item.pulserifle.name",
@@ -187,23 +1187,152 @@
       "acc": 2,
       "pierce": false,
       "damageType": "kinetic",
-      "cost": 360
+      "cost": 360,
+      "manufacturer": "ARES Systems",
+      "modelIndex": "ARX-7"
+    },
+    "thermal_projector": {
+      "name": "t.item.thermal_projector.name",
+      "dice": "1d6",
+      "bonus": 1,
+      "range": 7,
+      "band": "mid",
+      "hands": 2,
+      "acc": 1,
+      "pierce": false,
+      "damageType": "thermal",
+      "onHit": [
+        {
+          "status": "burning",
+          "duration": 2
+        }
+      ],
+      "manufacturer": "Helios Dynamics",
+      "modelIndex": "F-451"
+    },
+    "toxin_projector": {
+      "name": "t.item.toxin_projector.name",
+      "dice": "1d6",
+      "bonus": 1,
+      "range": 8,
+      "band": "mid",
+      "hands": 2,
+      "acc": 1,
+      "pierce": false,
+      "damageType": "chemical",
+      "onHit": [
+        {
+          "status": "toxin",
+          "duration": 2
+        }
+      ],
+      "manufacturer": "GrailTech",
+      "modelIndex": "GT BX-14"
+    },
+    "paralyzer": {
+      "name": "t.item.paralyzer.name",
+      "dice": "1d8",
+      "bonus": 3,
+      "range": 15,
+      "band": "long",
+      "hands": 2,
+      "acc": 1,
+      "pierce": false,
+      "damageType": "kinetic",
+      "onHit": [
+        {
+          "status": "pinned",
+          "duration": 1,
+          "attr": "reflex",
+          "resistWill": true,
+          "requiredTargetClass": "organic"
+        }
+      ],
+      "manufacturer": "GrailTech",
+      "modelIndex": "GT/L-15"
+    },
+    "ak90sp": {
+      "name": "t.item.ak90sp.name",
+      "dice": "2d6",
+      "bonus": 2,
+      "range": 9,
+      "band": "mid",
+      "hands": 2,
+      "acc": 0,
+      "pierce": false,
+      "damageType": "kinetic",
+      "manufacturer": "Kalashnikov",
+      "modelIndex": "АК-90 СП"
     }
   },
   "armors": {
-    "none": { "name": "t.item.none.name", "def": 0, "dr": 0, "resist": { "kinetic": 1, "thermal": 1, "tech": 1, "acoustic": 1 } },
-    "cfvest": { "name": "t.item.cfvest.name", "def": 1, "dr": 1, "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 } },
-    "biosuit": { "name": "t.item.biosuit.name", "def": 2, "dr": 1, "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 1.0, "acoustic": 0.75 } },
-    "riotvest": { "name": "t.item.riotvest.name", "def": 3, "dr": 2, "resist": { "kinetic": 0.5, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 } }
+    "none": {
+      "name": "t.item.none.name",
+      "def": 0,
+      "dr": 0,
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      }
+    },
+    "cfvest": {
+      "name": "t.item.cfvest.name",
+      "def": 1,
+      "dr": 1,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      }
+    },
+    "biosuit": {
+      "name": "t.item.biosuit.name",
+      "def": 2,
+      "dr": 1,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 1.0,
+        "acoustic": 0.75,
+        "chemical": 1
+      }
+    },
+    "riotvest": {
+      "name": "t.item.riotvest.name",
+      "def": 3,
+      "dr": 2,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      }
+    }
   },
   "enemies": {
     "drone": {
       "name": "t.combat.enemy.drone.name",
       "targetClass": "mechanical",
-      "resist": { "kinetic": 0.5, "thermal": 1.25, "tech": 1.5, "acoustic": 0.5 },
-      "hp": 16,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.25,
+        "tech": 1.5,
+        "acoustic": 0.5,
+        "chemical": 1
+      },
+      "hp": 24,
       "dice": "1d6",
       "range": 7,
+      "perception": {
+        "sightRange": 12,
+        "sightArcDegrees": 360
+      },
       "def": 0,
       "acc": 0,
       "apPerTurn": 5,
@@ -212,13 +1341,31 @@
       "credits": 10,
       "drop": "chips",
       "tactic": "flank",
-      "abilities": ["drone_mark"]
+      "abilities": [
+        "drone_mark"
+      ],
+      "statMode": "attributes",
+      "level": 1,
+      "attrs": {
+        "body": 1,
+        "reflex": 1,
+        "tech": 2,
+        "perception": 3,
+        "charisma": 1,
+        "will": 2
+      }
     },
     "revisor": {
       "name": "t.combat.enemy.revisor.name",
       "targetClass": "mechanical",
-      "resist": { "kinetic": 0.5, "thermal": 1.25, "tech": 1.5, "acoustic": 0.5 },
-      "hp": 28,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.25,
+        "tech": 1.5,
+        "acoustic": 0.5,
+        "chemical": 1
+      },
+      "hp": 36,
       "dice": "1d8",
       "range": 9,
       "def": 1,
@@ -229,13 +1376,31 @@
       "credits": 40,
       "drop": "medkit",
       "tactic": "cover",
-      "abilities": ["revisor_suppress"]
+      "abilities": [
+        "revisor_suppress"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 3,
+        "reflex": 3,
+        "tech": 4,
+        "perception": 3,
+        "charisma": 1,
+        "will": 3
+      }
     },
     "guard": {
       "name": "t.combat.enemy.guard.name",
       "targetClass": "organic",
-      "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 },
-      "hp": 24,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      },
+      "hp": 33,
       "dice": "1d6+2",
       "range": 2,
       "def": 1,
@@ -246,13 +1411,32 @@
       "credits": 25,
       "drop": "cfvest",
       "tactic": "rush",
-      "abilities": ["guard_charge"]
+      "abilities": [
+        "guard_charge"
+      ],
+      "statMode": "attributes",
+      "level": 2,
+      "attrs": {
+        "body": 3,
+        "reflex": 2,
+        "tech": 2,
+        "perception": 2,
+        "charisma": 2,
+        "will": 3
+      },
+      "naturalAttr": "body"
     },
     "renn": {
       "name": "t.combat.enemy.renn.name",
       "targetClass": "organic",
-      "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 },
-      "hp": 34,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      },
+      "hp": 42,
       "dice": "1d8+2",
       "range": 8,
       "def": 2,
@@ -263,13 +1447,31 @@
       "credits": 100,
       "drop": "cfsting",
       "tactic": "flank",
-      "abilities": ["renn_melee"]
+      "abilities": [
+        "renn_melee"
+      ],
+      "statMode": "attributes",
+      "level": 5,
+      "attrs": {
+        "body": 3,
+        "reflex": 6,
+        "tech": 2,
+        "perception": 4,
+        "charisma": 3,
+        "will": 4
+      }
     },
     "curator": {
       "name": "t.combat.enemy.curator.name",
       "targetClass": "mechanical",
-      "resist": { "kinetic": 0.5, "thermal": 1.0, "tech": 1.5, "acoustic": 0.5 },
-      "hp": 34,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.0,
+        "tech": 1.5,
+        "acoustic": 0.5,
+        "chemical": 1
+      },
+      "hp": 45,
       "dice": "1d10+1",
       "range": 10,
       "def": 1,
@@ -280,13 +1482,31 @@
       "credits": 120,
       "drop": "blackdrive",
       "tactic": "cover",
-      "abilities": ["curator_stun"]
+      "abilities": [
+        "curator_stun"
+      ],
+      "statMode": "attributes",
+      "level": 6,
+      "attrs": {
+        "body": 3,
+        "reflex": 7,
+        "tech": 6,
+        "perception": 4,
+        "charisma": 1,
+        "will": 5
+      }
     },
     "boss": {
       "name": "t.combat.enemy.boss.name",
       "targetClass": "organic",
-      "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 },
-      "hp": 90,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      },
+      "hp": 89,
       "dice": "2d8+2",
       "range": 6,
       "def": 3,
@@ -297,47 +1517,355 @@
       "credits": 250,
       "drop": "masklink",
       "tactic": "rush",
-      "abilities": ["boss_volley"]
+      "abilities": [
+        "boss_volley"
+      ],
+      "statMode": "attributes",
+      "level": 10,
+      "attrs": {
+        "body": 11,
+        "reflex": 5,
+        "tech": 4,
+        "perception": 4,
+        "charisma": 4,
+        "will": 6
+      }
+    },
+    "ares_droid": {
+      "name": "t.combat.enemy.ares_droid.name",
+      "targetClass": "mechanical",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 1.5,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 36,
+      "dice": "1d8+2",
+      "range": 8,
+      "def": 2,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 4,
+      "xp": 50,
+      "credits": 50,
+      "drop": "medkit",
+      "tactic": "cover",
+      "abilities": [
+        "sentinel_aim"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 3,
+        "reflex": 2,
+        "tech": 4,
+        "perception": 3,
+        "charisma": 1,
+        "will": 4
+      }
+    },
+    "ares_droid_low": {
+      "name": "t.combat.enemy.ares_droid_low.name",
+      "targetClass": "mechanical",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 1.5,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 29,
+      "dice": "1d8+2",
+      "range": 8,
+      "def": 2,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 4,
+      "xp": 50,
+      "credits": 50,
+      "drop": "medkit",
+      "tactic": "cover",
+      "abilities": [
+        "sentinel_aim"
+      ],
+      "statMode": "attributes",
+      "level": 2,
+      "attrs": {
+        "body": 2,
+        "reflex": 2,
+        "tech": 3,
+        "perception": 2,
+        "charisma": 1,
+        "will": 3
+      }
+    },
+    "helios_me": {
+      "name": "t.combat.enemy.helios_me.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 0.75,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 32,
+      "dice": "1d8+2",
+      "range": 8,
+      "def": 1,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 5,
+      "xp": 45,
+      "credits": 40,
+      "drop": "medkit",
+      "tactic": "cover",
+      "abilities": [
+        "marksman_mark",
+        "assault_suppress"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 2,
+        "reflex": 3,
+        "tech": 4,
+        "perception": 2,
+        "charisma": 2,
+        "will": 4
+      }
+    },
+    "helios_mix": {
+      "name": "t.combat.enemy.helios_mix.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 0.75,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 34,
+      "dice": "1d8+2",
+      "range": 8,
+      "def": 1,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 5,
+      "xp": 45,
+      "credits": 40,
+      "drop": "medkit",
+      "tactic": "cover",
+      "abilities": [
+        "marksman_mark",
+        "assault_suppress"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 2,
+        "reflex": 3,
+        "tech": 2,
+        "perception": 5,
+        "charisma": 2,
+        "will": 3
+      }
+    },
+    "test_subject": {
+      "name": "t.combat.enemy.test_subject.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 26,
+      "dice": "1d6+1",
+      "range": 6,
+      "def": 0,
+      "acc": 1,
+      "apPerTurn": 6,
+      "initiative": 4,
+      "xp": 10,
+      "credits": 0,
+      "drop": null,
+      "tactic": "cover",
+      "abilities": [],
+      "onDeath": {
+        "damage": "1d6",
+        "area": 2,
+        "damageType": "kinetic"
+      },
+      "statMode": "attributes",
+      "level": 1,
+      "attrs": {
+        "body": 2,
+        "reflex": 2,
+        "tech": 2,
+        "perception": 2,
+        "charisma": 2,
+        "will": 2
+      }
+    },
+    "crimson_soldier": {
+      "name": "t.combat.enemy.crimson_soldier.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 0.75,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 36,
+      "dice": "1d8+2",
+      "range": 8,
+      "def": 1,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 6,
+      "xp": 40,
+      "credits": 35,
+      "drop": "medkit",
+      "tactic": "surround",
+      "abilities": [
+        "marksman_mark",
+        "assault_suppress"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 3,
+        "reflex": 4,
+        "tech": 3,
+        "perception": 2,
+        "charisma": 2,
+        "will": 2
+      }
+    },
+    "neon_assault": {
+      "name": "t.combat.enemy.neon_assault.name",
+      "targetClass": "mechanical",
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1,
+        "tech": 1.5,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 34,
+      "dice": "1d8+2",
+      "range": 1,
+      "def": 1,
+      "acc": 2,
+      "apPerTurn": 6,
+      "initiative": 5,
+      "xp": 45,
+      "credits": 40,
+      "drop": "medkit",
+      "tactic": "rush",
+      "abilities": [
+        "assault_charge",
+        "assault_melee",
+        "assault_suppress"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 3,
+        "reflex": 3,
+        "tech": 3,
+        "perception": 2,
+        "charisma": 1,
+        "will": 3
+      },
+      "naturalAttr": "body"
     },
     "sentinel": {
       "name": "t.combat.enemy.sentinel.name",
       "targetClass": "mechanical",
-      "resist": { "kinetic": 0.5, "thermal": 1.25, "tech": 1.5, "acoustic": 0.5 },
-      "hp": 22,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.25,
+        "tech": 1.5,
+        "acoustic": 0.5,
+        "chemical": 1
+      },
+      "hp": 31,
       "dice": "1d8+1",
       "range": 10,
       "def": 2,
       "acc": 1,
       "apPerTurn": 5,
-      "initiative": 2,
+      "initiative": 3,
       "xp": 50,
       "credits": 60,
       "drop": "medkit",
       "tactic": "cover",
-      "abilities": ["sentinel_aim"]
+      "abilities": [
+        "sentinel_aim"
+      ],
+      "statMode": "attributes",
+      "level": 2,
+      "attrs": {
+        "body": 2,
+        "reflex": 1,
+        "tech": 3,
+        "perception": 4,
+        "charisma": 1,
+        "will": 2
+      }
     },
     "saboteur": {
       "name": "t.combat.enemy.saboteur.name",
       "targetClass": "organic",
-      "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 },
-      "hp": 20,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      },
+      "hp": 32,
       "dice": "1d8+1",
       "range": 6,
       "def": 0,
       "acc": 0,
       "apPerTurn": 6,
-      "initiative": 7,
+      "initiative": 6,
       "xp": 40,
       "credits": 30,
       "drop": "chips",
       "tactic": "flank",
-      "abilities": ["saboteur_emp"]
+      "abilities": [
+        "saboteur_emp"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 2,
+        "reflex": 4,
+        "tech": 4,
+        "perception": 3,
+        "charisma": 2,
+        "will": 2
+      }
     },
     "beast": {
       "name": "t.combat.enemy.beast.name",
       "targetClass": "organic",
-      "resist": { "kinetic": 0.75, "thermal": 1.0, "tech": 0.5, "acoustic": 1.0 },
-      "hp": 26,
+      "resist": {
+        "kinetic": 0.75,
+        "thermal": 1.0,
+        "tech": 0.5,
+        "acoustic": 1.0,
+        "chemical": 1
+      },
+      "hp": 40,
       "dice": "1d8+2",
       "range": 1,
       "def": 0,
@@ -348,25 +1876,190 @@
       "credits": 0,
       "drop": null,
       "tactic": "rush",
-      "abilities": ["beast_leap"]
+      "abilities": [
+        "beast_leap"
+      ],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 4,
+        "reflex": 4,
+        "tech": 1,
+        "perception": 3,
+        "charisma": 1,
+        "will": 3
+      },
+      "naturalAttr": "body"
     },
     "turret": {
       "name": "t.combat.enemy.turret.name",
       "targetClass": "mechanical",
-      "resist": { "kinetic": 0.5, "thermal": 1.25, "tech": 1.5, "acoustic": 0.5 },
-      "hp": 30,
+      "resist": {
+        "kinetic": 0.5,
+        "thermal": 1.25,
+        "tech": 1.5,
+        "acoustic": 0.5,
+        "chemical": 1
+      },
+      "hp": 36,
       "dice": "2d6+1",
       "range": 16,
+      "perception": {
+        "sightRange": 14,
+        "sightArcDegrees": 360
+      },
       "def": 2,
       "acc": 1,
       "apPerTurn": 4,
-      "initiative": 1,
+      "initiative": 3,
       "xp": 60,
       "credits": 0,
       "drop": null,
       "tactic": "hold",
       "stationary": true,
-      "abilities": []
+      "abilities": [],
+      "statMode": "attributes",
+      "level": 3,
+      "attrs": {
+        "body": 3,
+        "reflex": 1,
+        "tech": 4,
+        "perception": 4,
+        "charisma": 1,
+        "will": 3
+      }
+    },
+    "korda_leader": {
+      "name": "t.combat.enemy.korda_leader.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 29,
+      "dice": "1d6+1",
+      "range": 2,
+      "def": 0,
+      "acc": 1,
+      "apPerTurn": 5,
+      "initiative": 5,
+      "xp": 35,
+      "credits": 0,
+      "tactic": "rush",
+      "abilities": [],
+      "statMode": "attributes",
+      "level": 2,
+      "attrs": {
+        "body": 2,
+        "reflex": 3,
+        "tech": 2,
+        "perception": 2,
+        "charisma": 3,
+        "will": 2
+      },
+      "naturalAttr": "body"
+    },
+    "korda_thug": {
+      "name": "t.combat.enemy.korda_thug.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 22,
+      "dice": "1d4+1",
+      "range": 2,
+      "def": 0,
+      "acc": 1,
+      "apPerTurn": 5,
+      "initiative": 4,
+      "xp": 20,
+      "credits": 0,
+      "tactic": "rush",
+      "abilities": [],
+      "statMode": "attributes",
+      "level": 1,
+      "attrs": {
+        "body": 1,
+        "reflex": 2,
+        "tech": 1,
+        "perception": 2,
+        "charisma": 1,
+        "will": 2
+      },
+      "naturalAttr": "body"
+    },
+    "warehouse_worker": {
+      "name": "t.combat.enemy.warehouse_worker.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 26,
+      "dice": "1d4+1",
+      "range": 2,
+      "def": 0,
+      "acc": 1,
+      "apPerTurn": 5,
+      "initiative": 4,
+      "xp": 15,
+      "credits": 0,
+      "tactic": "rush",
+      "abilities": [],
+      "statMode": "attributes",
+      "level": 1,
+      "attrs": {
+        "body": 2,
+        "reflex": 2,
+        "tech": 2,
+        "perception": 1,
+        "charisma": 1,
+        "will": 2
+      },
+      "naturalAttr": "body"
+    },
+    "warehouse_smuggler": {
+      "name": "t.combat.enemy.warehouse_smuggler.name",
+      "targetClass": "organic",
+      "resist": {
+        "kinetic": 1,
+        "thermal": 1,
+        "tech": 1,
+        "acoustic": 1,
+        "chemical": 1
+      },
+      "hp": 29,
+      "dice": "1d6+1",
+      "range": 2,
+      "def": 0,
+      "acc": 1,
+      "apPerTurn": 5,
+      "initiative": 4,
+      "xp": 30,
+      "credits": 0,
+      "tactic": "rush",
+      "abilities": [],
+      "statMode": "attributes",
+      "level": 2,
+      "attrs": {
+        "body": 2,
+        "reflex": 2,
+        "tech": 2,
+        "perception": 3,
+        "charisma": 2,
+        "will": 2
+      },
+      "naturalAttr": "body"
     }
   },
   "enemyAbilities": {
@@ -376,7 +2069,10 @@
       "cooldown": 3,
       "target": "enemy",
       "range": 8,
-      "effect": { "mark": 2, "duration": 2 },
+      "effect": {
+        "mark": 2,
+        "duration": 2
+      },
       "desc": "t.combat.drone_mark.desc"
     },
     "revisor_suppress": {
@@ -385,7 +2081,11 @@
       "cooldown": 3,
       "target": "enemy",
       "range": 9,
-      "effect": { "acc": -2, "pinned": true, "duration": 1 },
+      "effect": {
+        "acc": -2,
+        "pinned": true,
+        "duration": 1
+      },
       "desc": "t.combat.revisor_suppress.desc"
     },
     "guard_charge": {
@@ -394,7 +2094,11 @@
       "cooldown": 2,
       "target": "self",
       "range": 0,
-      "effect": { "move": 3, "acc": 1, "pickCell": true },
+      "effect": {
+        "move": 3,
+        "acc": 1,
+        "pickCell": true
+      },
       "desc": "t.combat.guard_charge.desc"
     },
     "renn_melee": {
@@ -403,7 +2107,10 @@
       "cooldown": 1,
       "target": "enemy",
       "range": 1,
-      "effect": { "acc": 2, "damage": 2 },
+      "effect": {
+        "acc": 2,
+        "damage": 2
+      },
       "desc": "t.combat.renn_melee.desc"
     },
     "curator_stun": {
@@ -412,7 +2119,12 @@
       "cooldown": 4,
       "target": "enemy",
       "range": 10,
-      "effect": { "stun": true, "duration": 1 },
+      "effect": {
+        "resistWill": true,
+        "resistDc": 12,
+        "stun": true,
+        "duration": 1
+      },
       "desc": "t.combat.curator_stun.desc"
     },
     "boss_volley": {
@@ -421,7 +2133,11 @@
       "cooldown": 2,
       "target": "enemy",
       "range": 6,
-      "effect": { "acc": 1, "damage": "3d8", "damageType": "kinetic" },
+      "effect": {
+        "acc": 1,
+        "damage": "3d8",
+        "damageType": "kinetic"
+      },
       "desc": "t.combat.boss_volley.desc"
     },
     "sentinel_aim": {
@@ -430,7 +2146,10 @@
       "cooldown": 1,
       "target": "enemy",
       "range": 10,
-      "effect": { "acc": 2, "requiresStill": true },
+      "effect": {
+        "acc": 2,
+        "requiresStill": true
+      },
       "desc": "t.combat.sentinel_aim.desc"
     },
     "saboteur_emp": {
@@ -439,7 +2158,12 @@
       "cooldown": 3,
       "target": "area",
       "range": 6,
-      "effect": { "area": 2, "damage": "2d6", "damageType": "tech", "hitsAllies": false },
+      "effect": {
+        "area": 2,
+        "damage": "2d6",
+        "damageType": "tech",
+        "hitsAllies": false
+      },
       "desc": "t.combat.saboteur_emp.desc"
     },
     "beast_leap": {
@@ -448,8 +2172,111 @@
       "cooldown": 2,
       "target": "self",
       "range": 0,
-      "effect": { "move": 4, "acc": 1, "pickCell": true },
+      "effect": {
+        "move": 4,
+        "acc": 1,
+        "pickCell": true
+      },
       "desc": "t.combat.beast_leap.desc"
+    },
+    "test_cone": {
+      "name": "t.combat.test.cone.name",
+      "ap": 2,
+      "cooldown": 1,
+      "target": "enemy",
+      "range": 6,
+      "effect": {
+        "damage": "1d6",
+        "damageType": "thermal",
+        "cone": {
+          "length": 4,
+          "arc": 90
+        }
+      },
+      "desc": "t.combat.test.cone.desc"
+    },
+    "test_line": {
+      "name": "t.combat.test.line.name",
+      "ap": 2,
+      "cooldown": 1,
+      "target": "enemy",
+      "range": 8,
+      "effect": {
+        "damage": "1d6",
+        "line": {
+          "length": 6
+        }
+      },
+      "desc": "t.combat.test.line.desc"
+    },
+    "test_smoke": {
+      "name": "t.combat.test.smoke.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "enemy",
+      "range": 8,
+      "effect": {
+        "damage": "1d4",
+        "smoke": {
+          "turns": 3
+        },
+        "area": 1
+      },
+      "desc": "t.combat.test.smoke.desc"
+    },
+    "test_fire": {
+      "name": "t.combat.test.fire.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "enemy",
+      "range": 8,
+      "effect": {
+        "damage": "1d4",
+        "damageType": "thermal",
+        "hazard": {
+          "type": "fire",
+          "turns": 3,
+          "damage": 3
+        },
+        "area": 1
+      },
+      "desc": "t.combat.test.fire.desc"
+    },
+    "test_bleed": {
+      "name": "t.combat.test.bleed.name",
+      "ap": 1,
+      "cooldown": 1,
+      "target": "enemy",
+      "range": 6,
+      "effect": {
+        "status": "bleeding",
+        "duration": 2
+      },
+      "desc": "t.combat.test.bleed.desc"
+    },
+    "test_expose": {
+      "name": "t.combat.test.expose.name",
+      "ap": 1,
+      "cooldown": 1,
+      "target": "enemy",
+      "range": 6,
+      "effect": {
+        "status": "exposed",
+        "duration": 2
+      },
+      "desc": "t.combat.test.expose.desc"
+    },
+    "test_stun": {
+      "name": "t.combat.test.stun.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "enemy",
+      "range": 6,
+      "effect": {
+        "status": "stunned",
+        "duration": 1
+      },
+      "desc": "t.combat.test.stun.desc"
     }
   },
   "abilities": {
@@ -460,89 +2287,277 @@
       "cooldown": 2,
       "target": "enemy",
       "range": 1,
-      "effect": { "acc": 0, "damage": "1d4", "damageAttr": "body", "push": 2, "pushDamage": "1d4", "duration": 1 },
+      "effect": {
+        "acc": 0,
+        "damage": "1d4",
+        "damageAttr": "body",
+        "push": 2,
+        "pushDamage": "1d4",
+        "duration": 1
+      },
       "desc": "t.combat.shove.desc"
+    },
+    "medkit": {
+      "name": "t.combat.medkit.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "ally",
+      "range": 1,
+      "effect": {
+        "heal": 20,
+        "requiresItem": "medkit"
+      },
+      "desc": "t.combat.medkit.desc"
+    },
+    "grenade_thermal": {
+      "name": "t.combat.grenade_thermal.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 1,
+        "hazard": {
+          "type": "fire",
+          "turns": 3
+        },
+        "requiresItem": "grenade_thermal"
+      },
+      "desc": "t.combat.grenade_thermal.desc"
+    },
+    "grenade_frag": {
+      "name": "t.combat.grenade_frag.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 1,
+        "damage": "2d6",
+        "damageType": "kinetic",
+        "requiresItem": "grenade_frag"
+      },
+      "desc": "t.combat.grenade_frag.desc"
+    },
+    "grenade_flash": {
+      "name": "t.combat.grenade_flash.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 2,
+        "flash": true,
+        "resistWill": true,
+        "resistDc": 12,
+        "duration": 1,
+        "requiresItem": "grenade_flash"
+      },
+      "desc": "t.combat.grenade_flash.desc",
+      "attr": "tech"
+    },
+    "grenade_paralytic": {
+      "name": "t.combat.grenade_paralytic.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 2,
+        "paralytic": true,
+        "resistWill": true,
+        "resistDc": 12,
+        "duration": 1,
+        "requiresItem": "grenade_paralytic"
+      },
+      "desc": "t.combat.grenade_paralytic.desc",
+      "attr": "tech"
+    },
+    "grenade_acid": {
+      "name": "t.combat.grenade_acid.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 1,
+        "damage": "1d6",
+        "damageType": "chemical",
+        "hazard": {
+          "type": "acid",
+          "turns": 3
+        },
+        "requiresItem": "grenade_acid"
+      },
+      "desc": "t.combat.grenade_acid.desc"
+    },
+    "grenade_smoke": {
+      "name": "t.combat.grenade_smoke.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 2,
+        "smoke": {
+          "turns": 3
+        },
+        "requiresItem": "grenade_smoke"
+      },
+      "desc": "t.combat.grenade_smoke.desc"
+    },
+    "officer_order": {
+      "class": "officer",
+      "attr": "charisma",
+      "name": "t.combat.class.officer_order.name",
+      "ap": 2,
+      "cooldown": 2,
+      "target": "ally",
+      "range": 6,
+      "effect": {
+        "grantNextAp": 2,
+        "grantApScale": {
+          "attr": "charisma",
+          "threshold": 5,
+          "bonus": 1
+        }
+      },
+      "desc": "t.combat.class.officer_order.desc"
+    },
+    "officer_assist": {
+      "class": "officer",
+      "attr": "charisma",
+      "name": "t.combat.class.officer_assist.name",
+      "ap": 3,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "teamInspired": 6,
+        "duration": 2
+      },
+      "desc": "t.combat.class.officer_assist.desc"
     },
     "assault_charge": {
       "class": "assault",
-      "attr": "body",
-      "name": "t.combat.assault.charge.name",
-      "ap": 1,
+      "attr": "reflex",
+      "name": "t.combat.class.assault_charge.name",
+      "ap": 2,
       "cooldown": 2,
       "target": "self",
       "range": 0,
-      "effect": { "move": 4, "acc": 1, "pickCell": true },
-      "desc": "t.combat.assault.charge.desc"
+      "effect": {
+        "move": 5,
+        "pickCell": true,
+        "dashDamage": "1d6",
+        "dashDamageAttr": "reflex"
+      },
+      "desc": "t.combat.class.assault_charge.desc"
     },
     "assault_suppress": {
       "class": "assault",
-      "attr": "body",
-      "name": "t.combat.assault.suppress.name",
+      "attr": "reflex",
+      "name": "t.combat.class.assault_suppress.name",
       "ap": 3,
       "cooldown": 2,
       "target": "enemy",
       "range": 8,
-      "effect": { "acc": -2, "status": "suppressed", "duration": 1 },
-      "desc": "t.combat.assault.suppress.desc"
+      "effect": {
+        "acc": 0,
+        "status": "suppressed",
+        "duration": 1
+      },
+      "desc": "t.combat.class.assault_suppress.desc"
     },
     "assault_melee": {
       "class": "assault",
-      "attr": "body",
-      "name": "t.combat.assault.melee.name",
-      "ap": 2,
-      "cooldown": 1,
+      "attr": "reflex",
+      "name": "t.combat.class.assault_melee.name",
+      "ap": 3,
+      "cooldown": 3,
       "target": "enemy",
       "range": 1,
-      "effect": { "acc": 2, "damage": 2 },
-      "desc": "t.combat.assault.melee.desc"
+      "effect": {
+        "acc": 0,
+        "damage": 2,
+        "stun": true,
+        "resistWill": true,
+        "duration": 1
+      },
+      "desc": "t.combat.class.assault_melee.desc"
     },
     "marksman_aim": {
       "class": "marksman",
-      "attr": "reflex",
-      "name": "t.combat.marksman.aim.name",
+      "attr": "perception",
+      "name": "t.combat.class.marksman_aim.name",
       "ap": 3,
-      "cooldown": 0,
+      "cooldown": 3,
       "target": "enemy",
       "range": 12,
-      "effect": { "acc": 2, "requiresStill": true, "weaponRange": true },
-      "desc": "t.combat.marksman.aim.desc"
+      "effect": {
+        "acc": 2,
+        "requiresStill": true,
+        "weaponRange": true,
+        "damagePerMeter": 0.5
+      },
+      "desc": "t.combat.class.marksman_aim.desc"
     },
     "marksman_overwatch": {
       "class": "marksman",
-      "attr": "reflex",
-      "name": "t.combat.marksman.overwatch.name",
+      "attr": "perception",
+      "name": "t.combat.class.marksman_overwatch.name",
       "ap": 3,
       "cooldown": 0,
       "target": "self",
       "range": 0,
-      "effect": { "reaction": "enemyMove", "duration": 1, "charges": 2, "weaponRange": true },
-      "desc": "t.combat.marksman.overwatch.desc"
+      "effect": {
+        "reaction": "enemyMove",
+        "duration": 1,
+        "charges": 2,
+        "weaponRange": true,
+        "fixedCharges": true
+      },
+      "desc": "t.combat.class.marksman_overwatch.desc"
     },
     "marksman_mark": {
       "class": "marksman",
-      "attr": "reflex",
-      "name": "t.combat.marksman.mark.name",
-      "ap": 2,
+      "attr": "perception",
+      "name": "t.combat.class.marksman_mark.name",
+      "ap": 1,
       "cooldown": 3,
       "target": "enemy",
-      "range": 12,
-      "effect": { "mark": 2, "duration": 2 },
-      "desc": "t.combat.marksman.mark.desc"
+      "range": 0,
+      "effect": {
+        "mark": 2,
+        "activeWeaponRange": true,
+        "duration": 2
+      },
+      "desc": "t.combat.class.marksman_mark.desc"
     },
     "marksman_adrenaline": {
       "class": "marksman",
-      "attr": "reflex",
+      "attr": "perception",
       "name": "t.combat.marksman.adrenaline.name",
       "ap": 0,
       "cooldown": 3,
       "target": "self",
       "range": 0,
-      "effect": { "status": "adrenaline", "duration": 1 },
-      "desc": "t.combat.marksman.adrenaline.desc"
+      "effect": {
+        "status": "adrenaline",
+        "duration": 1
+      },
+      "desc": "t.combat.marksman.adrenaline.desc",
+      "legacyOnly": true
     },
     "engineer_scout": {
       "class": "engineer",
-      "hidden": true,
+      "uiHidden": true,
       "attr": "tech",
       "name": "t.combat.engineer.scout.name",
       "ap": 1,
@@ -550,19 +2565,30 @@
       "oncePerBattle": true,
       "target": "self",
       "range": 0,
-      "effect": { "scout": true, "vision": 12 },
-      "desc": "t.combat.engineer.scout.desc"
+      "effect": {
+        "scout": true,
+        "vision": 12
+      },
+      "desc": "t.combat.engineer.scout.desc",
+      "legacyOnly": true
     },
     "engineer_hack": {
       "class": "engineer",
       "attr": "tech",
-      "name": "t.combat.engineer.hack.name",
-      "ap": 2,
+      "name": "t.combat.class.engineer_hack.name",
+      "ap": 3,
       "cooldown": 2,
       "target": "enemy",
       "range": 6,
-      "effect": { "dc": 12, "removeCover": true, "duration": 1, "hack": { "duration": 2 } },
-      "desc": "t.combat.engineer.hack.desc"
+      "effect": {
+        "dc": 12,
+        "removeCover": true,
+        "duration": 1,
+        "hack": {
+          "duration": 2
+        }
+      },
+      "desc": "t.combat.class.engineer_hack.desc"
     },
     "engineer_emp": {
       "class": "engineer",
@@ -572,63 +2598,383 @@
       "cooldown": 3,
       "target": "area",
       "range": 8,
-      "effect": { "area": 2, "damage": "2d6", "damageType": "tech", "enemiesOnly": true, "stunClass": "mechanical", "duration": 1 },
-      "desc": "t.combat.engineer.emp.desc"
+      "effect": {
+        "area": 2,
+        "damage": "2d6",
+        "damageType": "tech",
+        "enemiesOnly": true,
+        "stunClass": "mechanical",
+        "duration": 1
+      },
+      "desc": "t.combat.engineer.emp.desc",
+      "legacyOnly": true
     },
     "engineer_holo": {
       "class": "engineer",
       "attr": "tech",
-      "name": "t.combat.engineer.holo.name",
+      "name": "t.combat.class.engineer_holo.name",
       "ap": 2,
       "cooldown": 3,
       "target": "self",
-      "range": 0,
-      "effect": { "decoy": { "hp": 8, "def": 5, "duration": 2 }, "pickCell": true },
-      "desc": "t.combat.engineer.holo.desc"
+      "range": 6,
+      "effect": {
+        "decoy": {
+          "hp": 8,
+          "def": 5,
+          "duration": 2,
+          "reach": 6
+        },
+        "pickCell": true
+      },
+      "desc": "t.combat.class.engineer_holo.desc"
     },
     "engineer_barricade": {
       "class": "engineer",
       "attr": "tech",
-      "name": "t.combat.engineer.barricade.name",
+      "name": "t.combat.class.engineer_barricade.name",
       "ap": 2,
       "cooldown": 2,
       "target": "self",
       "range": 0,
-      "effect": { "portableCover": { "hp": 12, "dr": 2, "w": 1, "d": 1 }, "pickCell": true },
-      "desc": "t.combat.engineer.barricade.desc"
+      "effect": {
+        "portableCover": {
+          "hp": 12,
+          "dr": 2,
+          "w": 1,
+          "d": 1
+        },
+        "pickCell": true
+      },
+      "desc": "t.combat.class.engineer_barricade.desc"
+    },
+    "tank_taunt": {
+      "class": "tank",
+      "attr": "body",
+      "name": "t.combat.class.tank_taunt.name",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "effect": {
+        "status": "provoked",
+        "duration": 2,
+        "resistWill": true,
+        "rangeScale": {
+          "attr": "will",
+          "factor": 3,
+          "cap": 25
+        }
+      },
+      "desc": "t.combat.class.tank_taunt.desc"
+    },
+    "tank_intimidate": {
+      "class": "tank",
+      "attr": "body",
+      "name": "t.combat.tank.intimidate.name",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 4,
+      "effect": {
+        "resistWill": true,
+        "status": "feared",
+        "duration": 2
+      },
+      "desc": "t.combat.tank.intimidate.desc",
+      "legacyOnly": true
     },
     "medic_heal": {
       "class": "medic",
-      "attr": "mind",
-      "name": "t.combat.medic.heal.name",
+      "attr": "will",
+      "name": "t.combat.class.medic_heal.name",
       "ap": 2,
-      "cooldown": 2,
+      "cooldown": 3,
       "target": "ally",
-      "range": 1,
-      "effect": { "heal": "1d8", "requiresItem": "medkit" },
-      "desc": "t.combat.medic.heal.desc"
+      "range": 2,
+      "effect": {
+        "heal": 6,
+        "healAttr": "will"
+      },
+      "desc": "t.combat.class.medic_heal.desc"
     },
     "medic_stim": {
       "class": "medic",
-      "attr": "mind",
+      "attr": "will",
       "name": "t.combat.medic.stim.name",
       "ap": 2,
       "cooldown": 3,
       "target": "ally",
       "range": 1,
-      "effect": { "ap": 1 },
-      "desc": "t.combat.medic.stim.desc"
+      "effect": {
+        "ap": 1
+      },
+      "desc": "t.combat.medic.stim.desc",
+      "legacyOnly": true
     },
     "medic_cleanse": {
       "class": "medic",
-      "attr": "mind",
-      "name": "t.combat.medic.cleanse.name",
+      "attr": "will",
+      "name": "t.combat.class.medic_cleanse.name",
       "ap": 1,
       "cooldown": 2,
       "target": "ally",
-      "range": 1,
-      "effect": { "cleanse": true },
-      "desc": "t.combat.medic.cleanse.desc"
+      "range": 2,
+      "effect": {
+        "cleanse": true,
+        "chooseStatus": true
+      },
+      "desc": "t.combat.class.medic_cleanse.desc"
+    },
+    "npc_uni7_fieldcare": {
+      "class": "medic",
+      "attr": "will",
+      "name": "t.combat.npc.uni7.fieldcare.name",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "healAllies": {
+          "radius": 5,
+          "heal": "2d6",
+          "cleanse": 1
+        }
+      },
+      "desc": "t.combat.npc.uni7.fieldcare.desc",
+      "npcOnly": true
+    },
+    "tank_intercept": {
+      "class": "tank",
+      "attr": "body",
+      "name": "t.combat.class.tank_intercept.name",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "ally",
+      "range": 2,
+      "effect": {
+        "intercept": true,
+        "duration": 1
+      },
+      "desc": "t.combat.class.tank_intercept.desc"
+    },
+    "tank_bastion": {
+      "class": "tank",
+      "attr": "body",
+      "name": "t.combat.class.tank_bastion.name",
+      "ap": 2,
+      "cooldown": 4,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "bastion": true,
+        "duration": 1
+      },
+      "desc": "t.combat.class.tank_bastion.desc"
+    },
+    "officer_joint": {
+      "class": "officer",
+      "attr": "charisma",
+      "name": "t.combat.class.officer_joint.name",
+      "ap": 3,
+      "cooldown": 3,
+      "target": "ally",
+      "range": 6,
+      "effect": {
+        "jointAttack": true
+      },
+      "desc": "t.combat.class.officer_joint.desc"
+    },
+    "medic_toxin": {
+      "class": "medic",
+      "attr": "will",
+      "name": "t.combat.class.medic_toxin.name",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 4,
+      "effect": {
+        "status": "toxin",
+        "duration": 2,
+        "requiredTargetClass": "organic"
+      },
+      "desc": "t.combat.class.medic_toxin.desc"
+    },
+    "grenade_emp": {
+      "name": "t.combat.grenade_emp.name",
+      "ap": 2,
+      "cooldown": 0,
+      "target": "area",
+      "range": 8,
+      "effect": {
+        "pickCell": true,
+        "area": 2,
+        "damage": "2d6",
+        "damageType": "tech",
+        "enemiesOnly": true,
+        "stunClass": "mechanical",
+        "duration": 1,
+        "requiresItem": "grenade_emp"
+      },
+      "desc": "t.combat.grenade_emp.desc"
+    },
+    "stimulator": {
+      "name": "t.combat.stimulator.name",
+      "ap": 1,
+      "cooldown": 0,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "ap": 1,
+        "requiresItem": "stimulator"
+      },
+      "desc": "t.combat.stimulator.desc"
+    },
+    "drone_therapy": {
+      "name": "t.combat.drone_therapy.name",
+      "protocol": "mika",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "ally",
+      "range": 4,
+      "effect": {
+        "droneTherapy": 3,
+        "duration": 2
+      },
+      "desc": "t.combat.drone_therapy.desc",
+      "drone": true
+    },
+    "drone_stabilize": {
+      "name": "t.combat.drone_stabilize.name",
+      "protocol": "mika",
+      "ap": 1,
+      "cooldown": 4,
+      "target": "ally",
+      "range": 4,
+      "effect": {
+        "droneStabilize": 2
+      },
+      "desc": "t.combat.drone_stabilize.desc",
+      "drone": true
+    },
+    "drone_overload": {
+      "name": "t.combat.drone_overload.name",
+      "protocol": "relay",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "status": "overloaded",
+        "duration": 2,
+        "requiredTargetClass": "mechanical"
+      },
+      "desc": "t.combat.drone_overload.desc",
+      "drone": true
+    },
+    "drone_diagnosis": {
+      "name": "t.combat.drone_diagnosis.name",
+      "protocol": "relay",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "status": "exposed",
+        "duration": 1,
+        "requiredTargetClass": "mechanical"
+      },
+      "desc": "t.combat.drone_diagnosis.desc",
+      "drone": true
+    },
+    "drone_scout": {
+      "name": "t.combat.drone_scout.name",
+      "protocol": "surveyor",
+      "ap": 1,
+      "cooldown": 0,
+      "oncePerBattle": true,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "droneScout": 12,
+        "duration": 1
+      },
+      "desc": "t.combat.drone_scout.desc",
+      "drone": true
+    },
+    "drone_track": {
+      "name": "t.combat.drone_track.name",
+      "protocol": "surveyor",
+      "ap": 1,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 12,
+      "effect": {
+        "droneTracking": true,
+        "duration": 2
+      },
+      "desc": "t.combat.drone_track.desc",
+      "drone": true
+    },
+    "drone_thermal": {
+      "name": "t.combat.drone_thermal.name",
+      "protocol": "vanguard",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 6,
+      "attr": "tech",
+      "effect": {
+        "droneStrike": "1d4",
+        "status": "burning",
+        "duration": 2
+      },
+      "desc": "t.combat.drone_thermal.desc",
+      "drone": true
+    },
+    "drone_pin": {
+      "name": "t.combat.drone_pin.name",
+      "protocol": "bastion",
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 5,
+      "effect": {
+        "status": "pinned",
+        "duration": 1
+      },
+      "desc": "t.combat.drone_pin.desc",
+      "drone": true
+    },
+    "drone_adrenaline": {
+      "name": "t.combat.drone_adrenaline.name",
+      "protocol": null,
+      "ap": 0,
+      "cooldown": 3,
+      "target": "self",
+      "range": 0,
+      "effect": {
+        "droneAdrenaline": true
+      },
+      "desc": "t.combat.drone_adrenaline.desc",
+      "drone": true
+    },
+    "drone_intimidate": {
+      "name": "t.combat.drone_intimidate.name",
+      "protocol": null,
+      "ap": 2,
+      "cooldown": 3,
+      "target": "enemy",
+      "range": 4,
+      "attr": "charisma",
+      "effect": {
+        "resistWill": true,
+        "status": "feared",
+        "duration": 2
+      },
+      "desc": "t.combat.drone_intimidate.desc",
+      "drone": true
     }
   },
   "items": {
@@ -652,6 +2998,49 @@
       "name": "t.item.masklink.name",
       "desc": "t.item.masklink.desc",
       "kind": "quest"
+    }
+  },
+  "classPassiveScaling": {
+    "thresholds": [
+      5,
+      10
+    ],
+    "base": 1,
+    "maxRank": 3,
+    "sample": 2
+  },
+  "classPassives": {
+    "tank": {
+      "attr": "body",
+      "kind": "firstHitReduction",
+      "offset": 0
+    },
+    "assault": {
+      "attr": "reflex",
+      "kind": "firstMoveReactionPenalty",
+      "offset": 1
+    },
+    "marksman": {
+      "attr": "perception",
+      "kind": "firstLongRangeDamage",
+      "offset": 0,
+      "minDistance": 8
+    },
+    "engineer": {
+      "attr": "tech",
+      "kind": "firstFailedHackRefund",
+      "offset": 0,
+      "capSkillAp": "engineer_hack"
+    },
+    "officer": {
+      "attr": "charisma",
+      "kind": "commandReach",
+      "offset": 0
+    },
+    "medic": {
+      "attr": "will",
+      "kind": "reviveRange",
+      "offset": 1
     }
   }
 }

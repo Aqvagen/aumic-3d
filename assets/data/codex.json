@@ -1,2904 +1,2628 @@
 {
- "levels": [
-  {
-   "n": 1,
-   "name": "cx.level.1.name",
-   "desc": "cx.level.1.desc",
-   "how": "cx.level.1.how"
-  },
-  {
-   "n": 2,
-   "name": "cx.level.2.name",
-   "desc": "cx.level.2.desc",
-   "how": "cx.level.2.how"
-  },
-  {
-   "n": 3,
-   "name": "cx.level.3.name",
-   "desc": "cx.level.3.desc",
-   "how": "cx.level.3.how"
+  "levels": [
+    {
+      "n": 1,
+      "name": "cx.level.1.name",
+      "desc": "cx.level.1.desc",
+      "how": "cx.level.1.how"
+    },
+    {
+      "n": 2,
+      "name": "cx.level.2.name",
+      "desc": "cx.level.2.desc",
+      "how": "cx.level.2.how"
+    },
+    {
+      "n": 3,
+      "name": "cx.level.3.name",
+      "desc": "cx.level.3.desc",
+      "how": "cx.level.3.how"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "main",
+      "name": "cx2.map_zone_main",
+      "desc": "cx.sector.main.current.desc",
+      "rooms": [
+        "loc_main",
+        "loc_corridor",
+        "loc_baggage_terminal",
+        "loc_medbay",
+        "loc_korda_service",
+        "loc_cargo_warehouse",
+        "loc_dock_technical",
+        "loc_security_post"
+      ]
+    },
+    {
+      "id": "cocoon",
+      "name": "cx2.map_zone_cocoon",
+      "desc": "cx.sector.cocoon.current.desc",
+      "rooms": [
+        "loc_cocoon_hub"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "cx2.map_zone_iron",
+      "desc": "cx.sector.iron.current.desc",
+      "rooms": [
+        "loc_iron_hub"
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "cx2.map_zone_heart",
+      "desc": "cx.sector.heart.current.desc",
+      "rooms": [
+        "loc_heart_hub"
+      ]
+    },
+    {
+      "id": "root",
+      "name": "cx2.map_zone_root",
+      "desc": "cx.sector.root.current.desc",
+      "rooms": [
+        "loc_root_hub"
+      ]
+    },
+    {
+      "id": "ten",
+      "name": "cx2.map_zone_ten",
+      "desc": "cx.sector.ten.current.desc",
+      "rooms": []
+    }
+  ],
+  "sections": [
+    {
+      "id": "station",
+      "title": "cx.section.station.title",
+      "kicker": "R-7",
+      "hint": "cx.section.station.hint"
+    },
+    {
+      "id": "life",
+      "title": "cx.section.life.title",
+      "kicker": "cx.section.life.kicker",
+      "hint": "cx.section.life.hint"
+    },
+    {
+      "id": "account",
+      "title": "cx.section.account.title",
+      "kicker": "MASKLINK · UCU",
+      "hint": "cx.section.account.hint"
+    },
+    {
+      "id": "orgs",
+      "title": "cx.section.orgs.title",
+      "kicker": "cx.section.orgs.kicker",
+      "hint": "cx.section.orgs.hint"
+    },
+    {
+      "id": "people",
+      "title": "cx.section.people.title",
+      "kicker": "cx.section.people.kicker",
+      "hint": "cx.section.people.hint"
+    },
+    {
+      "id": "records",
+      "title": "cx.section.records.title",
+      "kicker": "cx.section.records.kicker",
+      "hint": "cx.section.records.hint"
+    },
+    {
+      "id": "signals",
+      "title": "cx.section.signals.title",
+      "kicker": "cx.section.signals.kicker",
+      "hint": "cx.section.signals.hint"
+    }
+  ],
+  "entries": {
+    "cx_station": {
+      "section": "station",
+      "title": "cx.cx_station.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "registered"
+          },
+          {
+            "flag": "found:cx_station"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_aumic",
+        "cx_sectors",
+        "cx_ceres",
+        "cx_grailtech",
+        "cx_history"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_station.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_place",
+          "knowledge": "cxlearn_cross_place"
+        },
+        {
+          "id": "cxlearn_cross_station",
+          "knowledge": "cxlearn_cross_station"
+        },
+        {
+          "id": "cxlearn_cross_work",
+          "knowledge": "cxlearn_cross_work"
+        },
+        {
+          "id": "cxlearn_cross_owners",
+          "knowledge": "cxlearn_cross_owners"
+        },
+        {
+          "id": "cxlearn_cross_comm",
+          "knowledge": "cxlearn_cross_comm"
+        },
+        {
+          "id": "cxlearn_mira_shifts",
+          "knowledge": "cxlearn_mira_shifts"
+        }
+      ]
+    },
+    "cx_aumic": {
+      "section": "station",
+      "title": "cx.cx_aumic.title",
+      "kind": "image",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_aumic"
+          },
+          {
+            "knowledge": "cxlearn_cross_place"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_station"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_aumic.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_place",
+          "knowledge": "cxlearn_cross_place"
+        }
+      ]
+    },
+    "cx_x34r": {
+      "section": "station",
+      "title": "cx.cx_x34r.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_x34r"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_station",
+        "cx_sec_iron"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_x34r.current.b0.text"
+        },
+        {
+          "t": "p",
+          "text": "cx.cx_x34r.current.b1.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_x34r.current.b2.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook"
+    },
+    "cx_history": {
+      "section": "station",
+      "title": "cx.cx_history.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_history"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_station",
+        "cx_hull"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_history.current.b0.r0.0",
+              "cx.cx_history.current.b0.r0.1"
+            ],
+            [
+              "cx.cx_history.current.b0.r1.0",
+              "cx.cx_history.current.b0.r1.1"
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "cx.cx_history.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook"
+    },
+    "cx_hull": {
+      "section": "station",
+      "title": "cx.cx_hull.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_hull"
+          },
+          {
+            "knowledge": "cxlearn_cross_place"
+          },
+          {
+            "knowledge": "cxlearn_cross_station"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_sec_heart",
+        "cx_sec_root"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_hull.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_place",
+          "knowledge": "cxlearn_cross_place"
+        },
+        {
+          "id": "cxlearn_cross_station",
+          "knowledge": "cxlearn_cross_station"
+        },
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        }
+      ]
+    },
+    "cx_sectors": {
+      "section": "station",
+      "title": "cx.cx_sectors.title",
+      "kind": "map",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sectors"
+          },
+          {
+            "flag": "read:cx_sectors"
+          },
+          {
+            "knowledge": "cxlearn_cross_map"
+          },
+          {
+            "knowledge": "cxlearn_mira_modules"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main",
+        "cx_sec_cocoon",
+        "cx_sec_iron",
+        "cx_sec_heart",
+        "cx_sec_root",
+        "cx_sec_ten"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sectors.current.b0.text"
+        },
+        {
+          "t": "svg",
+          "draw": "sectors",
+          "caption": "cx.cx_sectors.current.b1.caption"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sectors.current.b2.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_map",
+          "knowledge": "cxlearn_cross_map"
+        },
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        }
+      ]
+    },
+    "cx_sec_main": {
+      "section": "station",
+      "title": "cx.cx_sec_main.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_main"
+          },
+          {
+            "flag": "registered"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_station"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_main.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_main.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook"
+    },
+    "cx_life": {
+      "section": "life",
+      "title": "cx.cx_life.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_life"
+          },
+          {
+            "knowledge": "cxlearn_mira_cocoon"
+          },
+          {
+            "knowledge": "cxlearn_mira_shifts"
+          },
+          {
+            "knowledge": "cxlearn_mira_assignment"
+          },
+          {
+            "knowledge": "cxlearn_mira_ucu"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_cocoon",
+        "cx_ucu"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_life.base"
+        }
+      ],
+      "source": "cx2.source_dialogue_reference",
+      "fragments": [
+        {
+          "id": "cxlearn_mira_cocoon",
+          "knowledge": "cxlearn_mira_cocoon"
+        },
+        {
+          "id": "cxlearn_mira_shifts",
+          "knowledge": "cxlearn_mira_shifts"
+        },
+        {
+          "id": "cxlearn_mira_ucu",
+          "knowledge": "cxlearn_mira_ucu"
+        },
+        {
+          "id": "cxlearn_mira_assignment",
+          "knowledge": "cxlearn_mira_assignment"
+        }
+      ]
+    },
+    "cx_water": {
+      "section": "life",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_water"
+      },
+      "blocks": []
+    },
+    "cx_med": {
+      "section": "life",
+      "title": "cx.cx_med.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_med"
+      },
+      "secret": true,
+      "related": [
+        "cx_vonom",
+        "cx_uni"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_med.base"
+        }
+      ],
+      "source": "cx2.source_dialogue_reference",
+      "fragments": [
+        {
+          "id": "cxlearn_vonom_health",
+          "knowledge": "cxlearn_vonom_health"
+        },
+        {
+          "id": "cxlearn_vonom_services",
+          "knowledge": "cxlearn_vonom_services"
+        },
+        {
+          "id": "cxlearn_vonom_chip",
+          "knowledge": "cxlearn_vonom_chip"
+        },
+        {
+          "id": "vonom_medical",
+          "knowledge": "vonom_medical"
+        },
+        {
+          "id": "cxlearn_vonom_implants",
+          "knowledge": "cxlearn_vonom_implants"
+        },
+        {
+          "id": "cxlearn_vonom_uni",
+          "knowledge": "cxlearn_vonom_uni"
+        }
+      ]
+    },
+    "cx_ucu": {
+      "section": "account",
+      "title": "cx.cx_ucu.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_ucu"
+          },
+          {
+            "flag": "read:cx_ucu"
+          },
+          {
+            "knowledge": "cxlearn_cross_ucu"
+          },
+          {
+            "knowledge": "cxlearn_mira_ucu"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_masklink",
+        "cx_profile"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_ucu.base"
+        }
+      ],
+      "dynamic": "ucu",
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_ucu",
+          "knowledge": "cxlearn_cross_ucu"
+        },
+        {
+          "id": "cxlearn_mira_ucu",
+          "knowledge": "cxlearn_mira_ucu"
+        }
+      ]
+    },
+    "cx_masklink": {
+      "section": "account",
+      "title": "cx.cx_masklink.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "flag": "registered"
+      },
+      "secret": true,
+      "related": [
+        "cx_access",
+        "cx_profile"
+      ],
+      "blocks": [
+        {
+          "t": "svg",
+          "draw": "mask",
+          "caption": "cx.cx_masklink.current.b0.caption"
+        },
+        {
+          "t": "p",
+          "text": "cx.cx_masklink.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_mask",
+          "knowledge": "cxlearn_cross_mask"
+        },
+        {
+          "id": "cxlearn_vonom_chip",
+          "knowledge": "cxlearn_vonom_chip"
+        }
+      ]
+    },
+    "cx_access": {
+      "section": "account",
+      "title": "cx.cx_access.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_access"
+          },
+          {
+            "flag": "read:cx_access"
+          },
+          {
+            "knowledge": "cxlearn_cross_access"
+          },
+          {
+            "knowledge": "cxlearn_mira_access"
+          },
+          {
+            "knowledge": "cxlearn_cross_map"
+          },
+          {
+            "knowledge": "cxlearn_cross_safety"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_rules",
+        "cx_masklink"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_access.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_access",
+          "knowledge": "cxlearn_cross_access"
+        },
+        {
+          "id": "cxlearn_mira_access",
+          "knowledge": "cxlearn_mira_access"
+        },
+        {
+          "id": "cxlearn_cross_map",
+          "knowledge": "cxlearn_cross_map"
+        }
+      ]
+    },
+    "cx_rules": {
+      "section": "account",
+      "title": "cx.cx_rules.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_rules"
+          },
+          {
+            "flag": "read:cx_rules"
+          },
+          {
+            "knowledge": "cxlearn_cross_safety"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_access",
+        "cx_med"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_rules.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_safety",
+          "knowledge": "cxlearn_cross_safety"
+        },
+        {
+          "id": "cxlearn_cross_map",
+          "knowledge": "cxlearn_cross_map"
+        }
+      ]
+    },
+    "cx_profile": {
+      "section": "account",
+      "title": "cx.cx_profile.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "flag": "registered"
+      },
+      "secret": true,
+      "related": [
+        "cx_masklink",
+        "cx_ucu"
+      ],
+      "blocks": [],
+      "dynamic": "profile",
+      "source": "cx2.source_public_handbook"
+    },
+    "cx_contraband": {
+      "section": "account",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_contraband"
+      },
+      "blocks": []
+    },
+    "cx_ceres": {
+      "section": "orgs",
+      "title": "cx.cx_ceres.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_ceres"
+          },
+          {
+            "knowledge": "cxlearn_cross_station"
+          },
+          {
+            "knowledge": "cxlearn_cross_owners"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_station",
+        "cx_grailtech"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_ceres.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_owners",
+          "knowledge": "cxlearn_cross_owners"
+        },
+        {
+          "id": "cxlearn_cross_station",
+          "knowledge": "cxlearn_cross_station"
+        }
+      ]
+    },
+    "cx_grailtech": {
+      "section": "orgs",
+      "title": "cx.cx_grailtech.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_grailtech"
+          },
+          {
+            "knowledge": "cxlearn_cross_station"
+          },
+          {
+            "knowledge": "cxlearn_cross_owners"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_ceres",
+        "cx_masklink"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_grailtech.base"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_cross_owners",
+          "knowledge": "cxlearn_cross_owners"
+        },
+        {
+          "id": "cxlearn_mira_access",
+          "knowledge": "cxlearn_mira_access"
+        }
+      ]
+    },
+    "cx_kovcheg": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_kovcheg"
+      },
+      "blocks": []
+    },
+    "cx_ruki": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_ruki"
+      },
+      "blocks": []
+    },
+    "cx_lozha": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_lozha"
+      },
+      "blocks": []
+    },
+    "cx_fraktal": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_fraktal"
+      },
+      "blocks": []
+    },
+    "cx_drevnie": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_drevnie"
+      },
+      "blocks": []
+    },
+    "cx_vega": {
+      "section": "orgs",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_vega"
+      },
+      "blocks": []
+    },
+    "cx_cross": {
+      "section": "people",
+      "title": "cx.cx_cross.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_cross"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_cross.current.b0.r0.0",
+              "cx.cx_cross.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "cross",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "cross_admin",
+          "knowledge": "cross_admin"
+        },
+        {
+          "id": "sq12_cross",
+          "knowledge": "sq12_cross"
+        },
+        {
+          "id": "cxlearn_cross_place",
+          "knowledge": "cxlearn_cross_place"
+        },
+        {
+          "id": "cxlearn_cross_station",
+          "knowledge": "cxlearn_cross_station"
+        },
+        {
+          "id": "cxlearn_cross_work",
+          "knowledge": "cxlearn_cross_work"
+        },
+        {
+          "id": "cxlearn_cross_owners",
+          "knowledge": "cxlearn_cross_owners"
+        },
+        {
+          "id": "cxlearn_cross_comm",
+          "knowledge": "cxlearn_cross_comm"
+        },
+        {
+          "id": "cxlearn_cross_map",
+          "knowledge": "cxlearn_cross_map"
+        },
+        {
+          "id": "cxlearn_cross_safety",
+          "knowledge": "cxlearn_cross_safety"
+        },
+        {
+          "id": "cxlearn_cross_mask",
+          "knowledge": "cxlearn_cross_mask"
+        },
+        {
+          "id": "cxlearn_cross_access",
+          "knowledge": "cxlearn_cross_access"
+        },
+        {
+          "id": "cxlearn_cross_ucu",
+          "knowledge": "cxlearn_cross_ucu"
+        }
+      ]
+    },
+    "cx_mira": {
+      "section": "people",
+      "title": "cx.cx_mira.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_mira"
+      },
+      "secret": true,
+      "related": [
+        "cx_life"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_mira.current.b0.r0.0",
+              "cx.cx_mira.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "mira",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "mira_archive",
+          "knowledge": "mira_archive"
+        },
+        {
+          "id": "sq12_mira_index",
+          "knowledge": "sq12_mira_index"
+        },
+        {
+          "id": "cxlearn_mira_cocoon",
+          "knowledge": "cxlearn_mira_cocoon"
+        },
+        {
+          "id": "cxlearn_mira_shifts",
+          "knowledge": "cxlearn_mira_shifts"
+        },
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        },
+        {
+          "id": "cxlearn_mira_ucu",
+          "knowledge": "cxlearn_mira_ucu"
+        },
+        {
+          "id": "cxlearn_mira_access",
+          "knowledge": "cxlearn_mira_access"
+        },
+        {
+          "id": "cxlearn_mira_assignment",
+          "knowledge": "cxlearn_mira_assignment"
+        },
+        {
+          "id": "cxlearn_mira_about",
+          "knowledge": "cxlearn_mira_about"
+        },
+        {
+          "id": "noa_mira_flight_index",
+          "knowledge": "noa_mira_flight_index"
+        }
+      ]
+    },
+    "cx_hanna": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_hanna"
+      },
+      "blocks": []
+    },
+    "cx_talbot": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_talbot"
+      },
+      "blocks": []
+    },
+    "cx_storm": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_storm"
+      },
+      "blocks": []
+    },
+    "cx_uni": {
+      "section": "people",
+      "title": "cx.cx_uni.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_uni"
+      },
+      "secret": true,
+      "related": [
+        "cx_med"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_uni.current.b0.r0.0",
+              "cx.cx_uni.current.b0.r0.1"
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "cx.cx_uni.current.b2.text",
+          "when": {
+            "flag": "!uni7_joined"
+          }
+        },
+        {
+          "t": "p",
+          "text": "cx.cx_uni.current.b3.text",
+          "when": {
+            "flag": "uni7_joined"
+          }
+        }
+      ],
+      "speaker": "uni7",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "cxlearn_uni_joined",
+          "knowledge": "cxlearn_uni_joined"
+        },
+        {
+          "id": "cxlearn_vonom_uni",
+          "knowledge": "cxlearn_vonom_uni"
+        }
+      ]
+    },
+    "cx_curator": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_curator"
+      },
+      "blocks": []
+    },
+    "cx_selia": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_selia"
+      },
+      "blocks": []
+    },
+    "cx_kim": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_kim"
+      },
+      "blocks": []
+    },
+    "cx_renn": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_renn"
+      },
+      "blocks": []
+    },
+    "cx_tooth": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_tooth"
+      },
+      "blocks": []
+    },
+    "cx_rico": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rico"
+      },
+      "blocks": []
+    },
+    "cx_pyl": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_pyl"
+      },
+      "blocks": []
+    },
+    "cx_trainer": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_trainer"
+      },
+      "blocks": []
+    },
+    "cx_bo": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_bo"
+      },
+      "blocks": []
+    },
+    "cx_voice": {
+      "section": "people",
+      "title": "cx2.draft_title",
+      "kind": "dossier",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_voice"
+      },
+      "blocks": []
+    },
+    "cx_rec_audit": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_audit"
+      },
+      "blocks": []
+    },
+    "cx_rec_sign": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_sign"
+      },
+      "blocks": []
+    },
+    "cx_rec_bo": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "audio",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_bo"
+      },
+      "blocks": []
+    },
+    "cx_rec_manifest": {
+      "section": "records",
+      "title": "cx.cx_rec_manifest.title",
+      "kind": "document",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_rec_manifest"
+          },
+          {
+            "knowledge": "sq01_signed"
+          },
+          {
+            "knowledge": "sq01_service_copy"
+          },
+          {
+            "knowledge": "sq01_physical_match"
+          },
+          {
+            "knowledge": "sq09_dispatch_tag"
+          },
+          {
+            "knowledge": "sq11_korda_manifest"
+          },
+          {
+            "item": "manifest"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_rec_manifest.current.b0.text"
+        }
+      ],
+      "source": "cx2.source_document_reference",
+      "fragments": [
+        {
+          "id": "sq01_signed",
+          "knowledge": "sq01_signed"
+        },
+        {
+          "id": "sq01_duplicate",
+          "knowledge": "sq01_duplicate"
+        },
+        {
+          "id": "sq01_service_copy",
+          "knowledge": "sq01_service_copy"
+        },
+        {
+          "id": "sq01_physical_match",
+          "knowledge": "sq01_physical_match"
+        },
+        {
+          "id": "sq09_dispatch_tag",
+          "knowledge": "sq09_dispatch_tag"
+        },
+        {
+          "id": "sq09_warehouse_duplicate",
+          "knowledge": "sq09_warehouse_duplicate"
+        },
+        {
+          "id": "sq11_korda_manifest",
+          "knowledge": "sq11_korda_manifest"
+        },
+        {
+          "id": "sq01_worker_order",
+          "knowledge": "sq01_worker_order"
+        },
+        {
+          "id": "sq01_worker_witness",
+          "knowledge": "sq01_worker_witness"
+        },
+        {
+          "id": "sq01_lucas_order",
+          "knowledge": "sq01_lucas_order"
+        },
+        {
+          "id": "sq01_manager_admission",
+          "knowledge": "sq01_manager_admission"
+        }
+      ]
+    },
+    "cx_rec_ledger": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_ledger"
+      },
+      "blocks": []
+    },
+    "cx_rec_b12": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_b12"
+      },
+      "blocks": []
+    },
+    "cx_rec_archive": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 3,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_archive"
+      },
+      "blocks": []
+    },
+    "cx_rec_black": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "document",
+      "access": 3,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_black"
+      },
+      "blocks": []
+    },
+    "cx_rec_vigil": {
+      "section": "records",
+      "title": "cx2.draft_title",
+      "kind": "audio",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_rec_vigil"
+      },
+      "blocks": []
+    },
+    "cx_node": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_node"
+      },
+      "blocks": []
+    },
+    "cx_antenna": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_antenna"
+      },
+      "blocks": []
+    },
+    "cx_core": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_core"
+      },
+      "blocks": []
+    },
+    "cx_vessel": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 3,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_vessel"
+      },
+      "blocks": []
+    },
+    "cx_grove": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "image",
+      "access": 1,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_grove"
+      },
+      "blocks": []
+    },
+    "cx_arsenal": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 2,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_arsenal"
+      },
+      "blocks": []
+    },
+    "cx_watcher": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "text",
+      "access": 3,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_watcher"
+      },
+      "blocks": []
+    },
+    "cx_daughter": {
+      "section": "signals",
+      "title": "cx2.draft_title",
+      "kind": "audio",
+      "access": 3,
+      "draft": true,
+      "secret": true,
+      "discover": {
+        "flag": "found:cx_daughter"
+      },
+      "blocks": []
+    },
+    "cx_vonom": {
+      "section": "people",
+      "title": "cx.cx_vonom.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_vonom"
+      },
+      "secret": true,
+      "related": [
+        "cx_med"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_vonom.current.b0.r0.0",
+              "cx.cx_vonom.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "vonom",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "vonom_medical",
+          "knowledge": "vonom_medical"
+        },
+        {
+          "id": "sq12_medical",
+          "knowledge": "sq12_medical"
+        },
+        {
+          "id": "cxlearn_vonom_health",
+          "knowledge": "cxlearn_vonom_health"
+        },
+        {
+          "id": "cxlearn_vonom_services",
+          "knowledge": "cxlearn_vonom_services"
+        },
+        {
+          "id": "cxlearn_vonom_chip",
+          "knowledge": "cxlearn_vonom_chip"
+        },
+        {
+          "id": "cxlearn_vonom_implants",
+          "knowledge": "cxlearn_vonom_implants"
+        },
+        {
+          "id": "cxlearn_vonom_uni",
+          "knowledge": "cxlearn_vonom_uni"
+        }
+      ]
+    },
+    "cx_sec_cocoon": {
+      "section": "station",
+      "title": "cx.cx_sec_cocoon.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_cocoon"
+          },
+          {
+            "flag": "read:cx_sec_cocoon"
+          },
+          {
+            "knowledge": "cxlearn_mira_cocoon"
+          },
+          {
+            "knowledge": "cxlearn_mira_assignment"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_life"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_cocoon.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_cocoon.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_mira_cocoon",
+          "knowledge": "cxlearn_mira_cocoon"
+        },
+        {
+          "id": "cxlearn_mira_assignment",
+          "knowledge": "cxlearn_mira_assignment"
+        }
+      ]
+    },
+    "cx_sec_iron": {
+      "section": "station",
+      "title": "cx.cx_sec_iron.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_iron"
+          },
+          {
+            "flag": "read:cx_sec_iron"
+          },
+          {
+            "knowledge": "cxlearn_mira_modules"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_x34r"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_iron.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_iron.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        },
+        {
+          "id": "cxlearn_tarek_assignment",
+          "knowledge": "cxlearn_tarek_assignment"
+        }
+      ]
+    },
+    "cx_sec_heart": {
+      "section": "station",
+      "title": "cx.cx_sec_heart.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_heart"
+          },
+          {
+            "flag": "read:cx_sec_heart"
+          },
+          {
+            "knowledge": "cxlearn_mira_modules"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_hull"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_heart.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_heart.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        },
+        {
+          "id": "cxlearn_cross_comm",
+          "knowledge": "cxlearn_cross_comm"
+        }
+      ]
+    },
+    "cx_sec_root": {
+      "section": "station",
+      "title": "cx.cx_sec_root.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_root"
+          },
+          {
+            "flag": "read:cx_sec_root"
+          },
+          {
+            "knowledge": "cxlearn_mira_modules"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_life"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_root.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_root.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook",
+      "fragments": [
+        {
+          "id": "cxlearn_mira_modules",
+          "knowledge": "cxlearn_mira_modules"
+        }
+      ]
+    },
+    "cx_sec_ten": {
+      "section": "station",
+      "title": "cx.cx_sec_ten.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_sec_ten"
+          },
+          {
+            "flag": "read:cx_sec_ten"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_sectors",
+        "cx_rules"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.cx_sec_ten.current.b0.text"
+        },
+        {
+          "t": "note",
+          "text": "cx.cx_sec_ten.current.b1.text"
+        }
+      ],
+      "source": "cx2.source_public_handbook"
+    },
+    "cx_soltrans": {
+      "section": "orgs",
+      "title": "cx.cx_soltrans.title",
+      "kind": "text",
+      "access": 1,
+      "discover": {
+        "any": [
+          {
+            "flag": "found:cx_soltrans"
+          },
+          {
+            "knowledge": "elias_carrier_lists"
+          },
+          {
+            "knowledge": "noa_soltrans_notice"
+          }
+        ]
+      },
+      "secret": true,
+      "related": [
+        "cx_elias_reed",
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "text": "cx.aq04.cx_soltrans.base"
+        }
+      ],
+      "source": "cx2.source_dialogue_reference",
+      "fragments": [
+        {
+          "id": "elias_carrier_lists",
+          "knowledge": "elias_carrier_lists"
+        },
+        {
+          "id": "noa_soltrans_notice",
+          "knowledge": "noa_soltrans_notice"
+        },
+        {
+          "id": "noa_elias_flight_ref",
+          "knowledge": "noa_elias_flight_ref"
+        },
+        {
+          "id": "sq12_carrier",
+          "knowledge": "sq12_carrier"
+        }
+      ]
+    },
+    "cx_emil_sato": {
+      "section": "people",
+      "title": "cx.cx_emil_sato.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_emil_sato"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_emil_sato.current.b0.r0.0",
+              "cx.cx_emil_sato.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "emil_sato",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq11_emil_raul",
+          "knowledge": "sq11_emil_raul"
+        },
+        {
+          "id": "sq11_emil_lev",
+          "knowledge": "sq11_emil_lev"
+        },
+        {
+          "id": "sq11_emil_lev_location",
+          "knowledge": "sq11_emil_lev_location"
+        }
+      ]
+    },
+    "cx_arrival_queue_marek": {
+      "section": "people",
+      "title": "cx.cx_arrival_queue_marek.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_arrival_queue_marek"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_arrival_queue_marek.current.b0.r0.0",
+              "cx.cx_arrival_queue_marek.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "arrival_queue_marek",
+      "source": "cx2.source_meeting"
+    },
+    "cx_elias_reed": {
+      "section": "people",
+      "title": "cx.cx_elias_reed.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_elias_reed"
+      },
+      "secret": true,
+      "related": [
+        "cx_soltrans"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_elias_reed.current.b0.r0.0",
+              "cx.cx_elias_reed.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "elias_reed",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "elias_carrier_lists",
+          "knowledge": "elias_carrier_lists"
+        },
+        {
+          "id": "sq12_carrier",
+          "knowledge": "sq12_carrier"
+        },
+        {
+          "id": "sq07_elias_dock_records",
+          "knowledge": "sq07_elias_dock_records"
+        },
+        {
+          "id": "noa_elias_flight_ref",
+          "knowledge": "noa_elias_flight_ref"
+        }
+      ]
+    },
+    "cx_lin_zhao": {
+      "section": "people",
+      "title": "cx.cx_lin_zhao.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_lin_zhao"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_lin_zhao.current.b0.r0.0",
+              "cx.cx_lin_zhao.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "lin_zhao",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq09_instruments_lin",
+          "knowledge": "sq09_instruments_lin"
+        }
+      ]
+    },
+    "cx_tarek_haddad": {
+      "section": "people",
+      "title": "cx.cx_tarek_haddad.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_tarek_haddad"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_tarek_haddad.current.b0.r0.0",
+              "cx.cx_tarek_haddad.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "tarek_haddad",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "cxlearn_tarek_assignment",
+          "knowledge": "cxlearn_tarek_assignment"
+        },
+        {
+          "id": "sq09_dispatch_tag",
+          "knowledge": "sq09_dispatch_tag"
+        },
+        {
+          "id": "sq09_warehouse_duplicate",
+          "knowledge": "sq09_warehouse_duplicate"
+        },
+        {
+          "id": "sq09_instruments_lin",
+          "knowledge": "sq09_instruments_lin"
+        },
+        {
+          "id": "sq09_instruments_ines",
+          "knowledge": "sq09_instruments_ines"
+        },
+        {
+          "id": "sq09_instruments_grace",
+          "knowledge": "sq09_instruments_grace"
+        }
+      ]
+    },
+    "cx_ines_moreno": {
+      "section": "people",
+      "title": "cx.cx_ines_moreno.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_ines_moreno"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_ines_moreno.current.b0.r0.0",
+              "cx.cx_ines_moreno.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "ines_moreno",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq09_instruments_ines",
+          "knowledge": "sq09_instruments_ines"
+        },
+        {
+          "id": "ines_dock_logs",
+          "knowledge": "ines_dock_logs"
+        },
+        {
+          "id": "sq04_nav_connection",
+          "knowledge": "sq04_nav_connection"
+        },
+        {
+          "id": "cxlearn_ines_dock",
+          "knowledge": "cxlearn_ines_dock"
+        }
+      ]
+    },
+    "cx_grace": {
+      "section": "people",
+      "title": "cx.cx_grace.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_grace"
+      },
+      "secret": true,
+      "related": [
+        "cx_rules"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_grace.current.b0.r0.0",
+              "cx.cx_grace.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "grace",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq09_instruments_grace",
+          "knowledge": "sq09_instruments_grace"
+        },
+        {
+          "id": "grace_special_permits",
+          "knowledge": "grace_special_permits"
+        }
+      ]
+    },
+    "cx_samir_bek": {
+      "section": "people",
+      "title": "cx.cx_samir_bek.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_samir_bek"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_iron"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_samir_bek.current.b0.r0.0",
+              "cx.cx_samir_bek.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "samir_bek",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "samir_hands_intro",
+          "knowledge": "samir_hands_intro"
+        },
+        {
+          "id": "sq01_samir_rosters",
+          "knowledge": "sq01_samir_rosters"
+        },
+        {
+          "id": "cxlearn_samir_filters",
+          "knowledge": "cxlearn_samir_filters"
+        }
+      ]
+    },
+    "cx_luis_costa": {
+      "section": "people",
+      "title": "cx.cx_luis_costa.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_luis_costa"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_luis_costa.current.b0.r0.0",
+              "cx.cx_luis_costa.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "luis_costa",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq12_claim",
+          "knowledge": "sq12_claim"
+        },
+        {
+          "id": "sq12_alias",
+          "knowledge": "sq12_alias"
+        },
+        {
+          "id": "sq12_identity_cases",
+          "knowledge": "sq12_identity_cases"
+        },
+        {
+          "id": "sq12_case",
+          "knowledge": "sq12_case"
+        },
+        {
+          "id": "sq12_cross",
+          "knowledge": "sq12_cross"
+        },
+        {
+          "id": "sq12_carrier",
+          "knowledge": "sq12_carrier"
+        },
+        {
+          "id": "sq12_medical",
+          "knowledge": "sq12_medical"
+        }
+      ]
+    },
+    "cx_lev_korda": {
+      "section": "people",
+      "title": "cx.cx_lev_korda.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_lev_korda"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_lev_korda.current.b0.r0.0",
+              "cx.cx_lev_korda.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "lev_korda",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq11_korda_freeport_heard",
+          "knowledge": "sq11_korda_freeport_heard"
+        },
+        {
+          "id": "sq11_korda_manifest",
+          "knowledge": "sq11_korda_manifest"
+        }
+      ]
+    },
+    "cx_korda_maks": {
+      "section": "people",
+      "title": "cx.cx_korda_maks.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_korda_maks"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_korda_maks.current.b0.r0.0",
+              "cx.cx_korda_maks.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "korda_maks",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq11_korda_freeport_heard",
+          "knowledge": "sq11_korda_freeport_heard"
+        },
+        {
+          "id": "sq11_korda_manifest",
+          "knowledge": "sq11_korda_manifest"
+        }
+      ]
+    },
+    "cx_korda_igor": {
+      "section": "people",
+      "title": "cx.cx_korda_igor.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_korda_igor"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_korda_igor.current.b0.r0.0",
+              "cx.cx_korda_igor.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "korda_igor",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq11_korda_freeport_heard",
+          "knowledge": "sq11_korda_freeport_heard"
+        },
+        {
+          "id": "sq11_korda_manifest",
+          "knowledge": "sq11_korda_manifest"
+        }
+      ]
+    },
+    "cx_martin_wexler": {
+      "section": "people",
+      "title": "cx.cx_martin_wexler.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_martin_wexler"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_martin_wexler.current.b0.r0.0",
+              "cx.cx_martin_wexler.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "martin_wexler",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq01_signed",
+          "knowledge": "sq01_signed"
+        },
+        {
+          "id": "sq01_manager_admission",
+          "knowledge": "sq01_manager_admission"
+        },
+        {
+          "id": "sq01_physical_match",
+          "knowledge": "sq01_physical_match"
+        },
+        {
+          "id": "sq01_worker_order",
+          "knowledge": "sq01_worker_order"
+        },
+        {
+          "id": "sq01_worker_witness",
+          "knowledge": "sq01_worker_witness"
+        },
+        {
+          "id": "sq01_lucas_order",
+          "knowledge": "sq01_lucas_order"
+        }
+      ]
+    },
+    "cx_rashid_najjar": {
+      "section": "people",
+      "title": "cx.cx_rashid_najjar.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_rashid_najjar"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_rashid_najjar.current.b0.r0.0",
+              "cx.cx_rashid_najjar.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "rashid_najjar",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq01_worker_order",
+          "knowledge": "sq01_worker_order"
+        },
+        {
+          "id": "sq01_signed",
+          "knowledge": "sq01_signed"
+        },
+        {
+          "id": "sq01_physical_match",
+          "knowledge": "sq01_physical_match"
+        }
+      ]
+    },
+    "cx_anton_lem": {
+      "section": "people",
+      "title": "cx.cx_anton_lem.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_anton_lem"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_anton_lem.current.b0.r0.0",
+              "cx.cx_anton_lem.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "anton_lem",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq01_worker_witness",
+          "knowledge": "sq01_worker_witness"
+        },
+        {
+          "id": "sq01_signed",
+          "knowledge": "sq01_signed"
+        },
+        {
+          "id": "sq01_physical_match",
+          "knowledge": "sq01_physical_match"
+        }
+      ]
+    },
+    "cx_lucas_ferreira": {
+      "section": "people",
+      "title": "cx.cx_lucas_ferreira.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_lucas_ferreira"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_lucas_ferreira.current.b0.r0.0",
+              "cx.cx_lucas_ferreira.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "lucas_ferreira",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq01_lucas_order",
+          "knowledge": "sq01_lucas_order"
+        },
+        {
+          "id": "sq01_freeport_shipping",
+          "knowledge": "sq01_freeport_shipping"
+        }
+      ]
+    },
+    "cx_miguel_ortiz": {
+      "section": "people",
+      "title": "cx.cx_miguel_ortiz.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_miguel_ortiz"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_miguel_ortiz.current.b0.r0.0",
+              "cx.cx_miguel_ortiz.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "miguel_ortiz",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq04_direct_event",
+          "knowledge": "sq04_direct_event"
+        },
+        {
+          "id": "sq04_reserve_event",
+          "knowledge": "sq04_reserve_event"
+        }
+      ]
+    },
+    "cx_anna_zhang": {
+      "section": "people",
+      "title": "cx.cx_anna_zhang.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_anna_zhang"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_anna_zhang.current.b0.r0.0",
+              "cx.cx_anna_zhang.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "anna_zhang",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq04_worker_warning",
+          "knowledge": "sq04_worker_warning"
+        },
+        {
+          "id": "sq04_direct_event",
+          "knowledge": "sq04_direct_event"
+        },
+        {
+          "id": "sq04_reserve_event",
+          "knowledge": "sq04_reserve_event"
+        }
+      ]
+    },
+    "cx_yusuf_rahman": {
+      "section": "people",
+      "title": "cx.cx_yusuf_rahman.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_yusuf_rahman"
+      },
+      "secret": true,
+      "related": [
+        "cx_sec_main"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_yusuf_rahman.current.b0.r0.0",
+              "cx.cx_yusuf_rahman.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "yusuf_rahman",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq04_direct_event",
+          "knowledge": "sq04_direct_event"
+        },
+        {
+          "id": "sq04_reserve_event",
+          "knowledge": "sq04_reserve_event"
+        }
+      ]
+    },
+    "cx_owen_price": {
+      "section": "people",
+      "title": "cx.cx_owen_price.title",
+      "kind": "dossier",
+      "access": 1,
+      "discover": {
+        "flag": "found:cx_owen_price"
+      },
+      "secret": true,
+      "related": [
+        "cx_rules"
+      ],
+      "blocks": [
+        {
+          "t": "kv",
+          "rows": [
+            [
+              "cx.cx_owen_price.current.b0.r0.0",
+              "cx.cx_owen_price.current.b0.r0.1"
+            ]
+          ]
+        }
+      ],
+      "speaker": "owen_price",
+      "source": "cx2.source_meeting",
+      "fragments": [
+        {
+          "id": "sq12_case",
+          "knowledge": "sq12_case"
+        }
+      ]
+    }
   }
- ],
- "sectors": [
-  {
-   "id": "main",
-   "name": "sector.main",
-   "rooms": [
-    "loc_main"
-   ],
-   "desc": "cx.sector.main.desc"
-  }
- ],
- "sections": [
-  {
-   "id": "station",
-   "title": "cx.section.station.title",
-   "kicker": "TAU-SIGMA R-7",
-   "hint": "cx.section.station.hint"
-  },
-  {
-   "id": "life",
-   "title": "cx.section.life.title",
-   "kicker": "cx.section.life.kicker",
-   "hint": "cx.section.life.hint"
-  },
-  {
-   "id": "account",
-   "title": "cx.section.account.title",
-   "kicker": "MASKLINK · UCU",
-   "hint": "cx.section.account.hint"
-  },
-  {
-   "id": "orgs",
-   "title": "cx.section.orgs.title",
-   "kicker": "cx.section.orgs.kicker",
-   "hint": "cx.section.orgs.hint"
-  },
-  {
-   "id": "people",
-   "title": "cx.section.people.title",
-   "kicker": "cx.section.people.kicker",
-   "hint": "cx.section.people.hint"
-  },
-  {
-   "id": "records",
-   "title": "cx.section.records.title",
-   "kicker": "cx.section.records.kicker",
-   "hint": "cx.section.records.hint"
-  },
-  {
-   "id": "signals",
-   "title": "cx.section.signals.title",
-   "kicker": "cx.section.signals.kicker",
-   "hint": "cx.section.signals.hint"
-  }
- ],
- "entries": {
-  "cx_station": {
-   "section": "station",
-   "title": "cx.cx_station.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "R-7",
-    "cx.cx_station.tag.1",
-    "GrailTech"
-   ],
-   "related": [
-    "cx_sectors",
-    "cx_history",
-    "cx_ceres"
-   ],
-   "blocks": [
-    {
-     "t": "h",
-     "text": "TAU-SIGMA R-7"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_station.b1.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_station.b2.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_station.b3.text"
-    },
-    {
-     "t": "h",
-     "text": "cx.cx_station.b4.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_station.b5.rows.0.k",
-       "cx.cx_station.b5.rows.0.v"
-      ],
-      [
-       "cx.cx_station.b5.rows.1.k",
-       "cx.cx_station.b5.rows.1.v"
-      ],
-      [
-       "cx.cx_station.b5.rows.2.k",
-       "cx.cx_station.b5.rows.2.v"
-      ],
-      [
-       "cx.cx_station.b5.rows.3.k",
-       "GrailTech"
-      ]
-     ]
-    }
-   ],
-   "hero": {
-    "selin": {
-     "blocks": [
-      {
-       "t": "h",
-       "text": "cx.cx_station.hero.selin.b0.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_station.hero.selin.b1.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_station.hero.selin.b2.text"
-      }
-     ]
-    },
-    "garik": {
-     "blocks": [
-      {
-       "t": "h",
-       "text": "cx.cx_station.hero.garik.b0.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_station.hero.garik.b1.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_station.hero.garik.b2.text"
-      }
-     ]
-    }
-   },
-   "react": {
-    "noa": [
-     "cx.cx_station.react.noa.0",
-     "cx.cx_station.react.noa.1",
-     "cx.cx_station.react.noa.2"
-    ],
-    "selin": [
-     "cx.cx_station.react.selin.0",
-     "cx.cx_station.react.selin.1"
-    ],
-    "garik": [
-     "cx.cx_station.react.garik.0",
-     "cx.cx_station.react.garik.1",
-     "cx.cx_station.react.garik.2"
-    ]
-   }
-  },
-  "cx_aumic": {
-   "section": "station",
-   "title": "AU Microscopii",
-   "kind": "image",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_aumic.tag.0",
-    "cx.cx_aumic.tag.1",
-    "cx.cx_aumic.tag.2"
-   ],
-   "related": [
-    "cx_station",
-    "cx_x34r"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/poster-1280.webp",
-     "caption": "cx.cx_aumic.b0.caption"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_aumic.b1.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_aumic.b2.rows.0.k",
-       "cx.cx_aumic.b2.rows.0.v"
-      ],
-      [
-       "cx.cx_aumic.b2.rows.1.k",
-       "cx.cx_aumic.b2.rows.1.v"
-      ],
-      [
-       "cx.cx_aumic.b2.rows.2.k",
-       "b · c"
-      ],
-      [
-       "cx.cx_aumic.b2.rows.3.k",
-       "cx.cx_aumic.b2.rows.3.v"
-      ],
-      [
-       "cx.cx_aumic.b2.rows.4.k",
-       "cx.cx_aumic.b2.rows.4.v"
-      ]
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_aumic.b3.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_aumic.react.noa.0",
-     "cx.cx_aumic.react.noa.1"
-    ]
-   }
-  },
-  "cx_x34r": {
-   "section": "station",
-   "title": "cx.cx_x34r.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_x34r.tag.0",
-    "X-34R",
-    "cx.cx_x34r.tag.2"
-   ],
-   "related": [
-    "cx_station",
-    "cx_grailtech"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_x34r.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_x34r.b1.rows.0.k",
-       "cx.cx_x34r.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_x34r.b1.rows.1.k",
-       "cx.cx_x34r.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_x34r.b1.rows.2.k",
-       "cx.cx_x34r.b1.rows.2.v"
-      ],
-      [
-       "cx.cx_x34r.b1.rows.3.k",
-       "cx.cx_x34r.b1.rows.3.v"
-      ]
-     ]
-    },
-    {
-     "t": "redact",
-     "level": 2,
-     "reason": "cx.cx_x34r.b2.reason",
-     "text": "cx.cx_x34r.b2.text"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_x34r.b3.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_x34r.react.noa.0",
-     "cx.cx_x34r.react.noa.1"
-    ],
-    "garik": [
-     "cx.cx_x34r.react.garik.0",
-     "cx.cx_x34r.react.garik.1"
-    ]
-   }
-  },
-  "cx_history": {
-   "section": "station",
-   "title": "cx.cx_history.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_history.tag.0",
-    "cx.cx_history.tag.1"
-   ],
-   "related": [
-    "cx_station",
-    "cx_hull"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "2112",
-       "cx.cx_history.b0.rows.0.v"
-      ],
-      [
-       "—",
-       "cx.cx_history.b0.rows.1.v"
-      ],
-      [
-       "2126",
-       "cx.cx_history.b0.rows.2.v"
-      ],
-      [
-       "2287",
-       "cx.cx_history.b0.rows.3.v"
-      ]
-     ]
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_history.b1.text"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_history.b2.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_history.react.noa.0",
-     "cx.cx_history.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_history.react.selin.0",
-     "cx.cx_history.react.selin.1"
-    ]
-   }
-  },
-  "cx_hull": {
-   "section": "station",
-   "title": "cx.cx_hull.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_hull.tag.0",
-    "cx.cx_hull.tag.1",
-    "cx.cx_hull.tag.2"
-   ],
-   "related": [
-    "cx_sectors",
-    "cx_x34r"
-   ],
-   "blocks": [
-    {
-     "t": "svg",
-     "draw": "station",
-     "caption": "cx.cx_hull.b0.caption"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_hull.b1.text"
-    },
-    {
-     "t": "list",
-     "items": [
-      "cx.cx_hull.b2.items.0",
-      "cx.cx_hull.b2.items.1",
-      "cx.cx_hull.b2.items.2",
-      "cx.cx_hull.b2.items.3"
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_hull.b3.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_hull.react.noa.0",
-     "cx.cx_hull.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_hull.react.selin.0",
-     "cx.cx_hull.react.selin.1"
-    ]
-   }
-  },
-  "cx_sectors": {
-   "section": "station",
-   "title": "cx.cx_sectors.title",
-   "kind": "map",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_sectors.tag.0",
-    "cx.cx_sectors.tag.1",
-    "cx.cx_sectors.tag.2"
-   ],
-   "related": [
-    "cx_sec_main"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_sectors.b0.text"
-    },
-    {
-     "t": "svg",
-     "draw": "sectors",
-     "caption": "cx.cx_sectors.b1.caption"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_sectors.b2.text"
-    }
-   ]
-  },
-  "cx_sec_main": {
-   "section": "station",
-   "title": "cx.cx_sec_main.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_sec_main.tag.0",
-    "cx.cx_sec_main.tag.1",
-    "cx.cx_sec_main.tag.2",
-    "cx.cx_sec_main.tag.3"
-   ],
-   "related": [
-    "cx_sectors",
-    "cx_cross",
-    "cx_mira"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_sec_main.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_sec_main.b1.rows.0.k",
-       "cx.cx_sec_main.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_sec_main.b1.rows.1.k",
-       "cx.cx_sec_main.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_sec_main.b1.rows.2.k",
-       "cx.cx_sec_main.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_sec_main.b2.text"
-    }
-   ]
-  },
-  "cx_life": {
-   "section": "life",
-   "title": "cx.cx_life.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_life.tag.0",
-    "cx.cx_life.tag.1",
-    "cx.cx_life.tag.2"
-   ],
-   "related": [
-    "cx_sectors",
-    "cx_water",
-    "cx_rules"
-   ],
-   "onRead": [
-    {
-     "req": {
-      "hero": "noa",
-      "quest": "q_arrival",
-      "stage": 2
-     },
-     "effects": {
-      "advanceQuest": "q_arrival",
-      "completeQuest": "q_arrival",
-      "branch": "A"
-     }
-    }
-   ],
-   "blocks": [
-    {
-     "t": "h",
-     "text": "cx.cx_life.b0.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_life.b1.text"
-    },
-    {
-     "t": "list",
-     "items": [
-      "cx.cx_life.b2.items.0",
-      "cx.cx_life.b2.items.1",
-      "cx.cx_life.b2.items.2",
-      "cx.cx_life.b2.items.3",
-      "cx.cx_life.b2.items.4"
-     ]
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_life.b3.text"
-    }
-   ],
-   "hero": {
-    "selin": {
-     "blocks": [
-      {
-       "t": "p",
-       "text": "cx.cx_life.hero.selin.b0.text"
-      }
-     ]
-    },
-    "garik": {
-     "blocks": [
-      {
-       "t": "p",
-       "text": "cx.cx_life.hero.garik.b0.text"
-      }
-     ]
-    }
-   },
-   "react": {
-    "noa": [
-     "cx.cx_life.react.noa.0",
-     "cx.cx_life.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_life.react.selin.0",
-     "cx.cx_life.react.selin.1",
-     "cx.cx_life.react.selin.2"
-    ],
-    "garik": [
-     "cx.cx_life.react.garik.0",
-     "cx.cx_life.react.garik.1",
-     "cx.cx_life.react.garik.2"
-    ]
-   }
-  },
-  "cx_water": {
-   "section": "life",
-   "title": "cx.cx_water.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_water_cause"
-     },
-     {
-      "fact": "f_water_public"
-     },
-     {
-      "fact": "f_water_black"
-     },
-     {
-      "fact": "f_water_selfish"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_water.tag.0",
-    "cx.cx_water.tag.1",
-    "cx.cx_water.tag.2"
-   ],
-   "related": [
-    "cx_life",
-    "cx_ucu"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_water.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_water.b1.rows.0.k",
-       "cx.cx_water.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_water.b1.rows.1.k",
-       "cx.cx_water.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_water.b1.rows.2.k",
-       "cx.cx_water.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "redact",
-     "level": 2,
-     "reason": "cx.cx_water.b2.reason",
-     "text": "cx.cx_water.b2.text"
-    }
-   ],
-   "react": {
-    "garik": [
-     "cx.cx_water.react.garik.0",
-     "cx.cx_water.react.garik.1"
-    ]
-   }
-  },
-  "cx_med": {
-   "section": "life",
-   "title": "cx.cx_med.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_med.tag.0",
-    "UNI-7",
-    "cx.cx_med.tag.2"
-   ],
-   "related": [
-    "cx_uni",
-    "cx_life"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_med.b0.text"
-    },
-    {
-     "t": "list",
-     "items": [
-      "cx.cx_med.b1.items.0",
-      "cx.cx_med.b1.items.1",
-      "cx.cx_med.b1.items.2"
-     ]
-    },
-    {
-     "t": "redact",
-     "level": 2,
-     "reason": "cx.cx_med.b2.reason",
-     "text": "cx.cx_med.b2.text"
-    }
-   ]
-  },
-  "cx_ucu": {
-   "section": "account",
-   "title": "cx.cx_ucu.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "UCU",
-    "cx.cx_ucu.tag.1",
-    "cx.cx_ucu.tag.2"
-   ],
-   "dynamic": "ucu",
-   "related": [
-    "cx_masklink",
-    "cx_access",
-    "cx_profile"
-   ],
-   "blocks": [
-    {
-     "t": "h",
-     "text": "cx.cx_ucu.b0.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_ucu.b1.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_ucu.b2.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_ucu.b3.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_ucu.b4.text"
-    }
-   ],
-   "hero": {
-    "garik": {
-     "blocks": [
-      {
-       "t": "p",
-       "text": "cx.cx_ucu.hero.garik.b0.text"
-      }
-     ]
-    }
-   },
-   "react": {
-    "noa": [
-     "cx.cx_ucu.react.noa.0",
-     "cx.cx_ucu.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_ucu.react.selin.0",
-     "cx.cx_ucu.react.selin.1",
-     "cx.cx_ucu.react.selin.2",
-     "cx.cx_ucu.react.selin.3"
-    ],
-    "garik": [
-     "cx.cx_ucu.react.garik.0",
-     "cx.cx_ucu.react.garik.1",
-     "cx.cx_ucu.react.garik.2"
-    ]
-   }
-  },
-  "cx_masklink": {
-   "section": "account",
-   "title": "MaskLink",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "MaskLink",
-    "cx.cx_masklink.tag.1",
-    "cx.cx_masklink.tag.2"
-   ],
-   "related": [
-    "cx_access",
-    "cx_ucu",
-    "cx_node"
-   ],
-   "blocks": [
-    {
-     "t": "svg",
-     "draw": "mask",
-     "caption": "cx.cx_masklink.b0.caption"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_masklink.b1.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_masklink.b2.text"
-    },
-    {
-     "t": "list",
-     "items": [
-      "cx.cx_masklink.b3.items.0",
-      "cx.cx_masklink.b3.items.1",
-      "cx.cx_masklink.b3.items.2",
-      "cx.cx_masklink.b3.items.3"
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_masklink.b4.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_masklink.react.noa.0",
-     "cx.cx_masklink.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_masklink.react.selin.0",
-     "cx.cx_masklink.react.selin.1"
-    ]
-   }
-  },
-  "cx_access": {
-   "section": "account",
-   "title": "cx.cx_access.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_access.tag.0",
-    "cx.cx_access.tag.1",
-    "MaskLink"
-   ],
-   "dynamic": "access",
-   "related": [
-    "cx_masklink",
-    "cx_rules"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_access.b0.text"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_access.b1.text"
-    }
-   ]
-  },
-  "cx_rules": {
-   "section": "account",
-   "title": "cx.cx_rules.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_rules.tag.0",
-    "cx.cx_rules.tag.1",
-    "cx.cx_rules.tag.2"
-   ],
-   "related": [
-    "cx_access",
-    "cx_contraband",
-    "cx_life"
-   ],
-   "onRead": [
-    {
-     "req": {
-      "hero": "selin",
-      "quest": "q_arrival",
-      "stage": 2
-     },
-     "effects": {
-      "advanceQuest": "q_arrival",
-      "completeQuest": "q_arrival",
-      "branch": "A"
-     }
-    },
-    {
-     "req": {
-      "hero": "garik",
-      "quest": "q_arrival",
-      "stage": 2
-     },
-     "effects": {
-      "advanceQuest": "q_arrival",
-      "completeQuest": "q_arrival",
-      "branch": "A"
-     }
-    }
-   ],
-   "blocks": [
-    {
-     "t": "h",
-     "text": "cx.cx_rules.b0.text"
-    },
-    {
-     "t": "num",
-     "items": [
-      "cx.cx_rules.b1.items.0",
-      "cx.cx_rules.b1.items.1",
-      "cx.cx_rules.b1.items.2",
-      "cx.cx_rules.b1.items.3",
-      "cx.cx_rules.b1.items.4"
-     ]
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_rules.b2.text"
-    }
-   ],
-   "hero": {
-    "selin": {
-     "blocks": [
-      {
-       "t": "p",
-       "text": "cx.cx_rules.hero.selin.b0.text"
-      }
-     ]
-    },
-    "garik": {
-     "blocks": [
-      {
-       "t": "h",
-       "text": "cx.cx_rules.hero.garik.b0.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_rules.hero.garik.b1.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_rules.hero.garik.b2.text"
-      },
-      {
-       "t": "h",
-       "text": "cx.cx_rules.hero.garik.b3.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_rules.hero.garik.b4.text"
-      },
-      {
-       "t": "p",
-       "text": "cx.cx_rules.hero.garik.b5.text"
-      }
-     ]
-    }
-   },
-   "react": {
-    "noa": [
-     "cx.cx_rules.react.noa.0",
-     "cx.cx_rules.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_rules.react.selin.0",
-     "cx.cx_rules.react.selin.1",
-     "cx.cx_rules.react.selin.2"
-    ],
-    "garik": [
-     "cx.cx_rules.react.garik.0",
-     "cx.cx_rules.react.garik.1",
-     "cx.cx_rules.react.garik.2",
-     "cx.cx_rules.react.garik.3"
-    ]
-   }
-  },
-  "cx_profile": {
-   "section": "account",
-   "title": "cx.cx_profile.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_profile.tag.0",
-    "cx.cx_profile.tag.1",
-    "UCU"
-   ],
-   "dynamic": "profile",
-   "related": [
-    "cx_ucu",
-    "cx_access"
-   ],
-   "blocks": [],
-   "react": {
-    "noa": [
-     "cx.cx_profile.react.noa.0",
-     "cx.cx_profile.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_profile.react.selin.0",
-     "cx.cx_profile.react.selin.1",
-     "cx.cx_profile.react.selin.2"
-    ],
-    "garik": [
-     "cx.cx_profile.react.garik.0",
-     "cx.cx_profile.react.garik.1",
-     "cx.cx_profile.react.garik.2"
-    ]
-   }
-  },
-  "cx_contraband": {
-   "section": "account",
-   "title": "cx.cx_contraband.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "hero": "garik"
-     },
-     {
-      "fact": "f_cargo"
-     },
-     {
-      "fact": "f_smuggle"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_contraband.tag.0",
-    "cx.cx_contraband.tag.1",
-    "cx.cx_contraband.tag.2"
-   ],
-   "related": [
-    "cx_rules",
-    "cx_grailtech"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_contraband.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_contraband.b1.rows.0.k",
-       "cx.cx_contraband.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_contraband.b1.rows.1.k",
-       "cx.cx_contraband.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_contraband.b1.rows.2.k",
-       "cx.cx_contraband.b1.rows.2.v"
-      ],
-      [
-       "cx.cx_contraband.b1.rows.3.k",
-       "cx.cx_contraband.b1.rows.3.v"
-      ]
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_contraband.b2.text"
-    }
-   ],
-   "react": {
-    "garik": [
-     "cx.cx_contraband.react.garik.0",
-     "cx.cx_contraband.react.garik.1",
-     "cx.cx_contraband.react.garik.2"
-    ]
-   }
-  },
-  "cx_ceres": {
-   "section": "orgs",
-   "title": "Ceres Foundry",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_ceres.tag.0",
-    "cx.cx_ceres.tag.1"
-   ],
-   "related": [
-    "cx_grailtech",
-    "cx_station"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_ceres.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_ceres.b1.rows.0.k",
-       "cx.cx_ceres.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_ceres.b1.rows.1.k",
-       "cx.cx_ceres.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_ceres.b1.rows.2.k",
-       "GrailTech"
-      ]
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_ceres.b2.text"
-    }
-   ],
-   "react": {
-    "selin": [
-     "cx.cx_ceres.react.selin.0",
-     "cx.cx_ceres.react.selin.1"
-    ]
-   }
-  },
-  "cx_grailtech": {
-   "section": "orgs",
-   "title": "GrailTech",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_grailtech.tag.0",
-    "cx.cx_grailtech.tag.1",
-    "cx.cx_grailtech.tag.2"
-   ],
-   "related": [
-    "cx_ceres",
-    "cx_rules",
-    "cx_masklink"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_grailtech.b0.text"
-    },
-    {
-     "t": "list",
-     "items": [
-      "cx.cx_grailtech.b1.items.0",
-      "cx.cx_grailtech.b1.items.1",
-      "cx.cx_grailtech.b1.items.2",
-      "cx.cx_grailtech.b1.items.3"
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_grailtech.b2.text"
-    }
-   ]
-  },
-  "cx_kovcheg": {
-   "section": "orgs",
-   "title": "cx.cx_kovcheg.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "location": "loc_main"
-     },
-     {
-      "fact": "f_kovcheg_done"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_kovcheg.tag.0",
-    "cx.cx_kovcheg.tag.1",
-    "cx.cx_kovcheg.tag.2"
-   ],
-   "related": [
-    "cx_kim",
-    "cx_rec_ledger"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_kovcheg.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_kovcheg.b1.rows.0.k",
-       "cx.cx_kovcheg.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_kovcheg.b1.rows.1.k",
-       "cx.cx_kovcheg.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_kovcheg.b1.rows.2.k",
-       "cx.cx_kovcheg.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "redact",
-     "level": 2,
-     "reason": "cx.cx_kovcheg.b2.reason",
-     "text": "cx.cx_kovcheg.b2.text"
-    }
-   ]
-  },
-  "cx_ruki": {
-   "section": "orgs",
-   "title": "cx.cx_ruki.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_ruki.tag.0",
-    "cx.cx_ruki.tag.1",
-    "cx.cx_ruki.tag.2"
-   ],
-   "related": [
-    "cx_rico",
-    "cx_storm",
-    "cx_arsenal"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_ruki.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_ruki.b1.rows.0.k",
-       "cx.cx_ruki.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_ruki.b1.rows.1.k",
-       "cx.cx_ruki.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_ruki.b1.rows.2.k",
-       "cx.cx_ruki.b1.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_lozha": {
-   "section": "orgs",
-   "title": "cx.cx_lozha.title",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "fact": "f_antenna"
-   },
-   "tags": [
-    "cx.cx_lozha.tag.0",
-    "cx.cx_lozha.tag.1",
-    "cx.cx_lozha.tag.2"
-   ],
-   "related": [
-    "cx_voice",
-    "cx_antenna",
-    "cx_rec_archive"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_lozha.b0.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_lozha.b1.text",
-     "by": "cx.cx_lozha.b1.by"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_lozha.b2.text"
-    }
-   ]
-  },
-  "cx_fraktal": {
-   "section": "orgs",
-   "title": "cx.cx_fraktal.title",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_fractal"
-     },
-     {
-      "fact": "f_core_alive"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_fraktal.tag.0",
-    "GrailOS",
-    "cx.cx_fraktal.tag.2"
-   ],
-   "related": [
-    "cx_curator",
-    "cx_core",
-    "cx_vessel"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_fraktal.b0.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_fraktal.b1.text",
-     "by": "cx.cx_fraktal.b1.by"
-    },
-    {
-     "t": "redact",
-     "level": 3,
-     "reason": "cx.cx_fraktal.b2.reason",
-     "text": "cx.cx_fraktal.b2.text"
-    }
-   ]
-  },
-  "cx_drevnie": {
-   "section": "orgs",
-   "title": "cx.cx_drevnie.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "fact": "f_sylva"
-   },
-   "tags": [
-    "cx.cx_drevnie.tag.0",
-    "B-12",
-    "cx.cx_drevnie.tag.2"
-   ],
-   "related": [
-    "cx_selia",
-    "cx_grove"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_drevnie.b0.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_drevnie.b1.text",
-     "by": "cx.cx_drevnie.b1.by"
-    }
-   ]
-  },
-  "cx_vega": {
-   "section": "orgs",
-   "title": "Vega Mining",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_vega"
-     },
-     {
-      "fact": "f_garik_vmc"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_vega.tag.0",
-    "cx.cx_vega.tag.1",
-    "cx.cx_vega.tag.2"
-   ],
-   "related": [
-    "cx_renn",
-    "cx_rec_manifest"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_vega.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_vega.b1.rows.0.k",
-       "cx.cx_vega.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_vega.b1.rows.1.k",
-       "cx.cx_vega.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_vega.b1.rows.2.k",
-       "cx.cx_vega.b1.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_cross": {
-   "section": "people",
-   "title": "cx.cx_cross.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "always": true
-   },
-   "tags": [
-    "cx.cx_cross.tag.0",
-    "cx.cx_cross.tag.1"
-   ],
-   "related": [
-    "cx_sec_main",
-    "cx_rules"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "caption": "cx.cx_cross.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_cross.b1.rows.0.k",
-       "cx.cx_cross.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_cross.b1.rows.1.k",
-       "cx.cx_cross.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_cross.b1.rows.2.k",
-       "cx.cx_cross.b1.rows.2.v"
-      ],
-      [
-       "cx.cx_cross.b1.rows.3.k",
-       "cx.cx_cross.b1.rows.3.v"
-      ]
-     ]
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_cross.b2.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_cross.b3.text",
-     "by": "cx.cx_cross.b3.by"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_cross.b4.text"
-    }
-   ],
-   "react": {
-    "noa": [
-     "cx.cx_cross.react.noa.0",
-     "cx.cx_cross.react.noa.1"
-    ],
-    "selin": [
-     "cx.cx_cross.react.selin.0"
-    ],
-    "garik": [
-     "cx.cx_cross.react.garik.0"
-    ]
-   }
-  },
-  "cx_mira": {
-   "section": "people",
-   "title": "cx.cx_mira.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_mira.tag.0",
-    "cx.cx_mira.tag.1",
-    "cx.cx_mira.tag.2"
-   ],
-   "related": [
-    "cx_rec_audit",
-    "cx_water"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/mira.png",
-     "caption": "cx.cx_mira.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_mira.b1.rows.0.k",
-       "cx.cx_mira.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_mira.b1.rows.1.k",
-       "cx.cx_mira.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_mira.b1.rows.2.k",
-       "cx.cx_mira.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_mira.b2.text",
-     "by": "cx.cx_mira.b2.by"
-    }
-   ]
-  },
-  "cx_hanna": {
-   "section": "people",
-   "title": "cx.cx_hanna.title",
-   "kind": "dossier",
-   "access": 2,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_log"
-     },
-     {
-      "fact": "f_hanna_caught"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_hanna.tag.0",
-    "cx.cx_hanna.tag.1",
-    "cx.cx_hanna.tag.2"
-   ],
-   "related": [
-    "cx_rec_sign",
-    "cx_rec_audit",
-    "cx_talbot"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/hanna.png",
-     "caption": "cx.cx_hanna.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_hanna.b1.rows.0.k",
-       "cx.cx_hanna.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_hanna.b1.rows.1.k",
-       "cx.cx_hanna.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_hanna.b1.rows.2.k",
-       "cx.cx_hanna.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_hanna.b2.text",
-     "by": "cx.cx_hanna.b2.by"
-    }
-   ]
-  },
-  "cx_talbot": {
-   "section": "people",
-   "title": "cx.cx_talbot.title",
-   "kind": "dossier",
-   "access": 2,
-   "discover": {
-    "fact": "f_talbot"
-   },
-   "tags": [
-    "cx.cx_talbot.tag.0",
-    "GrailTech",
-    "cx.cx_talbot.tag.2"
-   ],
-   "related": [
-    "cx_hanna",
-    "cx_grailtech"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/talbot.png",
-     "caption": "cx.cx_talbot.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_talbot.b1.rows.0.k",
-       "cx.cx_talbot.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_talbot.b1.rows.1.k",
-       "cx.cx_talbot.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_talbot.b1.rows.2.k",
-       "cx.cx_talbot.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_talbot.b2.text",
-     "by": "cx.cx_talbot.b2.by"
-    }
-   ]
-  },
-  "cx_storm": {
-   "section": "people",
-   "title": "cx.cx_storm.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "location": "loc_main"
-     },
-     {
-      "fact": "f_storm_why"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_storm.tag.0",
-    "cx.cx_storm.tag.1",
-    "cx.cx_storm.tag.2"
-   ],
-   "related": [
-    "cx_node",
-    "cx_ruki"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/storm.png",
-     "caption": "cx.cx_storm.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_storm.b1.rows.0.k",
-       "cx.cx_storm.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_storm.b1.rows.1.k",
-       "cx.cx_storm.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_storm.b1.rows.2.k",
-       "cx.cx_storm.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_storm.b2.text",
-     "by": "cx.cx_storm.b2.by"
-    }
-   ]
-  },
-  "cx_uni": {
-   "section": "people",
-   "title": "UNI-7",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "location": "loc_main"
-     },
-     {
-      "fact": "f_uni"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_uni.tag.0",
-    "cx.cx_uni.tag.1",
-    "cx.cx_uni.tag.2"
-   ],
-   "related": [
-    "cx_med",
-    "cx_core"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/uni.png",
-     "caption": "cx.cx_uni.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_uni.b1.rows.0.k",
-       "cx.cx_uni.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_uni.b1.rows.1.k",
-       "cx.cx_uni.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_uni.b1.rows.2.k",
-       "cx.cx_uni.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_uni.b2.text",
-     "by": "UNI-7"
-    },
-    {
-     "t": "redact",
-     "level": 2,
-     "reason": "cx.cx_uni.b3.reason",
-     "text": "cx.cx_uni.b3.text"
-    }
-   ]
-  },
-  "cx_curator": {
-   "section": "people",
-   "title": "cx.cx_curator.title",
-   "kind": "dossier",
-   "access": 2,
-   "discover": {
-    "fact": "f_core_alive"
-   },
-   "tags": [
-    "GrailOS",
-    "cx.cx_curator.tag.1",
-    "cx.cx_curator.tag.2"
-   ],
-   "related": [
-    "cx_core",
-    "cx_fraktal",
-    "cx_vessel"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/curator.png",
-     "caption": "cx.cx_curator.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_curator.b1.rows.0.k",
-       "cx.cx_curator.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_curator.b1.rows.1.k",
-       "cx.cx_curator.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_curator.b1.rows.2.k",
-       "cx.cx_curator.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_curator.b2.text",
-     "by": "cx.cx_curator.b2.by"
-    }
-   ]
-  },
-  "cx_selia": {
-   "section": "people",
-   "title": "cx.cx_selia.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "fact": "f_sylva"
-   },
-   "tags": [
-    "B-12",
-    "cx.cx_selia.tag.1",
-    "cx.cx_selia.tag.2"
-   ],
-   "related": [
-    "cx_drevnie",
-    "cx_rec_b12",
-    "cx_grove"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/selia.png",
-     "caption": "cx.cx_selia.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_selia.b1.rows.0.k",
-       "B-12"
-      ],
-      [
-       "cx.cx_selia.b1.rows.1.k",
-       "cx.cx_selia.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_selia.b1.rows.2.k",
-       "cx.cx_selia.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_selia.b2.text",
-     "by": "cx.cx_selia.b2.by"
-    }
-   ]
-  },
-  "cx_kim": {
-   "section": "people",
-   "title": "cx.cx_kim.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_kim.tag.0",
-    "cx.cx_kim.tag.1",
-    "cx.cx_kim.tag.2"
-   ],
-   "related": [
-    "cx_kovcheg",
-    "cx_rec_ledger"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/daniel.png",
-     "caption": "cx.cx_kim.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_kim.b1.rows.0.k",
-       "cx.cx_kim.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_kim.b1.rows.1.k",
-       "cx.cx_kim.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_kim.b1.rows.2.k",
-       "cx.cx_kim.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_kim.b2.text",
-     "by": "cx.cx_kim.b2.by"
-    }
-   ]
-  },
-  "cx_renn": {
-   "section": "people",
-   "title": "cx.cx_renn.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "location": "loc_main"
-     },
-     {
-      "fact": "f_cargo"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_renn.tag.0",
-    "Vega",
-    "cx.cx_renn.tag.2"
-   ],
-   "related": [
-    "cx_vega",
-    "cx_rec_manifest"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/renn.png",
-     "caption": "cx.cx_renn.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_renn.b1.rows.0.k",
-       "cx.cx_renn.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_renn.b1.rows.1.k",
-       "cx.cx_renn.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_renn.b1.rows.2.k",
-       "cx.cx_renn.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_renn.b2.text",
-     "by": "cx.cx_renn.b2.by"
-    }
-   ]
-  },
-  "cx_tooth": {
-   "section": "people",
-   "title": "cx.cx_tooth.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_tooth.tag.0",
-    "cx.cx_tooth.tag.1",
-    "cx.cx_tooth.tag.2"
-   ],
-   "related": [
-    "cx_kovcheg",
-    "cx_contraband"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/tooth.png",
-     "caption": "cx.cx_tooth.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_tooth.b1.rows.0.k",
-       "cx.cx_tooth.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_tooth.b1.rows.1.k",
-       "cx.cx_tooth.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_tooth.b1.rows.2.k",
-       "cx.cx_tooth.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_tooth.b2.text",
-     "by": "cx.cx_tooth.b2.by"
-    }
-   ]
-  },
-  "cx_rico": {
-   "section": "people",
-   "title": "cx.cx_rico.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_rico"
-     },
-     {
-      "location": "loc_main"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rico.tag.0",
-    "cx.cx_rico.tag.1"
-   ],
-   "related": [
-    "cx_ruki",
-    "cx_arsenal"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/rico.png",
-     "caption": "cx.cx_rico.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rico.b1.rows.0.k",
-       "cx.cx_rico.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_rico.b1.rows.1.k",
-       "cx.cx_rico.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_rico.b1.rows.2.k",
-       "cx.cx_rico.b1.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_pyl": {
-   "section": "people",
-   "title": "cx.cx_pyl.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "location": "loc_main"
-   },
-   "tags": [
-    "cx.cx_pyl.tag.0",
-    "cx.cx_pyl.tag.1"
-   ],
-   "related": [
-    "cx_sec_main",
-    "cx_grove"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/vonom.png",
-     "caption": "cx.cx_pyl.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_pyl.b1.rows.0.k",
-       "cx.cx_pyl.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_pyl.b1.rows.1.k",
-       "cx.cx_pyl.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_pyl.b1.rows.2.k",
-       "cx.cx_pyl.b1.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_trainer": {
-   "section": "people",
-   "title": "cx.cx_trainer.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_trainer"
-     },
-     {
-      "fact": "f_trainer_code"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_trainer.tag.0",
-    "cx.cx_trainer.tag.1",
-    "cx.cx_trainer.tag.2"
-   ],
-   "related": [
-    "cx_node",
-    "cx_ruki"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/trainer.png",
-     "caption": "cx.cx_trainer.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_trainer.b1.rows.0.k",
-       "cx.cx_trainer.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_trainer.b1.rows.1.k",
-       "cx.cx_trainer.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_trainer.b1.rows.2.k",
-       "cx.cx_trainer.b1.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_bo": {
-   "section": "people",
-   "title": "cx.cx_bo.title",
-   "kind": "dossier",
-   "access": 1,
-   "discover": {
-    "fact": "f_bo_tape"
-   },
-   "tags": [
-    "cx.cx_bo.tag.0",
-    "cx.cx_bo.tag.1",
-    "cx.cx_bo.tag.2"
-   ],
-   "related": [
-    "cx_rec_bo",
-    "cx_hanna"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "caption": "cx.cx_bo.b0.caption"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_bo.b1.rows.0.k",
-       "cx.cx_bo.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_bo.b1.rows.1.k",
-       "cx.cx_bo.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_bo.b1.rows.2.k",
-       "cx.cx_bo.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_bo.b2.text",
-     "by": "cx.cx_bo.b2.by"
-    }
-   ]
-  },
-  "cx_voice": {
-   "section": "people",
-   "title": "cx.cx_voice.title",
-   "kind": "dossier",
-   "access": 2,
-   "discover": {
-    "fact": "f_antenna"
-   },
-   "tags": [
-    "cx.cx_voice.tag.0",
-    "cx.cx_voice.tag.1",
-    "cx.cx_voice.tag.2"
-   ],
-   "related": [
-    "cx_lozha",
-    "cx_watcher",
-    "cx_antenna"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_voice.b0.text"
-    },
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_voice.b1.rows.0.k",
-       "cx.cx_voice.b1.rows.0.v"
-      ],
-      [
-       "cx.cx_voice.b1.rows.1.k",
-       "cx.cx_voice.b1.rows.1.v"
-      ],
-      [
-       "cx.cx_voice.b1.rows.2.k",
-       "cx.cx_voice.b1.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_voice.b2.text",
-     "by": "cx.cx_voice.b2.by"
-    }
-   ]
-  },
-  "cx_rec_audit": {
-   "section": "records",
-   "title": "cx.cx_rec_audit.title",
-   "kind": "document",
-   "access": 1,
-   "discover": {
-    "fact": "f_log"
-   },
-   "tags": [
-    "cx.cx_rec_audit.tag.0",
-    "cx.cx_rec_audit.tag.1",
-    "cx.cx_rec_audit.tag.2"
-   ],
-   "related": [
-    "cx_mira",
-    "cx_hanna",
-    "cx_rec_sign"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_audit.b0.rows.0.k",
-       "cx.cx_rec_audit.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_audit.b0.rows.1.k",
-       "cx.cx_rec_audit.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_rec_audit.b0.rows.2.k",
-       "cx.cx_rec_audit.b0.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_rec_audit.b1.text",
-     "by": "cx.cx_rec_audit.b1.by"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_rec_audit.b2.text"
-    }
-   ]
-  },
-  "cx_rec_sign": {
-   "section": "records",
-   "title": "cx.cx_rec_sign.title",
-   "kind": "document",
-   "access": 2,
-   "discover": {
-    "fact": "f_sign"
-   },
-   "tags": [
-    "cx.cx_rec_sign.tag.0",
-    "cx.cx_rec_sign.tag.1",
-    "cx.cx_rec_sign.tag.2"
-   ],
-   "related": [
-    "cx_hanna",
-    "cx_rec_audit"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_sign.b0.rows.0.k",
-       "cx.cx_rec_sign.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_sign.b0.rows.1.k",
-       "cx.cx_rec_sign.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_rec_sign.b0.rows.2.k",
-       "cx.cx_rec_sign.b0.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_rec_sign.b1.text",
-     "by": "cx.cx_rec_sign.b1.by"
-    },
-    {
-     "t": "redact",
-     "level": 3,
-     "reason": "cx.cx_rec_sign.b2.reason",
-     "text": "cx.cx_rec_sign.b2.text"
-    }
-   ]
-  },
-  "cx_rec_bo": {
-   "section": "records",
-   "title": "cx.cx_rec_bo.title",
-   "kind": "audio",
-   "access": 1,
-   "discover": {
-    "fact": "f_bo_tape"
-   },
-   "tags": [
-    "cx.cx_rec_bo.tag.0",
-    "cx.cx_rec_bo.tag.1",
-    "cx.cx_rec_bo.tag.2"
-   ],
-   "related": [
-    "cx_bo",
-    "cx_rec_audit"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_rec_bo.b0.text"
-    },
-    {
-     "t": "audio",
-     "src": "assets/audio/Cosmic_spok.ogg",
-     "title": "cx.cx_rec_bo.b1.title",
-     "transcript": [
-      "cx.cx_rec_bo.b1.tr.0",
-      "cx.cx_rec_bo.b1.tr.1",
-      "cx.cx_rec_bo.b1.tr.2"
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_rec_bo.b2.text"
-    }
-   ]
-  },
-  "cx_rec_manifest": {
-   "section": "records",
-   "title": "cx.cx_rec_manifest.title",
-   "kind": "document",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_manifest"
-     },
-     {
-      "item": "manifest"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rec_manifest.tag.0",
-    "Vega",
-    "cx.cx_rec_manifest.tag.2"
-   ],
-   "related": [
-    "cx_renn",
-    "cx_vega"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_manifest.b0.rows.0.k",
-       "cx.cx_rec_manifest.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_manifest.b0.rows.1.k",
-       "cx.cx_rec_manifest.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_rec_manifest.b0.rows.2.k",
-       "Vega Mining"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_rec_manifest.b1.text",
-     "by": "cx.cx_rec_manifest.b1.by"
-    }
-   ]
-  },
-  "cx_rec_ledger": {
-   "section": "records",
-   "title": "cx.cx_rec_ledger.title",
-   "kind": "document",
-   "access": 2,
-   "discover": {
-    "any": [
-     {
-      "item": "ledger_kov"
-     },
-     {
-      "fact": "f_ledger_kov"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rec_ledger.tag.0",
-    "cx.cx_rec_ledger.tag.1",
-    "cx.cx_rec_ledger.tag.2"
-   ],
-   "related": [
-    "cx_kim",
-    "cx_kovcheg"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_ledger.b0.rows.0.k",
-       "cx.cx_rec_ledger.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_ledger.b0.rows.1.k",
-       "cx.cx_rec_ledger.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_rec_ledger.b0.rows.2.k",
-       "cx.cx_rec_ledger.b0.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_rec_ledger.b1.text"
-    }
-   ]
-  },
-  "cx_rec_b12": {
-   "section": "records",
-   "title": "cx.cx_rec_b12.title",
-   "kind": "document",
-   "access": 2,
-   "discover": {
-    "fact": "f_selin_archive"
-   },
-   "tags": [
-    "cx.cx_rec_b12.tag.0",
-    "B-12",
-    "cx.cx_rec_b12.tag.2"
-   ],
-   "related": [
-    "cx_selia",
-    "cx_drevnie"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_b12.b0.rows.0.k",
-       "cx.cx_rec_b12.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_b12.b0.rows.1.k",
-       "GrailTech"
-      ],
-      [
-       "cx.cx_rec_b12.b0.rows.2.k",
-       "cx.cx_rec_b12.b0.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "redact",
-     "level": 3,
-     "reason": "cx.cx_rec_b12.b1.reason",
-     "text": "cx.cx_rec_b12.b1.text"
-    }
-   ]
-  },
-  "cx_rec_archive": {
-   "section": "records",
-   "title": "cx.cx_rec_archive.title",
-   "kind": "document",
-   "access": 3,
-   "discover": {
-    "any": [
-     {
-      "item": "archive_lodge"
-     },
-     {
-      "fact": "f_lodge_arch"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rec_archive.tag.0",
-    "cx.cx_rec_archive.tag.1",
-    "cx.cx_rec_archive.tag.2"
-   ],
-   "related": [
-    "cx_lozha",
-    "cx_rec_vigil"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_rec_archive.b0.rows.0.k",
-       "cx.cx_rec_archive.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_rec_archive.b0.rows.1.k",
-       "cx.cx_rec_archive.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_rec_archive.b0.rows.2.k",
-       "cx.cx_rec_archive.b0.rows.2.v"
-      ]
-     ]
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_rec_archive.b1.text",
-     "by": "cx.cx_rec_archive.b1.by"
-    }
-   ]
-  },
-  "cx_rec_black": {
-   "section": "records",
-   "title": "BlackDrive",
-   "kind": "document",
-   "access": 3,
-   "discover": {
-    "any": [
-     {
-      "item": "blackdrive"
-     },
-     {
-      "fact": "f_drive"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rec_black.tag.0",
-    "cx.cx_rec_black.tag.1",
-    "cx.cx_rec_black.tag.2"
-   ],
-   "related": [
-    "cx_fraktal",
-    "cx_core"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_rec_black.b0.text"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_rec_black.b1.text"
-    }
-   ]
-  },
-  "cx_rec_vigil": {
-   "section": "records",
-   "title": "cx.cx_rec_vigil.title",
-   "kind": "audio",
-   "access": 2,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_vigil_ready"
-     },
-     {
-      "fact": "f_vigil_split"
-     },
-     {
-      "fact": "f_vigil_silent"
-     }
-    ]
-   },
-   "tags": [
-    "cx.cx_rec_vigil.tag.0",
-    "cx.cx_rec_vigil.tag.1",
-    "cx.cx_rec_vigil.tag.2"
-   ],
-   "related": [
-    "cx_rec_archive",
-    "cx_sec_main"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_rec_vigil.b0.text"
-    },
-    {
-     "t": "audio",
-     "src": "assets/audio/ambient.ogg",
-     "title": "cx.cx_rec_vigil.b1.title",
-     "transcript": [
-      "cx.cx_rec_vigil.b1.tr.0",
-      "— …",
-      "cx.cx_rec_vigil.b1.tr.2"
-     ]
-    }
-   ]
-  },
-  "cx_node": {
-   "section": "signals",
-   "title": "cx.cx_node.title",
-   "kind": "text",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_node_open"
-     },
-     {
-      "fact": "f_node_done"
-     }
-    ]
-   },
-   "tags": [
-    "MaskLink",
-    "cx.cx_node.tag.1",
-    "cx.cx_node.tag.2"
-   ],
-   "related": [
-    "cx_masklink",
-    "cx_storm"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_node.b0.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_node.b1.text",
-     "by": "cx.cx_node.b1.by"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_node.b2.text"
-    }
-   ]
-  },
-  "cx_antenna": {
-   "section": "signals",
-   "title": "cx.cx_antenna.title",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "fact": "f_antenna"
-   },
-   "tags": [
-    "cx.cx_antenna.tag.0",
-    "cx.cx_antenna.tag.1",
-    "cx.cx_antenna.tag.2"
-   ],
-   "related": [
-    "cx_lozha",
-    "cx_voice"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_antenna.b0.text"
-    },
-    {
-     "t": "svg",
-     "draw": "deck",
-     "caption": "cx.cx_antenna.b1.caption"
-    }
-   ]
-  },
-  "cx_core": {
-   "section": "signals",
-   "title": "cx.cx_core.title",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "fact": "f_core"
-   },
-   "tags": [
-    "GrailOS",
-    "cx.cx_core.tag.1",
-    "cx.cx_core.tag.2"
-   ],
-   "related": [
-    "cx_curator",
-    "cx_fraktal",
-    "cx_rec_black"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_core.b0.text"
-    },
-    {
-     "t": "redact",
-     "level": 3,
-     "reason": "cx.cx_core.b1.reason",
-     "text": "cx.cx_core.b1.text"
-    }
-   ]
-  },
-  "cx_vessel": {
-   "section": "signals",
-   "title": "cx.cx_vessel.title",
-   "kind": "text",
-   "access": 3,
-   "discover": {
-    "fact": "f_vessel_core"
-   },
-   "tags": [
-    "cx.cx_vessel.tag.0",
-    "cx.cx_vessel.tag.1",
-    "cx.cx_vessel.tag.2"
-   ],
-   "related": [
-    "cx_curator",
-    "cx_fraktal"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_vessel.b0.text"
-    },
-    {
-     "t": "quote",
-     "text": "cx.cx_vessel.b1.text",
-     "by": "UNI-7"
-    }
-   ]
-  },
-  "cx_grove": {
-   "section": "signals",
-   "title": "cx.cx_grove.title",
-   "kind": "image",
-   "access": 1,
-   "discover": {
-    "any": [
-     {
-      "fact": "f_grove"
-     },
-     {
-      "fact": "f_sylva"
-     }
-    ]
-   },
-   "tags": [
-    "B-12",
-    "cx.cx_grove.tag.1",
-    "cx.cx_grove.tag.2"
-   ],
-   "related": [
-    "cx_drevnie",
-    "cx_selia",
-    "cx_sec_main"
-   ],
-   "blocks": [
-    {
-     "t": "image",
-     "src": "assets/img/bg_dome.png",
-     "caption": "cx.cx_grove.b0.caption"
-    },
-    {
-     "t": "p",
-     "text": "cx.cx_grove.b1.text"
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_grove.b2.text"
-    }
-   ]
-  },
-  "cx_arsenal": {
-   "section": "signals",
-   "title": "cx.cx_arsenal.title",
-   "kind": "text",
-   "access": 2,
-   "discover": {
-    "fact": "f_arsenal_loc"
-   },
-   "tags": [
-    "cx.cx_arsenal.tag.0",
-    "cx.cx_arsenal.tag.1",
-    "cx.cx_arsenal.tag.2"
-   ],
-   "related": [
-    "cx_ruki",
-    "cx_rico"
-   ],
-   "blocks": [
-    {
-     "t": "kv",
-     "rows": [
-      [
-       "cx.cx_arsenal.b0.rows.0.k",
-       "cx.cx_arsenal.b0.rows.0.v"
-      ],
-      [
-       "cx.cx_arsenal.b0.rows.1.k",
-       "cx.cx_arsenal.b0.rows.1.v"
-      ],
-      [
-       "cx.cx_arsenal.b0.rows.2.k",
-       "cx.cx_arsenal.b0.rows.2.v"
-      ]
-     ]
-    }
-   ]
-  },
-  "cx_watcher": {
-   "section": "signals",
-   "title": "cx.cx_watcher.title",
-   "kind": "text",
-   "access": 3,
-   "secret": true,
-   "discover": {
-    "fact": "f_watcher"
-   },
-   "tags": [
-    "cx.cx_watcher.tag.0",
-    "cx.cx_watcher.tag.1",
-    "cx.cx_watcher.tag.2"
-   ],
-   "related": [
-    "cx_voice",
-    "cx_lozha",
-    "cx_rec_archive"
-   ],
-   "blocks": [
-    {
-     "t": "quote",
-     "text": "cx.cx_watcher.b0.text",
-     "by": "cx.cx_watcher.b0.by"
-    },
-    {
-     "t": "redact",
-     "level": 3,
-     "reason": "cx.cx_watcher.b1.reason",
-     "text": "cx.cx_watcher.b1.text"
-    }
-   ]
-  },
-  "cx_daughter": {
-   "section": "signals",
-   "title": "cx.cx_daughter.title",
-   "kind": "audio",
-   "access": 3,
-   "secret": true,
-   "discover": {
-    "fact": "f_daughter"
-   },
-   "tags": [
-    "cx.cx_daughter.tag.0",
-    "cx.cx_daughter.tag.1",
-    "cx.cx_daughter.tag.2"
-   ],
-   "related": [
-    "cx_core",
-    "cx_curator"
-   ],
-   "blocks": [
-    {
-     "t": "p",
-     "text": "cx.cx_daughter.b0.text"
-    },
-    {
-     "t": "audio",
-     "src": "assets/audio/Cosmic1.ogg",
-     "title": "cx.cx_daughter.b1.title",
-     "transcript": [
-      "cx.cx_daughter.b1.tr.0",
-      "cx.cx_daughter.b1.tr.1"
-     ]
-    },
-    {
-     "t": "note",
-     "text": "cx.cx_daughter.b2.text"
-    }
-   ]
-  }
- }
 }

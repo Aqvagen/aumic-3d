@@ -7,11 +7,21 @@
    по умолчанию — пустой сеанс: открыты только записи с discover.always.
    ========================================================= */
 import { t } from '../i18n.js';
-import { host as coreHost } from '../core.js';
+import { host as coreHost, Quests } from '../core.js';
+import { projectKnowledge } from '../core/knowledge.js';
+import { projectCodexNeighborhood } from './codex-graph.js';
+import { codexLevel, codexFound, codexStatus, codexBlockVisible, codexSearchText, codexVisibleFragments, codexFragmentRead, codexRuleMet } from '../core/codex-visibility.js';
 
 const DEFAULT_DATA_URL = new URL('../../assets/data/codex.json', import.meta.url).href;
 const DEFAULT_SCENE = new URL('../../assets/img/bg_arrival.png', import.meta.url).href;
 const NS = 'http://www.w3.org/2000/svg';
+const KNOWLEDGE_SECTION = {
+  id: 'knowledge',
+  title: 'cx2.section_knowledge',
+  kicker: 'cx2.section_knowledge_kicker',
+  hint: 'cx2.section_knowledge_hint',
+};
+const KNOWLEDGE_PREFIX = 'knowledge:';
 
 const FILTERS = [
   ['all', 'cx2.filter_all'],
@@ -79,6 +89,7 @@ function createState(raw) {
     flags: s.flags || {},
     items: s.items || [],
     quests: s.quests || {},
+    knowledge: s.knowledge || null,
     credits: Number(s.credits) || 0,
     maskActive: !!s.maskActive,
     level: s.level || null,
@@ -95,6 +106,7 @@ export async function mountCodex(host, opts = {}) {
   const sectors = data.sectors || [];
   const st = createState(opts.state);
   const view = {
+    page:'sections',
     section: sections[0] ? sections[0].id : '',
     entry: null,
     q: '',
@@ -105,15 +117,47 @@ export async function mountCodex(host, opts = {}) {
   let audioMeta = null;
   let lightbox = null;
   let destroyed = false;
+  const history=[];
+  const mobile=()=>globalThis.matchMedia?.('(max-width:900px)')?.matches;
+  const positions=new Map();
+  let groups,records;
+  function indexKnowledge(){
+    groups=projectKnowledge(st.knowledge);
+    records=new Map();
+    for(const g of groups)for(const r of g.records)records.set(KNOWLEDGE_PREFIX+r.id,{...r,topic:g.topic});
+  }
+  indexKnowledge();
 
   /* ---------- модель ---------- */
-  function level() {
-    if (st.level) return Math.max(1, Math.min(3, Number(st.level) || 1));
-    let lv = 1;
-    if (st.flags.unlock_server) lv = 2;
-    if (lv >= 2 && st.facts.f_core) lv = 3;
-    return lv;
+  function isKnowledgeKey(id) {
+    return typeof id === 'string' && id.indexOf(KNOWLEDGE_PREFIX) === 0;
   }
+
+  function knowledgeGroups() {
+    return groups;
+  }
+
+  function knowledgeRecord(id) {
+    return records.get(id)||null;
+  }
+
+  function knowledgeListIds(q) {
+    if (view.filter !== 'all' && view.filter !== 'new') return [];
+    const out = [];
+    for (const g of knowledgeGroups()) {
+      for (const r of g.records) {
+        if (view.filter === 'new' && r.read) continue;
+        if (q) {
+          const hay = (g.topic + ' ' + r.source + ' ' + r.text).toLowerCase();
+          if (hay.indexOf(q) < 0) continue;
+        }
+        out.push(KNOWLEDGE_PREFIX + r.id);
+      }
+    }
+    return out;
+  }
+
+  function level() { return codexLevel(st); }
 
   function levelName(n) {
     const l = levels.filter((x) => x.n === n)[0];
@@ -124,52 +168,32 @@ export async function mountCodex(host, opts = {}) {
     return (st.items || []).indexOf(id) >= 0;
   }
 
-  function met(d) {
-    if (!d || d.always) return true;
-    if (d.any) return d.any.some(met);
-    if (d.hero && st.hero !== d.hero) return false;
-    if (d.fact && !st.facts[d.fact]) return false;
-    if (d.facts && !d.facts.every((f) => st.facts[f])) return false;
-    if (d.item && !hasItem(d.item)) return false;
-    if (d.flag && !st.flags[d.flag]) return false;
-    if (d.quest) {
-      const qs = st.quests[d.quest.id];
-      if (!qs || !qs.done) return false;
-      if (d.quest.branch && qs.branch !== d.quest.branch) return false;
-    }
-    if (d.location) {
-      if (!(st.seen[d.location] || st.loc === d.location)) return false;
-    }
-    return true;
-  }
-
   function foundOf(id) {
-    if (st.found) return !!st.found[id];
-    const en = entries[id];
-    return !!(en && met(en.discover));
+    if (isKnowledgeKey(id)) return !!knowledgeRecord(id);
+    return codexFound(entries[id],id,st);
   }
 
   function statusOf(id) {
-    const en = entries[id];
-    if (!en) return 'missing';
-    if (!foundOf(id)) return en.secret ? 'hidden' : 'missing';
-    if (level() < (en.access || 1)) return 'locked';
-    return st.read[id] ? 'read' : 'new';
+    if (isKnowledgeKey(id)) {
+      const r = knowledgeRecord(id);
+      return r ? (r.read ? 'read' : 'new') : 'missing';
+    }
+    return codexStatus(entries[id],id,st);
   }
 
   function nameOf(kind, id) {
     const dict = st.dict[kind] || {};
     const item = dict[id];
-    if (!item) return id;
-    return typeof item === 'string' ? item : (item.name || item.title || id);
+    if (!item) return '';
+    return typeof item === 'string' ? item : (item.name || item.title || '');
   }
 
   function sourceLabel(en) {
+    if (en.source) return tx(en.source);
     function one(d) {
       if (!d || d.always) return t('cx2.source_reference');
-      if (d.any) return d.any.map(one).filter(Boolean).join(' · ');
-      if (d.fact) return t('cx2.source_fact', { name: nameOf('facts', d.fact) });
-      if (d.facts) return t('cx2.source_facts', { names: d.facts.map((f) => nameOf('facts', f)).join(', ') });
+      if (d.any) return d.any.filter(x=>codexRuleMet(x,st)).map(one).filter(Boolean).join(' · ');
+      if (d.fact||d.facts) return t('cx2.source_flag');
       if (d.item) return t('cx2.source_item', { name: nameOf('items', d.item) });
       if (d.location) return t('cx2.source_zone', { name: nameOf('locations', d.location) });
       if (d.flag) return t('cx2.source_flag');
@@ -181,8 +205,9 @@ export async function mountCodex(host, opts = {}) {
   }
 
   function isOpen(id) {
+    if (isKnowledgeKey(id)) return !!knowledgeRecord(id);
     const en = entries[id];
-    return !!(en && foundOf(id) && level() >= (en.access || 1));
+    return !!(en && foundOf(id) && level() >= (en.access ?? 1));
   }
 
   function sectionOf(id) {
@@ -191,28 +216,15 @@ export async function mountCodex(host, opts = {}) {
 
   function visibleEntries() {
     const q = view.q.trim().toLowerCase();
+    if (view.section === 'knowledge') return knowledgeListIds(q);
     const out = [];
     Object.keys(entries).forEach((id) => {
       const status = statusOf(id);
       if (status === 'hidden') return;
       const en = entries[id];
       if (view.q) {
-        let hay = (tx(en.title) + ' ' + (en.tags || []).map(tx).join(' ')).toLowerCase();
-        if (status === 'read' || status === 'new') {
-          hay += ' ' + (en.blocks || []).map((b) => {
-            const parts = [];
-            if (b.text) parts.push(tx(b.text));
-            if (b.caption) parts.push(tx(b.caption));
-            if (b.title) parts.push(tx(b.title));
-            if (b.by) parts.push(tx(b.by));
-            if (b.reason) parts.push(tx(b.reason));
-            if (Array.isArray(b.items)) parts.push(...b.items.map(tx));
-            if (Array.isArray(b.transcript)) parts.push(...b.transcript.map(tx));
-            if (Array.isArray(b.rows)) b.rows.forEach((r) => { if (Array.isArray(r)) parts.push(...r.map((c) => typeof c === 'string' ? tx(c) : '')); });
-            return parts.join(' ');
-          }).join(' ').toLowerCase();
-        }
-        if (hay.indexOf(q) < 0) return;
+        const text=status==='locked'?tx(en.title).toLowerCase():codexSearchText(en,id,st,tx);
+        if (!text.includes(q)) return;
       } else if (en.section !== view.section) {
         return;
       }
@@ -298,18 +310,20 @@ export async function mountCodex(host, opts = {}) {
     3: [[20, 20, 180, 260], [220, 20, 180, 260], [420, 20, 180, 260]],
     4: [[20, 20, 270, 110], [330, 20, 270, 110], [20, 160, 270, 120], [330, 160, 270, 120]],
     5: [[20, 20, 180, 110], [220, 20, 200, 110], [440, 20, 160, 110], [20, 160, 280, 120], [320, 160, 280, 120]],
+    6: [[20,20,180,125],[220,20,180,125],[420,20,180,125],[20,160,180,125],[220,160,180,125],[420,160,180,125]],
   };
 
   function drawSectors() {
     const box = el('div', 'cx-map');
     const svg = svgEl('svg', { viewBox: '0 0 620 300', class: 'cx-map__svg', preserveAspectRatio: 'xMidYMid meet' });
-    const cells = MAP_CELLS[sectors.length] || MAP_CELLS[1];
+    const visibleSectors = sectors.filter(sec => ['new','read'].includes(statusOf('cx_sec_' + sec.id)));
+    const cells = MAP_CELLS[visibleSectors.length] || MAP_CELLS[1];
     const pos = {};
-    sectors.forEach((sec, i) => {
+    visibleSectors.forEach((sec, i) => {
       const g = cells[i];
       if (g) pos[sec.id] = { x: g[0], y: g[1], w: g[2], h: g[3] };
     });
-    sectors.forEach((sec) => {
+    visibleSectors.forEach((sec) => {
       const p = pos[sec.id];
       if (!p) return;
       const target = 'cx_sec_' + sec.id;
@@ -329,11 +343,11 @@ export async function mountCodex(host, opts = {}) {
         d.textContent = row;
         g.appendChild(d);
       });
-      const known = (sec.rooms || []).filter((r) => (st.dict.locations || {})[r]).length;
+      const known = (sec.rooms || []).filter(r=>st.seen[r]||st.loc===r).length;
       const cnt = svgEl('text', { x: p.x + p.w - 14, y: p.y + p.h - 12, class: 'cx-map__cnt' });
       cnt.textContent = known ? t('cx2.rooms', { n: known }) : t('cx2.none');
       g.appendChild(cnt);
-      const go = () => { if (entries[target]) select(target); };
+      const go = () => { if (entries[target]) follow(target); };
       g.addEventListener('click', go);
       g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); });
       svg.appendChild(g);
@@ -353,8 +367,9 @@ export async function mountCodex(host, opts = {}) {
     svg.appendChild(svgEl('ellipse', { cx: 310, cy: 110, rx: 290, ry: 84, class: 'cx-map__hull' }));
     svg.appendChild(svgEl('ellipse', { cx: 310, cy: 110, rx: 210, ry: 58, class: 'cx-map__hull2' }));
     svg.appendChild(svgEl('line', { x1: 20, y1: 110, x2: 600, y2: 110, class: 'cx-map__axis' }));
-    const n = Math.max(1, sectors.length);
-    sectors.forEach((sec, i) => {
+    const visibleSectors = sectors.filter(sec => ['new','read'].includes(statusOf('cx_sec_' + sec.id)));
+    const n = Math.max(1, visibleSectors.length);
+    visibleSectors.forEach((sec, i) => {
       const x = 110 + i * (430 / Math.max(1, n - 1 || 1));
       const px = n === 1 ? 310 : x;
       svg.appendChild(svgEl('line', { x1: px, y1: 34, x2: px, y2: 186, class: 'cx-map__bulk' }));
@@ -548,6 +563,7 @@ export async function mountCodex(host, opts = {}) {
 
   function renderBlocks(host2, blocks) {
     (blocks || []).forEach((b, bi) => {
+      if(!codexBlockVisible(b,st))return;
       if (b.t === 'p') host2.appendChild(el('p', 'cx-p', tx(b.text)));
       else if (b.t === 'h') host2.appendChild(el('h3', 'cx-h', tx(b.text)));
       else if (b.t === 'note') host2.appendChild(el('div', 'cx-note', tx(b.text)));
@@ -579,10 +595,11 @@ export async function mountCodex(host, opts = {}) {
         else box.appendChild(el('div', 'cx-redact__why', b.reason ? tx(b.reason) : t('cx2.redact_why')));
         host2.appendChild(box);
       } else if (b.t === 'link') {
+        if(!entries[b.to]||statusOf(b.to)==='hidden')return;
         const linkText = b.text ? tx(b.text) : (entries[b.to] ? tx(entries[b.to].title) : b.to);
         const lb = el('button', 'cx-link', '→ ' + linkText);
         lb.type = 'button';
-        lb.addEventListener('click', () => select(b.to));
+        lb.addEventListener('click', () => follow(b.to));
         host2.appendChild(lb);
       } else if (b.t === 'image') {
         const fig = el('figure', 'cx-fig');
@@ -613,18 +630,19 @@ export async function mountCodex(host, opts = {}) {
 
   /* ---------- шапка ---------- */
   function buildHead() {
-    const total = Object.keys(entries).length;
+    const total = Object.values(entries).filter(en=>!en.draft).length;
     const found = Object.keys(entries).filter((id) => foundOf(id)).length;
-    const read = Object.keys(st.read).filter((id) => entries[id]).length;
+    const read = Object.keys(entries).filter(id=>statusOf(id)==='read').length;
     const pct = total ? Math.round((found / total) * 100) : 0;
 
-    const head = el('div', 'cx-head');
+    const head = el('div', 'cx-head r7-head');
     const left = el('div', 'cx-head__l');
     left.appendChild(el('p', 'kicker', t('cx2.kicker')));
-    left.appendChild(el('h1', 'cx-head__title', t('cx2.title')));
+    left.appendChild(el('h1', 'cx-head__title r7-title', t('cx2.title')));
     left.appendChild(el('div', 'cx-head__sub', t('cx2.sub', {
       n: level(),
       name: levelName(level()),
+      mask: t(st.maskActive?'cx2.mask_active':'cx2.mask_not_active'),
     })));
     head.appendChild(left);
 
@@ -639,18 +657,16 @@ export async function mountCodex(host, opts = {}) {
     prog.appendChild(el('div', 'cx-prog__l', t('cx2.progress', { found: pct, read })));
     right.appendChild(prog);
 
-    const back = el('button', 'btn btn--sm btn--ghost', t('cx2.exit'));
-    back.type = 'button';
-    back.setAttribute('data-test', 'cxback');
-    back.addEventListener('click', exit);
-    right.appendChild(back);
+    const backButton=action(t(history.length?'explore.back':opts.fromJournal?'explore.journal':'cx2.exit'),history.length?back:exit);
+    backButton.setAttribute('data-test','cxback');
+    right.appendChild(backButton);
     head.appendChild(right);
     return head;
   }
 
   /* ---------- левая колонка ---------- */
   function buildRail() {
-    const rail = el('div', 'cx-rail');
+    const rail = el('div', 'cx-rail r7-scroll');
 
     const search = el('div', 'cx-search');
     const input = document.createElement('input');
@@ -660,30 +676,39 @@ export async function mountCodex(host, opts = {}) {
     input.value = view.q;
     input.addEventListener('input', () => {
       view.q = input.value;
-      refreshList();
+      view.entry=null;history.length=0;positions.delete('list');positions.delete('read');
+      refreshList(false);replaceReader(null);
+      app.querySelectorAll('.cx-nav__i').forEach(b=>b.setAttribute('aria-pressed',String(!view.q&&b.getAttribute('data-test')==='cxsec_'+view.section)));
+    });
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();changePage('list');}
     });
     search.appendChild(input);
     rail.appendChild(search);
 
     const chips = el('div', 'cx-chips');
     FILTERS.forEach((f) => {
-      const b = el('button', 'cx-chip' + (view.filter === f[0] ? ' on' : ''), t(f[1]));
+      const b = el('button', 'cx-chip r7-action', t(f[1]));
+      b.setAttribute('aria-pressed',String(view.filter===f[0]));
       b.type = 'button';
       b.setAttribute('data-test', 'cxfilter_' + f[0]);
       b.addEventListener('click', () => {
         view.filter = f[0];
-        render();
+        view.entry=null;history.length=0;changePage('list');
       });
       chips.appendChild(b);
     });
     rail.appendChild(chips);
+    const results=action(t('explore.records'),()=>changePage('list'));
+    results.classList.add('r7-mobile');rail.appendChild(results);
 
     const nav = el('div', 'cx-nav');
     sections.forEach((sec) => {
       const ids = Object.keys(entries).filter((id) => entries[id].section === sec.id);
       const vis = ids.filter((id) => statusOf(id) !== 'hidden');
       const got = ids.filter((id) => foundOf(id)).length;
-      const b = el('button', 'cx-nav__i' + (view.section === sec.id && !view.q ? ' on' : ''));
+      const b = el('button', 'cx-nav__i r7-row');
+      b.setAttribute('aria-pressed',String(view.section===sec.id&&!view.q));
       b.type = 'button';
       b.setAttribute('data-test', 'cxsec_' + sec.id);
       const m = el('div', 'cx-nav__m');
@@ -695,10 +720,28 @@ export async function mountCodex(host, opts = {}) {
         view.q = '';
         view.section = sec.id;
         view.entry = null;
-        render();
+        history.length=0;changePage('list');
       });
       nav.appendChild(b);
     });
+    const kgroups = knowledgeGroups();
+    const kcount = kgroups.reduce((n, g) => n + g.records.length, 0);
+    const kb = el('button', 'cx-nav__i r7-row');
+    kb.setAttribute('aria-pressed',String(view.section===KNOWLEDGE_SECTION.id));
+    kb.type = 'button';
+    kb.setAttribute('data-test', 'cxsec_' + KNOWLEDGE_SECTION.id);
+    const km = el('div', 'cx-nav__m');
+    km.appendChild(el('div', 'cx-nav__t', t(KNOWLEDGE_SECTION.title)));
+    km.appendChild(el('div', 'cx-nav__h', t(KNOWLEDGE_SECTION.hint)));
+    kb.appendChild(km);
+    kb.appendChild(el('span', 'cx-nav__c', String(kcount)));
+    kb.addEventListener('click', () => {
+      view.q = '';
+      view.section = KNOWLEDGE_SECTION.id;
+      view.entry = null;
+      history.length=0;changePage('list');
+    });
+    nav.appendChild(kb);
     rail.appendChild(nav);
     rail.appendChild(el('div', 'cx-rail__foot', t('cx2.rail_foot')));
     return rail;
@@ -706,19 +749,43 @@ export async function mountCodex(host, opts = {}) {
 
   /* ---------- список ---------- */
   function buildList() {
-    const box = el('div', 'cx-list');
+    const box = el('div', 'cx-list r7-scroll');
     box.setAttribute('data-ui2', 'list');
     listIds = visibleEntries();
     if (!listIds.length) {
-      box.appendChild(el('div', 'empty', view.q ? t('cx2.empty_search') : t('cx2.empty_section')));
+      box.appendChild(el('div', 'r7-empty', view.q ? t('cx2.empty_search') : t('cx2.empty_section')));
       return box;
     }
+    let lastTopic = null;
     listIds.forEach((id) => {
+      if (isKnowledgeKey(id)) {
+        const kr = knowledgeRecord(id);
+        if (!kr) return;
+        if (kr.topic !== lastTopic) {
+          lastTopic = kr.topic;
+          box.appendChild(el('div', 'cx-kgrp', kr.topic));
+        }
+        const status = statusOf(id);
+        const row = el('button', 'cx-row cx-row--' + status + (view.entry === id ? ' on' : ''));
+        row.type = 'button';
+        row.setAttribute('data-test', 'cxrow_' + id);
+        row.classList.add('r7-row');row.setAttribute('aria-current',String(view.entry===id));
+        row.appendChild(el('span', 'cx-row__i', status==='new'?'●':'·'));
+        const km = el('div', 'cx-row__m');
+        km.appendChild(el('div', 'cx-row__t', kr.source));
+        km.appendChild(el('div', 'cx-row__s', kr.text));
+        row.appendChild(km);
+        row.appendChild(el('span', 'cx-row__b', status === 'new' ? t('cx2.badge_new') : ''));
+        row.addEventListener('click', () => { select(id); });
+        box.appendChild(row);
+        return;
+      }
       const en = entries[id];
       const status = statusOf(id);
       const row = el('button', 'cx-row cx-row--' + status + (view.entry === id ? ' on' : ''));
       row.type = 'button';
       row.setAttribute('data-test', 'cxrow_' + id);
+      row.classList.add('r7-row');row.setAttribute('aria-current',String(view.entry===id));
       row.appendChild(el('span', 'cx-row__i', KIND_ICON[en.kind] || '▤'));
       const m = el('div', 'cx-row__m');
       m.appendChild(el('div', 'cx-row__t', status === 'missing' ? t('cx2.redacted_title') : tx(en.title)));
@@ -738,10 +805,60 @@ export async function mountCodex(host, opts = {}) {
 
   /* ---------- статья ---------- */
   function buildReader() {
-    const box = el('div', 'cx-read');
+    const box = el('div', 'cx-read r7-scroll');
+    box.tabIndex=0;
     box.setAttribute('data-ui2', 'read');
     const id = view.entry;
-    if (!id || !entries[id]) {
+    if (isKnowledgeKey(id)) {
+      const kr = knowledgeRecord(id);
+      if (!kr) {
+        box.appendChild(el('div', 'empty', t('cx2.pick')));
+        return box;
+      }
+      const head = el('div', 'cx-read__head');
+      head.appendChild(el('div', 'cx-read__kick', kr.topic));
+      head.appendChild(el('h2', 'cx-read__title', kr.source));
+      const meta = el('div', 'cx-read__meta');
+      meta.appendChild(el('span','r7-tag',t(kr.sourceType==='document'?'explore.document':'explore.report')));
+      if(kr.sourceType==='dialogue')meta.appendChild(el('span','r7-tag',t('explore.unverified')));
+      if(kr.read)meta.appendChild(el('span','r7-label',t('explore.read')));
+      head.appendChild(meta);
+      box.appendChild(head);
+      const body = el('div', 'cx-read__body');
+      body.appendChild(el('p', 'cx-p', kr.text));
+      const others=[...records.values()].filter(r=>r.topicId===kr.topicId&&r.id!==kr.id);
+      if(others.length){
+        body.appendChild(el('h3','r7-label',t('explore.versions')));
+        for(const r of others){
+          const button=action(r.source,()=>follow(KNOWLEDGE_PREFIX+r.id),'r7-row cx-version');
+          button.appendChild(el('span','cx-row__s',r.text));body.appendChild(button);
+        }
+      }
+      for(const [key,entry] of Object.entries(entries)){
+        if(isOpen(key)&&codexVisibleFragments(entry,st).some(f=>f.knowledge===kr.id))
+          body.appendChild(action(t('explore.article')+' · '+tx(entry.title),()=>follow(key)));
+      }
+      for(const q of opts.questsFor?.(kr.id)||[]){
+        body.appendChild(action(t('explore.journal')+' · '+q.title,()=>opts.onJournal?.(q.id)));
+      }
+      box.appendChild(body);
+      const idx = listIds.indexOf(id);
+      const nav = el('div', 'cx-read__nav');
+      const prev = el('button', 'btn btn--sm btn--ghost', t('cx2.prev'));
+      prev.type = 'button';
+      prev.disabled = idx <= 0;
+      prev.addEventListener('click', () => { if (idx > 0) select(listIds[idx - 1]); });
+      const next = el('button', 'btn btn--sm btn--ghost', t('cx2.next'));
+      next.type = 'button';
+      next.disabled = idx < 0 || idx >= listIds.length - 1;
+      next.addEventListener('click', () => { if (idx >= 0 && idx < listIds.length - 1) select(listIds[idx + 1]); });
+      nav.appendChild(prev);
+      nav.appendChild(el('span', 'hint', t('cx2.hint')));
+      nav.appendChild(next);
+      box.appendChild(nav);
+      return box;
+    }
+    if (!id || !entries[id] || statusOf(id)==='hidden') {
       box.appendChild(el('div', 'empty', t('cx2.pick')));
       return box;
     }
@@ -755,9 +872,9 @@ export async function mountCodex(host, opts = {}) {
     const meta = el('div', 'cx-read__meta');
     [
       t(KIND_KEY[en.kind] || 'cx2.kind_text'),
-      t('cx2.tag_access', { n: en.access || 1 }),
-      sourceLabel(en),
-    ].forEach((x) => meta.appendChild(el('span', 'cx-tag', x)));
+      t('cx2.tag_access', { n: en.access ?? 1 }),
+      isOpen(id)?sourceLabel(en):null,
+    ].filter(Boolean).forEach((x) => meta.appendChild(el('span', 'r7-tag', x)));
     head.appendChild(meta);
     box.appendChild(head);
 
@@ -778,7 +895,7 @@ export async function mountCodex(host, opts = {}) {
       if (lv) lock.appendChild(el('div', 'cx-lock__how', t('cx2.condition', { text: tx(lv.how) })));
       const toAccess = el('button', 'cx-link', t('cx2.to_levels'));
       toAccess.type = 'button';
-      toAccess.addEventListener('click', () => select('cx_access'));
+      toAccess.addEventListener('click', () => follow('cx_access'));
       lock.appendChild(toAccess);
       box.appendChild(lock);
       return box;
@@ -789,6 +906,32 @@ export async function mountCodex(host, opts = {}) {
     renderBlocks(body, en.blocks);
     const heroBlocks = en.hero && en.hero[st.hero];
     if (heroBlocks) renderBlocks(body, heroBlocks.blocks);
+    for(const fragment of codexVisibleFragments(en,st)){
+      const read=codexFragmentRead(id,fragment,st);
+      const part=el('section','cx-fragment'+(read?'':' is-new'));
+      const top=el('div','cx-fragment__head');
+      top.appendChild(el('span','cx-fragment__source',t('cx2.fragment_source',{source:tx(fragment.source)})));
+      if(!read){
+        const mark=el('button','cx-link',t('cx2.fragment_read'));
+        mark.type='button';
+        mark.addEventListener('click',async()=>{
+          const result=await coreHost().dispatch({name:'readCodex',payload:{id,fragment:fragment.id}});
+          if(result?.ok&&view.entry===id&&!destroyed){
+            const old=app.querySelector('[data-ui2="read"]');
+            if(old){const fresh=buildReader();const pos=old.scrollTop;old.parentNode.replaceChild(fresh,old);fresh.scrollTop=pos;}
+            refreshList();
+          }
+        });
+        top.appendChild(mark);
+      }
+      if(fragment.knowledge&&records.has(KNOWLEDGE_PREFIX+fragment.knowledge))
+        top.appendChild(action(t('explore.source'),()=>follow(KNOWLEDGE_PREFIX+fragment.knowledge)));
+      part.appendChild(top);renderBlocks(part,fragment.blocks);body.appendChild(part);
+    }
+    // The dossier itself is already disclosed; recorded events belong here,
+    // not in a separate change catalogue. Existing fragment text wins.
+    for(const row of Quests.contextFacts({articleId:id,existingTexts:[body.textContent]}))
+      body.appendChild(el('p','cx-p',row.text));
     box.appendChild(body);
 
     const react = en.react && en.react[st.hero];
@@ -799,22 +942,26 @@ export async function mountCodex(host, opts = {}) {
       box.appendChild(r);
     }
 
-    if (en.related && en.related.length) {
-      const rel = el('div', 'cx-rel');
-      rel.appendChild(el('div', 'cx-rel__t', t('cx2.related')));
-      const row = el('div', 'cx-rel__row');
-      en.related.forEach((rid) => {
-        if (!entries[rid]) return;
-        const rst = statusOf(rid);
-        if (rst === 'hidden') return;
-        const b = el('button', 'cx-rel__i' + (rst === 'missing' ? ' is-miss' : rst === 'locked' ? ' is-lock' : ''),
-          rst === 'missing' ? t('cx2.redacted_related') : tx(entries[rid].title));
-        b.type = 'button';
-        b.addEventListener('click', () => select(rid));
-        row.appendChild(b);
-      });
-      rel.appendChild(row);
-      box.appendChild(rel);
+    // Related knowledge stays inside the article; there is no separate graph page.
+    const related=projectCodexNeighborhood(entries,st,id);
+    if(related.length){
+      const rel=el('section','cx-rel');
+      rel.appendChild(el('h3','cx-rel__t',t('cx2.related')));
+      const cluster=el('div','cx-rel__cluster');
+      const hub=el('div','cx-rel__hub',tx(en.title));
+      cluster.appendChild(hub);
+      const links=el('div','cx-rel__branches');
+      links.setAttribute('role','list');
+      for(const node of related){
+        const branch=el('div','cx-rel__branch');
+        branch.setAttribute('role','listitem');
+        const button=action(tx(node.title),()=>{
+          if(!destroyed&&view.entry===id&&isOpen(node.id))follow(node.id);
+        },'cx-rel__i');
+        button.setAttribute('data-test','cxrelated_'+node.id);
+        branch.appendChild(button);links.appendChild(branch);
+      }
+      cluster.appendChild(links);rel.appendChild(cluster);box.appendChild(rel);
     }
 
     const idx = listIds.indexOf(id);
@@ -835,7 +982,9 @@ export async function mountCodex(host, opts = {}) {
   }
 
   /* ---------- каркас экрана ---------- */
-  const root = el('div', 'ui2 ui2--codex');
+  const root = el('div', 'ui2 ui2--codex r7-explore');
+  root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
+  root.setAttribute('aria-label',t('cx2.title'));
   const stage = el('div', 'stage mode-scene');
   const scene = el('div', 'scene is-on');
   scene.style.backgroundImage = 'url("' + (opts.scene || DEFAULT_SCENE) + '")';
@@ -850,65 +999,134 @@ export async function mountCodex(host, opts = {}) {
   const app = el('main', 'app');
   root.appendChild(app);
 
+  function action(text,handler,cls='r7-action'){
+    const button=el('button',cls,text);
+    button.type='button';button.addEventListener('click',handler);
+    return button;
+  }
+  const pane=key=>app.querySelector('[data-ui2="'+key+'"]');
   function mountScreen() {
     app.textContent = '';
-    const screen = el('div', 'screen');
+    const screen = el('div', 'screen r7-frame');
     screen.appendChild(buildHead());
+    const tabs=el('div','cx-mobile r7-mobile');
+    for(const [page,key] of [['sections','explore.sections'],['list','explore.records']]){
+      const button=action(t(key),()=>changePage(page));
+      button.setAttribute('aria-pressed',String(view.page===page));tabs.appendChild(button);
+    }
+    if(view.entry){
+      const button=action(t('explore.reader'),()=>select(view.entry));
+      button.setAttribute('aria-pressed',String(view.page==='read'));tabs.appendChild(button);
+    }
+    screen.appendChild(tabs);
     const wrap = el('div', 'cx');
+    wrap.setAttribute('data-page',view.page);
     wrap.appendChild(buildRail());
     wrap.appendChild(buildList());
     wrap.appendChild(buildReader());
     screen.appendChild(wrap);
     app.appendChild(screen);
   }
-
-  function firstEntry() {
-    const vis = visibleEntries();
-    const open = vis.filter((id) => isOpen(id))[0];
-    return open || vis[0] || null;
+  function remember(){
+    const wrapper=app.querySelector('.cx');
+    if(!wrapper)return;
+    const page=wrapper.getAttribute('data-page');
+    for(const id of ['list','sections','read']){
+      if(mobile()&&page!==id)continue;
+      const node=id==='sections'?app.querySelector('.cx-rail'):pane(id);
+      if(node)positions.set(id,node.scrollTop||0);
+    }
   }
-
-  function render() {
-    if (destroyed) return;
-    if (!view.entry) view.entry = firstEntry();
-    stopAudio();
-    closeLightbox();
-    mountScreen();
-    if (view.entry) markRead(view.entry);
+  function restore(){
+    for(const id of ['list','sections','read']){
+      const node=id==='sections'?app.querySelector('.cx-rail'):pane(id);
+      if(node)node.scrollTop=positions.get(id)||0;
+    }
   }
-
-  function refreshList() {
-    const old = app.querySelector('[data-ui2="list"]');
-    if (!old) return;
-    const fresh = buildList();
-    old.parentNode.replaceChild(fresh, old);
+  function focusPage(){
+    const row=app.querySelector('[aria-current="true"]');
+    const target=view.page==='read'?pane('read'):view.page==='list'?row||app.querySelector('.cx-row'):app.querySelector('input');
+    (target||app.querySelector('[data-test="cxback"]'))?.focus({preventScroll:true});
+  }
+  function changePage(page){
+    remember();view.page=page;
+    render();focusPage();
+  }
+  function allowed(id){
+    return isKnowledgeKey(id)?!!knowledgeRecord(id):!!entries[id]&&statusOf(id)!=='hidden';
+  }
+  function render(){
+    if(destroyed)return;
+    if(view.entry&&!allowed(view.entry)){
+      view.entry=null;view.page='list';
+    }
+    if(!view.entry&&!mobile())view.entry=visibleEntries()[0]||null;
+    stopAudio();closeLightbox();mountScreen();restore();
+  }
+  function replaceReader(id){
+    view.entry=id;
+    const old=pane('read');
+    if(!old)return;
+    stopAudio();closeLightbox();
+    old.parentNode.replaceChild(buildReader(),old);
+  }
+  function refreshList(keep=true){
+    const old=pane('list');
+    if(!old)return;
+    const pos=old.scrollTop;
+    const fresh=buildList();
+    old.parentNode.replaceChild(fresh,old);
+    fresh.scrollTop=keep?pos||0:0;
   }
 
   function markRead(id) {
+    if (isKnowledgeKey(id)) {
+      const kr = knowledgeRecord(id);
+      if (!kr || kr.read) return;
+      /* прочитанность — отдельное намерение; находка её не ставит */
+      coreHost().dispatch({ name: 'readKnowledge', payload: { id: kr.id } });
+      indexKnowledge();
+      refreshList();
+      return;
+    }
     const en = entries[id];
-    if (!en || !isOpen(id) || st.read[id]) return;
-    /* запись открыта: флаг read:<id> ставится намерением setFact */
-    coreHost().dispatch({ name: 'setFact', payload: { id: 'read:' + id, silent: true } });
+    if (!en || !isOpen(id) || st.read[id] || st.flags['read:'+id]) return;
+    /* Authoritative read intent verifies article availability before marking it. */
+    coreHost().dispatch({ name: 'readCodex', payload: { id } });
     refreshList();
   }
 
-  function select(id) {
-    if (!entries[id]) return;
-    view.entry = id;
-    view.section = entries[id].section;
-    stopAudio();
-    closeLightbox();
-    const old = app.querySelector('[data-ui2="read"]');
-    if (old) {
-      const fresh = buildReader();
-      old.parentNode.replaceChild(fresh, old);
-      fresh.scrollTop = 0;
-    }
-    refreshList();
+  function follow(id){
+    if(!allowed(id)||id===view.entry)return;
+    remember();
+    history.push({view:{...view},positions:new Map(positions)});
+    if(history.length>24)history.shift();
+    view.q='';view.filter='all';positions.clear();
+    select(id,true);
+  }
+  function select(id,linked=false) {
+    if(destroyed||!allowed(id))return;
+    if(!linked)remember();
+    if(view.entry!==id)positions.delete('read');
+    view.entry=id;view.page='read';
+    view.section=isKnowledgeKey(id)?KNOWLEDGE_SECTION.id:entries[id].section;
+    render();
     markRead(id);
-    app.querySelectorAll('.cx-nav__i').forEach((b) => {
-      b.classList.toggle('on', b.getAttribute('data-test') === 'cxsec_' + view.section && !view.q);
-    });
+    if(!mobile())app.querySelector('[aria-current="true"]')?.scrollIntoView?.({block:'nearest'});
+    focusPage();
+  }
+  function back(){
+    if(lightbox){closeLightbox();return;}
+    const prev=history.pop();
+    if(prev){
+      Object.assign(view,prev.view);positions.clear();
+      for(const [k,v] of prev.positions)positions.set(k,v);
+      render();focusPage();return;
+    }
+    if(mobile()&&view.page!=='sections'&&!(opts.initial&&view.entry===opts.initial)){
+      changePage(view.page==='read'?'list':'sections');return;
+    }
+    exit();
   }
 
   function exit() {
@@ -933,28 +1151,31 @@ export async function mountCodex(host, opts = {}) {
         return;
       }
       if (tag === 'input') {
+        e.stopPropagation();
         e.target.blur();
         return;
       }
       e.stopPropagation();
-      exit();
+      back();
       return;
     }
     if (tag === 'input' || tag === 'textarea') return;
     if (e.key === '/') {
       e.preventDefault();
-      const s = root.querySelector('.cx-search input');
+      if(mobile())changePage('sections');
+      const s = root.querySelector('input');
       if (s) s.focus();
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!listIds.length) return;
-      const cur = listIds.indexOf(view.entry);
+      if(mobile()&&view.page!=='list')changePage('list');
+      const cur = listIds.findIndex(id=>'cxrow_'+id===e.target?.getAttribute?.('data-test'));
       const pos = e.key === 'ArrowDown'
         ? Math.min(listIds.length - 1, cur + 1)
         : Math.max(0, cur - 1);
-      const row = root.querySelector('[data-test="cxrow_' + listIds[pos] + '"]');
+      const row = Array.from(root.querySelectorAll('.cx-row')).find(n=>n.getAttribute('data-test')==='cxrow_'+listIds[pos]);
       if (row) {
         row.focus();
         row.scrollIntoView({ block: 'nearest' });
@@ -965,7 +1186,8 @@ export async function mountCodex(host, opts = {}) {
 
   host.textContent = '';
   host.appendChild(root);
-  render();
+  if(opts.initial&&allowed(opts.initial))select(opts.initial,true);
+  else {render();app.querySelector('[data-test="cxback"]')?.focus();}
   document.addEventListener('keydown', onKey, true);
   const onI18nReload = () => { if (!destroyed) render(); };
   document.addEventListener('i18n:reload', onI18nReload);
@@ -979,8 +1201,14 @@ export async function mountCodex(host, opts = {}) {
       return Object.keys(entries).filter((id) => statusOf(id) === 'new').length;
     },
     state: st,
-    select,
+    select,back,
     exit,
+    refresh(nextState) {
+      if(destroyed)return;
+      remember();
+      if(nextState)Object.assign(st,createState(nextState));
+      indexKnowledge();render();
+    },
     destroy() {
       destroyed = true;
       document.removeEventListener('keydown', onKey, true);

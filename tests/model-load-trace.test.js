@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {shouldDeferInitialScene} from '../src/engine/cold-title.js';
+registerHooks({resolve(spec,context,next){
+ const path=spec==='three'?'vendor/three/three.module.js':spec.startsWith('three/addons/')?'vendor/addons/'+spec.slice(13):null;
+ return path?{url:new URL('../'+path,import.meta.url).href,shortCircuit:true}:next(spec,context)
+}});
+globalThis.window={location:{href:'https://r7.invalid/?loadTrace=1'}};
+globalThis.ProgressEvent??=class extends Event{constructor(type,init){super(type);Object.assign(this,init)}};
+const {createModelLoadTrace,modelLoadTrace}=await import('../src/engine/model-load-trace.js');
+const {loadModel}=await import('../src/world/fabrics/model.js');
+const {createGlb}=await import('../src/world/fabrics/glb.js');
+const THREE=await import('three');
+
+test('opt-in diagnostic preserves normal deferred title and existing direct route selection',()=>{
+ assert.equal(shouldDeferInitialScene('https://r7.invalid/?loadTrace=1'),true);
+ assert.equal(shouldDeferInitialScene('https://r7.invalid/?lazyTitle=1&loadTrace=1'),true);
+ for(const query of ['loadTrace=1&play=1','loadTrace=1&lazyTitle=0','loadTrace=1&demo=1&room=loc_arena_ares'])assert.equal(shouldDeferInitialScene('https://r7.invalid/?'+query),false);
+ assert.equal(shouldDeferInitialScene('https://r7.invalid/'),true);
+ const engine=readFileSync(new URL('../src/engine.js',import.meta.url),'utf8');
+ assert.ok(/composer\.render\(\);\s+modelLoadTrace\?\.afterFrame\(scene,\{roomId:currentRoom\?\.id,started:State.started,group:World.roomRenderGroup,\s*beginMs:traceBegin,renderMs:traceRender\}\);/.test(engine));
+ const player=readFileSync(new URL('../src/world/player.js',import.meta.url),'utf8');
+ assert.ok(player.includes('modelLoadTrace.attach(trace,model)')&&player.includes('modelLoadTrace.attach(trace,h.group,true)'));
+});
+
+test('bounded diagnostic records honest resource timing, visible attached first submission once, fallback supersession, clear and old token isolation',()=>{
+ let clock=10,entries=[];const trace=createModelLoadTrace({now:()=>clock,resourceEntries:()=>entries,base:'https://r7.invalid/',maxEvents:8,maxPending:2});
+ const token=trace.begin('character-load',{characterId:'cross'});
+ assert.equal(trace.resource(token,'a.glb'),null);
+ entries=[{startTime:2,responseEnd:5,transferSize:55}];
+ assert.equal(trace.resource(token,'a.glb'),null,'old resource timing not attributed to new request');
+ entries.push({startTime:11,responseStart:12,responseEnd:15,duration:4,transferSize:0});
+ assert.deepEqual(trace.resource(token,'a.glb'),{startMs:11,responseStartMs:12,responseEndMs:15,durationMs:4,transferBytes:0,encodedBytes:null,decodedBytes:null});
+ const scene={visible:true},parent={parent:scene,visible:false},object={parent,visible:true};
+ clock=20;trace.attach(token,object,true);trace.afterFrame(scene);assert.equal(trace.report().pending,1);
+ clock=21;trace.attach(token,object,false);assert.equal(trace.report().pending,1);
+ parent.visible=true;clock=24;trace.afterFrame(scene);trace.afterFrame(scene);
+ const rows=trace.report().events;assert.equal(rows.filter(r=>r.phase==='model-first-submitted').length,1);
+ assert.equal(rows.find(r=>r.phase==='model-first-submitted').elapsedMs,14);
+ assert.ok(rows.some(r=>r.phase==='frame-superseded'));
+ assert.ok(!rows.some(r=>r.phase==='fallback-first-submitted'));
+ trace.clear();trace.mark(token,'after-clear');trace.attach(token,object);assert.equal(trace.report().events.length,0);assert.equal(trace.report().pending,0);
+ for(let i=0;i<10;i++)trace.event('cache',{i});
+ assert.equal(trace.report().events.length,8);assert.equal(trace.report().dropped,2);
+ const active=trace.begin('character-load');trace.attach(active,{parent:null});trace.afterFrame(scene);assert.equal(trace.report().pending,0);
+ assert.equal(trace.report().events.at(-1).phase,'frame-not-submitted');
+ clock+=65;trace.afterFrame(scene,{beginMs:clock-40,renderMs:clock-8});assert.equal(trace.report().submissionIntervals.over50Ms,1);
+ const row=trace.report().submissionIntervals.firstFrames.at(-1);
+ assert.equal(row.renderMs-row.beginMs,32);assert.equal(row.atMs-row.renderMs,8);
+ assert.equal(trace.report().submissionIntervals.top[0].gapMs,65);
+ trace.clear();assert.equal(trace.report().submissionIntervals.count,0);
+ assert.equal(trace.report().submissionIntervals.firstFrames.length,0);
+ const roomA={},roomB={},corridor={};
+ trace.afterFrame(scene,{roomId:'loc_main',started:false,group:roomA});trace.afterFrame(scene,{roomId:'loc_main',started:false,group:roomA});
+ trace.afterFrame(scene,{roomId:'loc_main',started:true,group:roomA});trace.afterFrame(scene,{roomId:'loc_main',started:true,group:roomB});
+ trace.afterFrame(scene,{roomId:'loc_main',started:true,group:roomB});trace.afterFrame(scene,{roomId:'loc_corridor',started:true,group:corridor});
+ assert.deepEqual(trace.report().events.filter(x=>x.kind==='scene-first-submitted').map(x=>[x.roomId,x.started,x.generation]),[['loc_main',false,1],['loc_main',true,1],['loc_main',true,2],['loc_corridor',true,3]]);
+ trace.clear();
+ const realScene={isScene:true,visible:true},roomRoot={parent:realScene,visible:false},child={parent:roomRoot,visible:true};
+ const doomed=trace.begin('prop-load');trace.attach(doomed,child);trace.afterFrame(realScene);
+ assert.equal(trace.report().pending,1,'hidden attached room stays pending');
+ roomRoot.parent=null;trace.afterFrame(realScene);
+ assert.equal(trace.report().pending,0,'detached root no longer retained even with child parent intact');
+ assert.equal(trace.report().events.at(-1).phase,'frame-not-submitted');
+ const detachedBeforeFrame={parent:realScene,visible:true},other={parent:detachedBeforeFrame,visible:true};
+ trace.attach(trace.begin('prop-load'),other);detachedBeforeFrame.parent=null;trace.afterFrame(realScene);
+ assert.equal(trace.report().pending,0,'disposed even before the first submission');
+ const building={parent:null,visible:true},late={parent:building,visible:true};
+ trace.attach(trace.begin('prop-load'),late);trace.afterFrame(realScene);assert.equal(trace.report().pending,1);
+ building.parent=realScene;trace.afterFrame(realScene);assert.equal(trace.report().pending,0);
+ assert.equal(trace.report().events.at(-1).phase,'model-first-submitted');
+});
+
+test('actual opt-in loadModel entry emits request, parsed, template-ready and reused promise without duplicate fetch',async t=>{
+ assert.ok(modelLoadTrace);assert.ok(window.__MODEL_LOAD_TRACE__);
+ const url='https://r7.invalid/trace.glb',positions=Buffer.from(new Float32Array([0,0,0,1,0,0,0,1,0]).buffer);
+ const doc=JSON.stringify({asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]}],bufferViews:[{buffer:0,byteLength:positions.length}],buffers:[{byteLength:positions.length}]});
+ const json=Buffer.from(doc.padEnd(Math.ceil(doc.length/4)*4));const bin=Buffer.alloc(28+json.length+positions.length);
+ bin.write('glTF');bin.writeUInt32LE(2,4);bin.writeUInt32LE(bin.length,8);bin.writeUInt32LE(json.length,12);bin.write('JSON',16);json.copy(bin,20);bin.writeUInt32LE(positions.length,20+json.length);bin.write('BIN',24+json.length);positions.copy(bin,28+json.length);
+ let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return new Response(bin,{status:200})});
+ window.__MODEL_LOAD_TRACE__.clear();
+ const a=loadModel(url),b=loadModel(url);assert.equal(a,b);await a;await loadModel(url);
+ assert.equal(calls,1);
+ const rows=window.__MODEL_LOAD_TRACE__.report().events;
+ assert.deepEqual(rows.filter(r=>r.kind==='model-load').map(r=>r.phase),['begin','parsed','template-ready']);
+ assert.equal(rows.find(r=>r.phase==='parsed').resource,null);
+ assert.equal(rows.filter(r=>r.kind==='model-template-cache').length,2);
+ const g=createGlb('fixture-prop',{url}),g2=createGlb('fixture-prop-second',{url});
+ const scene=new THREE.Scene();scene.add(g.group,g2.group);
+ await Promise.all([g.ready,g2.ready]);modelLoadTrace.afterFrame(scene);modelLoadTrace.afterFrame(scene);
+ const later=window.__MODEL_LOAD_TRACE__.report().events;
+ assert.equal(calls,1);
+ assert.equal(later.filter(r=>r.kind==='prop-load'&&r.phase==='model-first-submitted').length,2);
+ assert.equal(later.filter(r=>r.kind==='prop-template-cache').length,1);
+});

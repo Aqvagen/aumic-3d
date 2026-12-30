@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadWorld} from '../src/world/loader.js';
+import {grantMap,visitRoom,visibleMap} from '../src/core/station-map.js';
+import {CAMP_MAP_SOURCES,isCampaignMapRoom} from '../src/core/station-map-catalog.js';
+import {campaignMapRoute} from '../src/core/station-map-travel.js';
+import {roomVolumes,orbitBasis,projectPoint,projectCutaway,hitRoom,projectVisibleLinks} from '../src/ui2/station-map-cutaway.js';
+const world=await loadWorld();
+const candidates=world.rooms.filter(r=>isCampaignMapRoom(r.id));
+const drawState=()=>{let m=grantMap({},'official_work',CAMP_MAP_SOURCES);for(const id of ['loc_main','loc_corridor','loc_medbay'])m=visitRoom(m,id,candidates.map(r=>r.id));return m;};
+const known=visibleMap(drawState(),candidates,world.links),model=roomVolumes(known.rooms);
+test('real official source exposes exactly its authored geometry; hidden changes cannot affect bounds or labels',()=>{
+ assert.equal(known.rooms.length,11);assert.equal(model.ok,true);assert.equal(model.datum,'display-datum');
+ assert.equal(model.volumes.length,11);assert.ok(model.volumes.every(v=>v.h>0&&v.vertices.length===8));
+ const extra={id:'loc_hidden_synthetic',module:'ten',rect:{x:9999,z:9999,w:300,d:300},h:100,name:'HIDDEN',level:0};
+ const hidden=visibleMap(drawState(),[...candidates,extra],[...world.links,{fromRoom:'loc_main',toRoom:extra.id}]);
+ assert.deepEqual(roomVolumes(hidden.rooms),model);
+ assert.deepEqual(hidden.links,known.links);
+ const p=projectCutaway(model);
+ assert.ok(p.rooms.every(r=>known.rooms.some(v=>v.id===r.id)));
+ assert.ok(!p.faces.some(f=>f.id===extra.id));
+});
+test('projection gives actual vertical displacement/depth and yaw-dependent depth, not a skew',()=>{
+ const b=orbitBasis(0,35);const a=projectPoint([0,0,0],b,[0,0,0]),top=projectPoint([0,3.2,0],b,[0,0,0]);
+ assert.equal(a.x,top.x);assert.ok(Math.abs(top.y+3.2*Math.cos(35*Math.PI/180))<1e-9);
+ assert.ok(top.depth<a.depth);
+ const p0=projectCutaway(model,{yaw:0,pitch:35}),p90=projectCutaway(model,{yaw:90,pitch:35});
+ assert.notDeepEqual(p0.faces.map(f=>f.id+f.kind),p90.faces.map(f=>f.id+f.kind));
+ assert.ok(p0.faces.every(f=>f.kind!=='roof'));
+ assert.ok(p0.faces.every((f,i)=>i===0||p0.faces[i-1].depth>=f.depth));
+ assert.equal(p0.faces.filter(f=>f.id==='loc_main').length,2);
+ assert.equal(projectCutaway(model,{yaw:43}).faces.filter(f=>f.id==='loc_main').length,3);
+ const room=roomVolumes([known.rooms[0]]),p=projectCutaway(room,{yaw:25});
+ const floor=p.faces.find(f=>f.kind==='floor'),center={x:floor.points.reduce((s,q)=>s+q.x,0)/4,y:floor.points.reduce((s,q)=>s+q.y,0)/4};
+ assert.equal(hitRoom(center,p.faces),'loc_main');assert.equal(hitRoom({x:-100,y:-100},p.faces),null);
+});
+test('real route requires visited actual rooms, excludes hidden endpoints',()=>{
+ const route=campaignMapRoute({world,map:drawState(),player:{location:'loc_main',access:0},flags:{},to:'loc_medbay'});
+ assert.ok(route?.length>0);
+ const p=projectCutaway(model);
+ assert.equal(projectVisibleLinks(known.links,p).length,10);
+ assert.equal(projectVisibleLinks(route,p,{route:true,visited:drawState().visited}).length,route.length);
+ assert.deepEqual(projectVisibleLinks([...route,{fromRoom:'loc_medbay',toRoom:'loc_ten_hub'}],p,{route:true,visited:drawState().visited}),[]);
+ assert.deepEqual(projectVisibleLinks(route,p,{route:true,visited:['loc_main','loc_medbay']}),[]);
+});
+test('fail closed on unresolved levels, missing dimensions or intersecting visible volumes',()=>{
+ const a=known.rooms[0],b=known.rooms[1];
+ assert.equal(roomVolumes([a,{...b,h:0}]).ok,false);
+ assert.equal(roomVolumes([a,{...b,level:1}]).reason,'unresolved-levels');
+ assert.equal(roomVolumes([{...a,baseY:0},b]).reason,'mixed-elevation');
+ assert.equal(roomVolumes([a,{...b,rect:a.rect}]).reason,'intersecting-room-volumes');
+ assert.equal(roomVolumes([{...a,baseY:0},{...b,rect:a.rect,baseY:4}]).ok,true);
+});

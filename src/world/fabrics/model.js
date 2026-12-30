@@ -39,6 +39,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { modelLoadTrace } from '../../engine/model-load-trace.js';
 
 const GLB_EXT = 'glb';
 const GLTF_EXT = 'gltf';
@@ -47,6 +48,23 @@ const FBX_EXT = 'fbx';
 /* url → Promise<{ group, animations, source }>: одна загрузка на файл.
    Неудачная загрузка из кэша удаляется — следующий вызов пробует снова. */
 const templates = new Map();
+// FileLoader объединяет одновременные GET по URL даже после удаления Cache.
+// При правке в редакторе следующий читатель ждёт окончания прежнего GET,
+// иначе ему достанется старый ответ. Другие URL и игровой цикл не ждут.
+const retiring = new Map();
+
+export function retireModelRequest(path) {
+  const old = templates.get(path);
+  if (!old) return;
+  templates.delete(path);
+  const finish = () => {
+    if (retiring.get(path) !== barrier) return;
+    THREE.Cache.remove(path);
+    retiring.delete(path);
+  };
+  const barrier = old.then(finish, finish);
+  retiring.set(path, barrier);
+}
 
 /* путь без ?query и #hash: расширение и имя файла берутся из пути */
 function pathOf(url) {
@@ -72,7 +90,23 @@ function nameOf(url) {
    ломает отчёт, читаемость важнее аккуратности: оставляем как есть. */
 function failureOf(url, err) {
   const reason = err && err.message ? err.message : String(err);
-  return new Error('[model] «' + nameOf(url) + '» (' + url + ') не загрузилась: ' + reason);
+  return new Error('[model] «' + nameOf(url) + '» (' + url + ') не загрузилась: ' + reason, { cause: err });
+}
+
+// r160 FileLoader передаёт HttpError.response. Не принимаем ошибку
+// внешнего .bin, карты или текст исключения парсера за отсутствие модели.
+export function missingModelStatus(url, error) {
+  const response = error?.cause?.response;
+  if (response?.status !== 404 && response?.status !== 410) return null;
+  if (response.url && response.url !== url) {
+    try {
+      const root = new URL(url, globalThis.document?.baseURI || globalThis.location?.href);
+      const actual = new URL(response.url, root);
+      root.hash = actual.hash = '';
+      if (root.href !== actual.href) return null;
+    } catch { return null; }
+  }
+  return response.status;
 }
 
 /* число больше нуля либо null («не задано»); мусор — ошибка загрузки с именем
@@ -113,15 +147,19 @@ function fitOf(group, options) {
    FBX — корень файла с полем animations. Приводим к одной форме. */
 function loadOf(url, options) {
   const loader = loaderFor(url, options.manager);
-  return loader.loadAsync(url).then(function (result) {
+  const trace = modelLoadTrace?.begin('model-load',{url});
+  const pending=loader.loadAsync(url).then(function (result) {
+    if(trace)modelLoadTrace.mark(trace,'parsed',{resource:modelLoadTrace.resource(trace,url)});
     const group = result && result.scene ? result.scene
       : (result && result.isObject3D ? result : (result && result.scenes ? result.scenes[0] : null));
     if (!group) throw new Error('в файле нет сцены');
     const animations = Array.isArray(result.animations) ? result.animations.slice() : [];
     fitOf(group, options);
     group.updateMatrixWorld(true);
+    if(trace)modelLoadTrace.mark(trace,'template-ready',{clipCount:animations.length});
     return { group: group, animations: animations, source: extOf(url) };
   });
+  return trace?pending.catch(err=>{modelLoadTrace.mark(trace,'failed');throw err;}):pending;
 }
 
 /**
@@ -140,10 +178,30 @@ export function loadModel(url, options) {
   const path = typeof url === 'string' ? url.trim() : '';
   if (path === '') return Promise.reject(new Error('[model] не задан url модели'));
   const cached = templates.get(path);
-  if (cached) return cached;
+  if (cached) { if(modelLoadTrace)modelLoadTrace.event('model-template-cache',{url:path}); return cached; }
   const opts = options && typeof options === 'object' ? options : {};
-  const pending = loadOf(path, opts).catch(function (err) {
-    templates.delete(path);
+  const barrier = retiring.get(path);
+  const pending = (barrier || Promise.resolve()).then(() => loadOf(path, opts)).then(function (loaded) {
+    // Environment props keep the parsed template, not the original transport
+    // buffer. The vendored GLTFLoader copies BIN and buffer views. Only remove
+    // the exact default-manager cache key after a live, successful parse;
+    // retired requests, custom URL managers, and other asset kinds stay intact.
+    if (templates.get(path) === pending && loaded.source === GLB_EXT &&
+        /(?:^|\/)assets\/models\/props\/[^?#]+\.glb$/i.test(pathOf(path)) &&
+        !pathOf(path).split('/').includes('..') &&
+        (!opts.manager || opts.manager === THREE.DefaultLoadingManager) &&
+        THREE.DefaultLoadingManager.resolveURL(path) === path &&
+        THREE.Cache.get(path) instanceof ArrayBuffer) {
+      THREE.Cache.remove(path);
+    }
+    return loaded;
+  }).catch(function (err) {
+    if (templates.get(path) === pending) {
+      templates.delete(path);
+      // HTTP 200 уже поместил байты в THREE.Cache до parse(). После сбоя
+      // повторная попытка должна снова пройти штатную HTTP-проверку ETag.
+      THREE.Cache.remove(path);
+    }
     throw failureOf(path, err);
   });
   templates.set(path, pending);

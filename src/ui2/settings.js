@@ -14,6 +14,7 @@
 import { Store } from '../core.js';
 import { CONFIG } from '../data.js';
 import { t } from '../i18n.js';
+import { sessionDialog } from './session-dialog.js';
 import AUDIO from '../../assets/data/audio.json' with { type: 'json' };
 
 const VIEW_KEY = CONFIG.settingsKey + '_view';
@@ -45,11 +46,6 @@ function row(labelKey, control, valueBox) {
   return r;
 }
 
-/* заголовок группы контролов */
-function group(labelKey) {
-  return el('div', 'p2d-group', t(labelKey));
-}
-
 export function mountSettings(host, ctx = {}) {
   const root = el('div', 'p2d-overlay');
   root.id = 'settings2d';
@@ -57,17 +53,68 @@ export function mountSettings(host, ctx = {}) {
 
   const head = el('div', 'p2d-head');
   head.appendChild(el('span', 'p2d-lamp'));
-  head.appendChild(el('h2', null, t('settings.title')));
+  const title = el('h2', null, t('settings.title'));
+  head.appendChild(title);
+  const dialog = sessionDialog(root, title, close, ctx.onOpenChange);
   const closeBtn = el('button', 'p2d-close', t('win.close'));
   closeBtn.type = 'button';
   closeBtn.id = 'settingsClose';
   head.appendChild(closeBtn);
   panel.appendChild(head);
 
-  const rows = el('div', 'p2d-rows');
+  const layout = el('div', 'settings-layout');
+  const tabs = el('div', 'settings-tabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', t('settings.title'));
+  layout.appendChild(tabs);
+  panel.appendChild(layout);
+  const groups = [];
+  let current = 0;
+  function choose(index) {
+    current = index;
+    groups.forEach(({ tab, page }, i) => {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute('aria-selected', String(i === index));
+      page.hidden = i !== index;
+    });
+  }
+  function group(id) {
+    const index = groups.length;
+    const tab = el('button', 'settings-tab');
+    tab.type = 'button';
+    tab.id = 'settingsTab-' + id;
+    tab.setAttribute('role', 'tab');
+    const num = el('span', null, String(index + 1).padStart(2, '0'));
+    num.setAttribute('aria-hidden', 'true');
+    tab.appendChild(num);
+    tab.appendChild(el('b', null, t('settings.group_' + id)));
+    const page = el('section', 'p2d-rows');
+    page.id = 'settingsPage-' + id;
+    page.setAttribute('role', 'tabpanel');
+    page.setAttribute('aria-labelledby', tab.id);
+    tab.setAttribute('aria-controls', page.id);
+    tab.addEventListener('click', () => choose(index));
+    tab.addEventListener('keydown', e => {
+      const count = groups.length;
+      const next = { ArrowLeft: (index + count - 1) % count, ArrowUp: (index + count - 1) % count,
+        ArrowRight: (index + 1) % count, ArrowDown: (index + 1) % count, Home: 0, End: count - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      choose(next);
+      groups[next].tab.focus();
+    });
+    tabs.appendChild(tab);
+    layout.appendChild(page);
+    groups.push({ tab, page });
+    return page;
+  }
+  const graphics = group('graphics');
+  const sound = group('audio');
+  const battle = group('battle');
+  const view = group('ui');
+  choose(0);
 
   /* ── звук ── */
-  rows.appendChild(group('settings.group_audio'));
   const vol = el('input');
   vol.type = 'range';
   vol.min = '0';
@@ -76,19 +123,20 @@ export function mountSettings(host, ctx = {}) {
   vol.id = 'setVol';
   const volVal = el('b', null, vol.value);
   volVal.id = 'setVolVal';
-  rows.appendChild(row('settings.volume', vol, volVal));
+  sound.appendChild(row('settings.volume', vol, volVal));
 
   /* ── графика ── */
-  rows.appendChild(group('settings.group_graphics'));
   const profile = el('select');
   profile.id = 'setProfile';
-  [['potato', 'settings.profile_potato'], ['opt', 'settings.profile_opt'], ['max', 'settings.profile_max']]
+  [['potato', 'settings.profile_potato'], ['opt', 'settings.profile_opt'],
+    ['max', 'settings.profile_max'], ['ultra', 'settings.profile_ultra'],
+    ['ultra2', 'settings.profile_ultra2']]
     .forEach(([v, key]) => {
       const o = el('option', null, t(key));
       o.value = v;
       profile.appendChild(o);
     });
-  rows.appendChild(row('settings.profile', profile));
+  graphics.appendChild(row('settings.profile', profile));
 
   const fps = el('select');
   fps.id = 'setFps';
@@ -97,15 +145,19 @@ export function mountSettings(host, ctx = {}) {
     o.value = v;
     fps.appendChild(o);
   });
-  rows.appendChild(row('settings.fps', fps));
+  graphics.appendChild(row('settings.fps', fps));
 
   const iso = el('input');
   iso.type = 'checkbox';
   iso.id = 'setIso';
-  rows.appendChild(row('settings.iso', iso));
+  graphics.appendChild(row('settings.iso', iso));
+
+  const perfHud = el('input');
+  perfHud.type = 'checkbox';
+  perfHud.id = 'setPerfHud';
+  graphics.appendChild(row('settings.perf_hud', perfHud));
 
   /* ── бой ── */
-  rows.appendChild(group('settings.group_battle'));
   const ai = el('select');
   ai.id = 'setAi';
   [['easy', 'settings.ai_easy'], ['normal', 'settings.ai_normal'], ['hard', 'settings.ai_hard']]
@@ -114,24 +166,49 @@ export function mountSettings(host, ctx = {}) {
       o.value = v;
       ai.appendChild(o);
     });
-  rows.appendChild(row('settings.ai_difficulty', ai));
+  battle.appendChild(row('settings.ai_difficulty', ai));
+
+  const crit = el('input');
+  crit.type = 'checkbox';
+  crit.id = 'setCritCam';
+  battle.appendChild(row('settings.crit_cam', crit));
+  // Fast enemy mode display and control
+  const fastEnemyModeDisplay = el('button');
+  fastEnemyModeDisplay.type = 'button';
+  fastEnemyModeDisplay.className = 'b2d-settings-btn';
+  fastEnemyModeDisplay.id = 'setFastEnemyMode';
+  
+  function updateFastEnemyModeDisplay() {
+    const params=ctx.api()?.params||{};
+    const mode = [0,1,2,3].includes(params.fastEnemyMode) ? params.fastEnemyMode : (params.fastEnemyTurns===true?2:1);
+    const modeNames = {1: '×1', 2: '×2', 3: '×3', 0: t('combat.enemy_rate_skip') || 'Skip'};
+    fastEnemyModeDisplay.textContent = modeNames[mode] || '×2';
+    fastEnemyModeDisplay.title = t('settings.fast_enemy_mode_hint') + ' — ' + modeNames[mode];
+    fastEnemyModeDisplay.setAttribute('aria-label', t('settings.fast_enemy_mode_hint') + ' — ' + modeNames[mode]);
+  }
+  
+  fastEnemyModeDisplay.addEventListener('click', () => {
+    const params=ctx.api()?.params||{};
+    const currentMode = [0,1,2,3].includes(params.fastEnemyMode) ? params.fastEnemyMode : (params.fastEnemyTurns===true?2:1);
+    const nextMode = currentMode >= 3 ? 0 : currentMode + 1;
+    ctx.api()?.setParam('fastEnemyMode', nextMode);
+    updateFastEnemyModeDisplay();
+  });
+  
+  battle.appendChild(row('settings.fast_enemy_mode', fastEnemyModeDisplay));
 
   /* ── интерфейс ── */
-  rows.appendChild(group('settings.group_ui'));
   const bigFont = el('input');
   bigFont.type = 'checkbox';
   bigFont.id = 'setBigFont';
-  rows.appendChild(row('settings.big_font', bigFont));
+  view.appendChild(row('settings.big_font', bigFont));
 
   const scan = el('input');
   scan.type = 'checkbox';
   scan.id = 'setScan';
-  rows.appendChild(row('settings.scan', scan));
-
-  panel.appendChild(rows);
+  view.appendChild(row('settings.scan', scan));
 
   /* ── плеер ── */
-  const playerGroup = el('div', 'p2d-rows');
   const mplayer = el('div', 'mplayer');
   const mpHead = el('div', 'mplayer__head');
   mpHead.appendChild(el('span', null, t('settings.player')));
@@ -154,9 +231,12 @@ export function mountSettings(host, ctx = {}) {
   bNext.type = 'button';
   bNext.id = 'plNext';
   bNext.title = t('settings.next');
-  [bPrev, bPlay, bNext].forEach((b) => ctrl.appendChild(b));
+  [bPrev, bPlay, bNext].forEach(b => {
+    b.setAttribute('aria-label', b.title);
+    ctrl.appendChild(b);
+  });
 
-  const volRow = el('div', 'mplayer__vol');
+  const volRow = el('label', 'mplayer__vol');
   volRow.appendChild(el('span', null, t('settings.player_volume')));
   const plVol = el('input');
   plVol.type = 'range';
@@ -174,8 +254,7 @@ export function mountSettings(host, ctx = {}) {
   const trackList = el('div', 'mplayer__list');
   trackList.id = 'plList';
   mplayer.appendChild(trackList);
-  playerGroup.appendChild(mplayer);
-  panel.appendChild(playerGroup);
+  sound.appendChild(mplayer);
 
   panel.appendChild(el('div', 'p2d-foot', t('settings.foot')));
   root.appendChild(panel);
@@ -196,7 +275,7 @@ export function mountSettings(host, ctx = {}) {
   const srcFor = (name) => new URL('../../assets/audio/' + name + '.' + trackExt, import.meta.url).href;
   const titleOf = (i) => (tracks[i] ? t(tracks[i].key) : '');
 
-  let idx = 0, playing = false;
+  let idx = 0, playing = false, playGeneration = 0;
 
   function loadPlayerSettings() {
     let saved = null;
@@ -218,12 +297,14 @@ export function mountSettings(host, ctx = {}) {
       const i = +b.dataset.track;
       b.classList.toggle('on', i === idx);
       b.classList.toggle('playing', playing && i === idx);
+      b.setAttribute('aria-current', String(i === idx));
     });
   }
 
   function load(i) {
     const track = tracks[i];
     if (!track) return;
+    ++playGeneration;
     audio.src = srcFor(track.file);
     audio.load();
     nowPlaying.textContent = titleOf(i);
@@ -234,14 +315,18 @@ export function mountSettings(host, ctx = {}) {
     playing = on;
     bPlay.textContent = on ? t('settings.glyph_pause') : t('settings.glyph_play');
     bPlay.title = on ? t('settings.pause') : t('settings.play');
+    bPlay.setAttribute('aria-label', bPlay.title);
     mark();
   }
 
   function play() {
-    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    const requested = ++playGeneration;
+    setPlaying(true); // Pending playback is a cancellable user intent.
+    audio.play().catch(() => { if (requested === playGeneration) setPlaying(false); });
   }
 
   function pause() {
+    ++playGeneration;
     audio.pause();
     setPlaying(false);
   }
@@ -283,7 +368,7 @@ export function mountSettings(host, ctx = {}) {
     if (playing) play();
   });
   audio.addEventListener('ended', () => {
-    if (!tracks.length) return;
+    if (!tracks.length || !playing || !audio.ended) return;
     idx = (idx + 1) % tracks.length;
     load(idx);
     savePlayerSettings();
@@ -320,7 +405,10 @@ export function mountSettings(host, ctx = {}) {
       profile.value = params.profile || FALLBACK_PROFILE;
       fps.value = String(params.fps ?? FALLBACK_FPS);
       iso.checked = !!params.iso;
+      perfHud.checked = !!params.perfHud;
       ai.value = params.aiProfile || 'normal';
+      crit.checked = params.critCam !== false;
+      updateFastEnemyModeDisplay();
     }
     volVal.textContent = vol.value;
     bigFont.checked = !!VIEW.font;
@@ -338,7 +426,9 @@ export function mountSettings(host, ctx = {}) {
   profile.addEventListener('change', () => ctx.api()?.setParam('profile', profile.value));
   fps.addEventListener('change', () => ctx.api()?.setParam('fps', +fps.value));
   iso.addEventListener('change', () => ctx.api()?.setParam('iso', iso.checked));
+  perfHud.addEventListener('change', () => ctx.api()?.setParam('perfHud', perfHud.checked));
   ai.addEventListener('change', () => ctx.api()?.setParam('aiProfile', ai.value));
+  crit.addEventListener('change', () => ctx.api()?.setParam('critCam', crit.checked));
   bigFont.addEventListener('change', () => { VIEW.font = bigFont.checked; applyView(); saveView(); });
   scan.addEventListener('change', () => { VIEW.scan = scan.checked; applyView(); saveView(); });
   closeBtn.addEventListener('click', () => close());
@@ -347,15 +437,13 @@ export function mountSettings(host, ctx = {}) {
   applyView();
 
   function open() {
-    root.classList.add('open');
     sync();
-    ctx.onOpenChange?.();
+    dialog.open(groups[current].tab);
   }
   function close() {
-    root.classList.remove('open');
-    ctx.onOpenChange?.();
+    dialog.close();
   }
-  const isOpen = () => root.classList.contains('open');
+  const isOpen = dialog.isOpen;
 
   return { root, open, close, isOpen, sync, toggle: () => (isOpen() ? close() : open()) };
 }

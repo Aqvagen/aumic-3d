@@ -26,10 +26,30 @@
       "name": "module.ten"
     }
   ],
+  "_visual": "visual.finish выбирает architecture.moduleFinishes в materials.json. light задаёт свет по умолчанию. enclosed поверх него для комнат из enclosedRooms или с visualSpace=enclosed. visualSpace=public оставляет общую схему. room.light главнее. visual=false оставляет исходную архитектуру и раскладку. У loc_main собственная постановка.",
   "styles": {
     "arrival": {
       "name": "Прибытие",
-      "style": "бывший транспортный корабль: металл, сварные стыки, нумерация отсеков, прорезиненный настил",
+      "style": "Орбитальное строительство, графитовый настил, белая обшивка, синяя разметка и открытые стыки",
+      "visual": {
+        "finish": "arrival",
+        "light": {
+          "ambient": {"color":"#c1c9ce","intensity":0.19},
+          "hemi": {"sky":"#cfdfed","ground":"#9c9287","intensity":0.87},
+          "key": {"color":"#fff4e5","intensity":2.48,"angle":48,"azimuth":116,"penumbra":0.56},
+          "strips": {"color":"#bad8f1","intensity":0.8,"lowerGain":0.52,"lightScale":0.29,"insetM":0.28,"sides":["n","w"]},
+          "warm": {"overrides":{
+            "workbench":{"color":"#f5f5ed","intensity":16,"x":-0.48,"z":-0.38,"aimX":0.65},
+            "corner_west":{"color":"#ffd3a2","intensity":5.6},
+            "corner_south":{"color":"#abcff2","intensity":8.8},
+            "access":{"color":"#ffe3c0","intensity":13,"aimZ":-0.72}
+          }},
+          "accents":{"terminal":{"color":"#93c8ec","intensity":1.62}},
+          "exposure":1.09
+        },
+        "enclosedRooms":["loc_medbay","loc_security_post","loc_korda_service"],
+        "enclosed":{"key":{"angle":57,"penumbra":0.76},"strips":{"lowerGain":0.36,"lightScale":0.21},"warm":{"overrides":{"workbench":{"color":"#cee4f3","angle":1.02}}}}
+      },
       "palette": {
         "metal": "#6f747c",
         "panel": "#4a4f57",
@@ -40,6 +60,25 @@
     },
     "cocoon": {
       "name": "Кокон",
+      "visual": {
+        "finish":"cocoon",
+        "light":{
+          "ambient":{"color":"#ded9cf","intensity":0.26},
+          "hemi":{"sky":"#d8e5ee","ground":"#b7a99a","intensity":0.78},
+          "key":{"color":"#ffe6cc","intensity":1.94,"angle":51,"azimuth":-52,"penumbra":0.82},
+          "strips":{"color":"#eee8dc","intensity":0.64,"lowerGain":0.54,"lightScale":0.24,"insetM":0.38,"sides":["n","e"]},
+          "warm":{"overrides":{
+            "workbench":{"color":"#ffdbb3","intensity":12.7,"x":-0.49,"z":-0.35,"angle":1.07,"penumbra":0.87},
+            "corner_west":{"color":"#ffd4ac","intensity":5.4,"drop":1.42},
+            "corner_south":{"color":"#cce4f1","intensity":8.4,"x":0.48,"z":0.22},
+            "access":{"color":"#f4f1e8","intensity":14,"aimZ":-0.84,"angle":0.96,"penumbra":0.8}
+          }},
+          "accents":{"terminal":{"color":"#b9d8e4","intensity":1.14}},
+          "exposure":1.04
+        },
+        "enclosedRooms":["loc_cocoon_workers","loc_cocoon_sector_z","loc_cocoon_cantina","loc_cocoon_water"],
+        "enclosed":{"key":{"angle":61,"penumbra":0.91},"strips":{"color":"#ffebd0","lowerGain":0.34,"lightScale":0.18},"warm":{"overrides":{"workbench":{"x":-0.62,"drop":0.62,"intensity":10.4},"corner_west":{"drop":1.8,"intensity":3.9},"access":{"color":"#e3eef2","intensity":10.8}}}}
+      },
       "style": "обжитой жилой модуль: ткань, личные вещи, теплый свет, следы быта",
       "palette": {
         "metal": "#7a6f63",
@@ -51,6 +90,18 @@
     },
     "iron": {
       "name": "Железо",
+      "visual": {
+        "finish":"iron",
+        "light":{
+          "ambient":{"color":"#b6b5b3","intensity":0.16},
+          "hemi":{"sky":"#b9cfdb","ground":"#9c8271","intensity":0.81},
+          "key":{"color":"#f8e0bd","intensity":2.85,"angle":39,"azimuth":-118,"penumbra":0.43},
+          "strips":{"color":"#e5ddc7","intensity":0.74,"lowerGain":0.44,"lightScale":0.26,"insetM":0.22,"sides":["w","s"]},
+          "warm":{"overrides":{"workbench":{"color":"#c3dce5","intensity":19,"angle":0.74},"corner_west":{"color":"#f6af72","intensity":7},"corner_south":{"color":"#e1dccd","intensity":6.1},"access":{"color":"#ffcb8c","intensity":13}}},
+          "exposure":1.07
+        },
+        "enclosed":{"key":{"angle":54,"penumbra":0.62},"strips":{"lightScale":0.19},"warm":{"overrides":{"workbench":{"intensity":14,"angle":0.89}}}}
+      },
       "style": "промышленный модуль: грязь, ржавчина, предупредительные полосы, тяжелый металл",
       "palette": {
         "metal": "#5f5a55",
@@ -62,7 +113,21 @@
     },
     "heart": {
       "name": "Сердце",
-      "style": "энергетика: кабели, предупреждающие полосы, гудящие узлы, синеватый холодный свет с янтарными акцентами",
+      "style": "Открытая общественная палуба, холодный рабочий свет, ясная инженерная разметка, янтарные предупреждения",
+      "visual": {
+        "finish":"heart",
+        "light":{
+          "ambient":{"color":"#cbd6de","intensity":0.24},
+          "hemi":{"sky":"#d7e7f7","ground":"#939fa4","intensity":0.96},
+          "key":{"color":"#f2f7fc","intensity":2.35,"angle":55,"azimuth":35,"penumbra":0.68},
+          "strips":{"color":"#cbe4f6","intensity":0.9,"lowerGain":0.48,"lightScale":0.32,"insetM":0.32,"sides":["n","s"]},
+          "warm":{"overrides":{"workbench":{"color":"#d5ecfa","intensity":15,"angle":1.03},"corner_west":{"color":"#c4dbe6","intensity":6},"corner_south":{"color":"#f1f3ee","intensity":9},"access":{"color":"#e5f1fd","intensity":16,"aimZ":-0.7}}},
+          "accents":{"terminal":{"color":"#b5d9f2","intensity":1.58},"alarm":{"color":"#ffc365","intensity":0.86}},
+          "exposure":1.02
+        },
+        "enclosedRooms":["loc_heart_admin","loc_heart_comms"],
+        "enclosed":{"key":{"angle":62,"penumbra":0.81},"strips":{"lightScale":0.21,"lowerGain":0.32},"warm":{"overrides":{"workbench":{"color":"#edf4f9","angle":0.86},"access":{"intensity":12.6}}}}
+      },
       "palette": {
         "metal": "#666d75",
         "panel": "#3d434b",
@@ -73,23 +138,48 @@
     },
     "root": {
       "name": "Корень",
-      "style": "гидропоника: пар, зелень, вода в лотках, теплый рассеянный свет",
+      "style": "Грибная ферма, влажный настил, матовые моющиеся панели, мягкий рассеянный свет",
+      "visual": {
+        "finish":"root",
+        "light":{
+          "ambient":{"color":"#d5cec2","intensity":0.24},
+          "hemi":{"sky":"#e3e6df","ground":"#aa9583","intensity":0.82},
+          "key":{"color":"#f6e9d2","intensity":2.08,"angle":63,"azimuth":-32,"penumbra":0.88},
+          "strips":{"color":"#e9dac7","intensity":0.61,"lowerGain":0.42,"lightScale":0.23,"insetM":0.31,"sides":["e","w"]},
+          "warm":{"overrides":{"workbench":{"color":"#ffdfbd","intensity":11,"angle":1.11},"corner_west":{"color":"#e0c8b3","intensity":5.2},"corner_south":{"color":"#c4d7df","intensity":7.1},"access":{"color":"#ecebdc","intensity":12}}},
+          "exposure":1.06
+        },
+        "enclosed":{"key":{"angle":69,"penumbra":0.93},"strips":{"lightScale":0.17},"warm":{"overrides":{"workbench":{"intensity":8.6}}}}
+      },
       "palette": {
-        "metal": "#6b7568",
-        "panel": "#48524a",
-        "accent": "#3dff9e",
-        "light": "#e6ffd8",
+        "metal": "#77736c",
+        "panel": "#544e49",
+        "accent": "#bf9f76",
+        "light": "#eee5cf",
         "grime": "#2c332c"
       }
     },
     "ten": {
       "name": "Тень",
-      "style": "заброшенный модуль: пыль, аварийный красный свет, темные углы, повреждения",
+      "style": "Действующие корпоративные лаборатории и КПП, закрытые помещения, точечный рабочий свет",
+      "visual": {
+        "finish":"ten",
+        "light":{
+          "ambient":{"color":"#c2cbd3","intensity":0.18},
+          "hemi":{"sky":"#cbd9e7","ground":"#9298a4","intensity":0.78},
+          "key":{"color":"#e9f0f8","intensity":2.33,"angle":58,"azimuth":142,"penumbra":0.64},
+          "strips":{"color":"#c9d4ed","intensity":0.66,"lowerGain":0.29,"lightScale":0.21,"insetM":0.46,"sides":["n","e"]},
+          "warm":{"overrides":{"workbench":{"color":"#f0f6ff","intensity":19,"angle":0.72},"corner_west":{"color":"#c4cce0","intensity":4.1},"corner_south":{"color":"#bfd3e6","intensity":6.3},"access":{"color":"#edeae3","intensity":14.2,"angle":0.76}}},
+          "accents":{"terminal":{"color":"#c6d5f0","intensity":1.26}},
+          "exposure":1.04
+        },
+        "enclosed":{"key":{"angle":68,"penumbra":0.75},"strips":{"lightScale":0.16,"lowerGain":0.22},"warm":{"overrides":{"workbench":{"intensity":15,"angle":0.81}}}}
+      },
       "palette": {
         "metal": "#4a4a4e",
         "panel": "#333336",
-        "accent": "#ff4757",
-        "light": "#ff9b9b",
+        "accent": "#92abc9",
+        "light": "#dce8f8",
         "grime": "#1e1e21"
       }
     }

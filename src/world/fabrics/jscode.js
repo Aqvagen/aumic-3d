@@ -218,7 +218,23 @@ function normalize(result) {
    до сборки пути из данных — никаких «../» в адрес попасть не может. */
 const CODE_FILE_NAME = /^[A-Za-z0-9_-]+$/;
 
+// Public player builds resolve code from the shipped package, including a
+// nested static host path. The editor and co-op retain the live server path.
+function publicPlayerDemo() {
+  try {
+    const q = new URLSearchParams(location.search);
+    return q.has('demo') && !q.has('dev') && !q.has('coop');
+  } catch (_) { return false; }
+}
+
 async function fetchCode(name) {
+  if (publicPlayerDemo()) {
+    if (!CODE_FILE_NAME.test(name)) throw new Error('недопустимое имя файла кода');
+    const file = new URL('../../../assets/props-code/' + name + '.js', import.meta.url);
+    const res = await fetch(file.href);
+    if (!res.ok) throw new Error('текст кода не прочитан: ' + file.pathname + ' → HTTP ' + res.status);
+    return res.text();
+  }
   const url = CODE_API + '?id=' + encodeURIComponent(name);
   let apiError;
   try {

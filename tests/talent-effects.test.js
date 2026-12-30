@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {talentCheckBonus,consumableHealing,talentTradeRates,talentTradePrice,droneTalentCost,droneTalentCooldown} from '../src/core/talent-effects.js';
+test('talent checks apply no more than +1 in matching contexts',()=>{assert.equal(talentCheckBonus(['service','etiquette'],'tech','dialogue'),1);assert.equal(talentCheckBonus(['service'],'tech','combat'),0);assert.equal(talentCheckBonus(['etiquette'],'charisma','dialogue'),1);assert.equal(talentCheckBonus(['etiquette'],'charisma','outOfCombat'),0);});
+test('sanitary rounds bonus upwards',()=>{assert.equal(consumableHealing({talents:['sanitary']},5),7);assert.equal(consumableHealing({talents:[]},5),5);});
+test('trade discounts do not stack, strongest rank wins',()=>{assert.deepEqual(talentTradeRates(['local_rate','contract','supply']),{buyDiscount:.15,sellBonus:.15});assert.equal(talentTradePrice(['local_rate','contract'],100,'buy'),90);assert.equal(talentTradePrice(['supply'],100,'sell'),115);});
+test('drone talent leaves adrenaline free and protects one-use cooldown',()=>{assert.equal(droneTalentCost(['drone2'],0),0);assert.equal(droneTalentCost(['drone2'],1),1);assert.equal(droneTalentCost(['drone2'],3),2);assert.equal(droneTalentCooldown(['drone1'],3),2);assert.equal(droneTalentCooldown(['drone1'],1),1);assert.equal(droneTalentCooldown(['drone1'],0),0);assert.equal(droneTalentCooldown(['drone1'],3,true),3);});

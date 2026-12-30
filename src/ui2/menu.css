@@ -1,5 +1,5 @@
 /* =========================================================
-   ui2 · главное меню — 1:1 по 2D-донору (2d/css/title.css).
+   ui2 · главное меню — постер и навигация R-7.
    Сцена, постер и атмосфера — общая база слоя (tokens.css).
    ========================================================= */
 
@@ -11,7 +11,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: calc(var(--pad) * .55) var(--pad) calc(var(--pad) * .6);
-  pointer-events: none;
+  overflow:auto;overscroll-behavior:contain;pointer-events:auto;gap:18px;
   animation: titleIn .9s var(--ease);
 }
 @keyframes titleIn {from { opacity: 0; transform: translateY(8px);
@@ -49,11 +49,11 @@ to { opacity: 1; transform: none;
 .ui2 .status__clock { color: rgba(233, 241, 250, .55);
 }
 .ui2 .title-main {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(20px, 3.6vh, 38px);
+  gap: clamp(12px, 2.6vh, 30px);
   max-width: min(660px, 54vw);
   pointer-events: auto;
 }
@@ -87,120 +87,38 @@ to { opacity: 1; transform: none;
   line-height: 1.65;
   color: rgba(214, 232, 248, .78);
 }
-.ui2 .title__sub em { font-style: normal; display: block; margin-top: 3px; color: rgba(160, 195, 225, .48);
+.ui2 .title__sub em { font-style: normal; display: block; margin-top: 3px; color: #a2bacd;
 }
-.ui2 .title-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  width: min(430px, 100%);
+/* Один ряд навигации на постере и в паузе. Цифры сохраняют место при смене основного действия. */
+.ui2--menu .title-menu, #pause2d .p2d-nav {
+  display:grid; gap:3px; min-width:0;
 }
-.ui2 .tbtn {
-  position: relative;
-  display: grid;
-  grid-template-columns: 32px 1fr auto;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 20px 12px 14px;
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: linear-gradient(90deg, rgba(12, 24, 40, .52) 0%, rgba(12, 24, 40, .1) 62%, rgba(12, 24, 40, 0) 100%);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
-  transition: transform .45s var(--ease), border-color .35s ease, background .35s ease;
+.ui2--menu .title-menu { width:min(476px,100%); }
+:is(.ui2--menu,#pause2d) .tbtn {
+  display:grid; grid-template-columns:26px minmax(0,1fr) 22px; align-items:center;
+  gap:12px; min-height:66px; padding:11px 18px 11px 16px;
+  color:#edf4fa; font-family:var(--font-ui); text-align:left; cursor:pointer;
+  border:0; border-left:2px solid #465c6d;
+  background:linear-gradient(100deg,rgba(21,34,46,.94),rgba(12,23,34,.60) 78%,rgba(10,19,29,.36));
+  transition:background-color .16s,border-color .16s;
 }
-.ui2 .tbtn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 22%, rgba(140, 220, 255, .16) 46%, transparent 70%);
-  transform: translateX(-130%);
-  transition: transform .85s var(--ease);
+:is(.ui2--menu,#pause2d) .tbtn__idx { font:12px var(--font-mono);color:#91aabb }
+:is(.ui2--menu,#pause2d) .tbtn__txt { display:grid;gap:4px;overflow-wrap:anywhere }
+:is(.ui2--menu,#pause2d) .tbtn__label {
+  font-size:clamp(15px,1.1vw,17px);font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;
 }
-.ui2 .tbtn::after {
-  content: "";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 2px;
-  background: var(--amber);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform .4s var(--ease);
+:is(.ui2--menu,#pause2d) .tbtn__hint { font-size:13px;line-height:1.35;letter-spacing:.015em;color:#b2c6d6 }
+:is(.ui2--menu,#pause2d) .tbtn__edge { height:1px;width:10px;justify-self:end;background:#637d92 }
+:is(.ui2--menu,#pause2d) .tbtn--primary {
+  color:#ffca81;border-left-color:var(--amber);
+  background:linear-gradient(100deg,rgba(67,49,30,.94),rgba(27,29,32,.82) 80%,rgba(12,23,34,.48));
 }
-.ui2 .tbtn > * { position: relative; z-index: 1;
-}
-.ui2 .tbtn:hover, .ui2 .tbtn:focus-visible {
-  outline: none;
-  transform: translateX(9px);
-  border-left-color: var(--amber);
-  background: linear-gradient(90deg, rgba(34, 56, 82, .68) 0%, rgba(22, 42, 66, .22) 62%, rgba(12, 24, 40, 0) 100%);
-}
-.ui2 .tbtn:hover::before, .ui2 .tbtn:focus-visible::before { transform: translateX(130%);
-}
-.ui2 .tbtn:hover::after, .ui2 .tbtn:focus-visible::after { transform: scaleY(1);
-}
-.ui2 .tbtn__idx {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: .12em;
-  color: rgba(150, 200, 240, .42);
-  transition: color .3s;
-}
-.ui2 .tbtn:hover .tbtn__idx { color: var(--amber-soft);
-}
-.ui2 .tbtn__txt { display: grid; gap: 3px; min-width: 0;
-}
-.ui2 .tbtn__label {
-  font-size: clamp(14px, 1.1vw, 16px);
-  font-weight: 600;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: rgba(236, 244, 252, .92);
-  transition: letter-spacing .45s var(--ease), color .3s;
-}
-.ui2 .tbtn:hover .tbtn__label { letter-spacing: .235em;
-}
-.ui2 .tbtn__hint {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: .06em;
-  color: rgba(150, 190, 230, .4);
-  transition: color .3s;
-}
-.ui2 .tbtn:hover .tbtn__hint { color: rgba(170, 210, 245, .62);
-}
-.ui2 .tbtn__edge {
-  width: 18px;
-  height: 1px;
-  background: rgba(140, 200, 255, .2);
-  transition: width .45s ease, background .3s ease;
-}
-.ui2 .tbtn:hover .tbtn__edge { width: 34px; background: var(--amber);
-}
-.ui2 .tbtn--primary .tbtn__label { color: var(--amber);
-}
-.ui2 .tbtn--primary {
-  border-left-color: rgba(255, 180, 87, .5);
-  background: linear-gradient(90deg, rgba(38, 32, 26, .64) 0%, rgba(24, 26, 34, .2) 62%, transparent 100%);
-}
-.ui2 .tbtn--primary::after { transform: scaleY(1);
-}
-.ui2 .tbtn--ghost .tbtn__label { color: rgba(200, 216, 234, .55); font-weight: 400;
-}
-.ui2 .tbtn[disabled] { opacity: .34; cursor: not-allowed;
-}
-.ui2 .tbtn[disabled]:hover { transform: none; border-left-color: var(--line);
-}
-.ui2 .tbtn[disabled]:hover::before { transform: translateX(-130%);
-}
-.ui2 .tbtn[disabled]:hover::after { transform: scaleY(0);
-}
-.ui2 .tbtn[disabled]:hover .tbtn__label { letter-spacing: .18em;
-}
+:is(.ui2--menu,#pause2d) .tbtn--primary .tbtn__idx { color:inherit }
+:is(.ui2--menu,#pause2d) .tbtn--ghost { margin-top:6px;color:#c7d6e3 }
+:is(.ui2--menu,#pause2d) .tbtn:disabled { opacity:.64;cursor:default }
+:is(.ui2--menu,#pause2d) .tbtn:enabled:is(:hover,:focus-visible) { background-color:#344e64;border-left-color:var(--amber) }
+:is(.ui2--menu,#pause2d) .tbtn:enabled:is(:hover,:focus-visible) .tbtn__edge { width:100%;background:var(--amber) }
+.ui2--menu .tbtn:focus-visible { outline:2px solid #efb970;outline-offset:-2px }
 .ui2 .title-side {
   position: absolute;
   right: var(--pad);
@@ -235,7 +153,7 @@ to { opacity: 1; transform: none;
 }
 .ui2 .tread div { display: grid; gap: 3px;
 }
-.ui2 .tread dt { font-size: 9px; letter-spacing: .26em; color: rgba(150, 190, 230, .42);
+.ui2 .tread dt { font-size: 9px; letter-spacing: .26em; color: #9cafc0;
 }
 .ui2 .tread dd {
   margin: 0;
@@ -328,7 +246,7 @@ to { opacity: 1; transform: none;
   font-size: 9.5px;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: rgba(150, 190, 230, .42);
+  color: #9cafc0;
 }
 .ui2 .title-keys { display: flex; gap: 18px;
 }
@@ -367,4 +285,17 @@ to { opacity: 1; transform: none;
 
 }
 
-@media (max-width: 480px) { .status__clock { display: none; } }
+@media (max-width: 540px) {
+  .ui2--menu .status__clock, .ui2--menu .brand__sep, .ui2--menu .brand__sub { display:none }
+  .ui2--menu .title-top { letter-spacing:.09em;gap:8px;flex-wrap:wrap }
+  .ui2--menu .title__b { font-size:min(10.7vw,48px) }
+  .ui2--menu .title-layer { padding:max(18px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)) }
+  :is(.ui2--menu,#pause2d) .tbtn { grid-template-columns:20px minmax(0,1fr) 12px;gap:8px;padding:10px }
+}
+@media (max-height: 720px) {
+  .ui2--menu .title-layer { gap:10px;padding-block:12px }
+  .ui2--menu .title-main { gap:10px }
+  .ui2--menu .title__b { font-size:min(10vw,54px) }
+  .ui2--menu .title-side, .ui2--menu .markers { display:none }
+  :is(.ui2--menu,#pause2d) .tbtn { min-height:54px;padding-block:8px }
+}

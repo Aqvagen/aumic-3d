@@ -2,38 +2,263 @@
   "version": "4.0-lore",
   "saveKey": "echo7_save_v3",
   "settingsKey": "echo7_settings_v3",
-
-  "characterContact": { "widthM": 1.08, "depthM": 0.88, "liftM": 0.009, "opacity": 0.82 },
-
+  "characterContact": {
+    "widthM": 1.08,
+    "depthM": 0.88,
+    "liftM": 0.009,
+    "opacity": 0.82
+  },
   "player": {
-    "name": "НОА МЕРРИК",
+    "name": "\u041d\u041e\u0410 \u041c\u0415\u0420\u0420\u0418\u041a",
     "hero": "noa",
     "access": 1,
-    "hpComment": "здоровье героя — формула из combat.json (hero.hpBase + hero.hpPerBody × тело), здесь его нет; levelup добавляет player.hpPerLevel",
-    "energy": 100,
+    "hpComment": "\u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435 \u0433\u0435\u0440\u043e\u044f \u2014 \u0442\u043e\u043b\u044c\u043a\u043e hero.hpPerBody \u00d7 \u0442\u0435\u043b\u043e \u0438\u0437 combat.json; \u0443\u0440\u043e\u0432\u0435\u043d\u044c \u0431\u0435\u0437 \u043f\u043e\u0432\u044b\u0448\u0435\u043d\u0438\u044f \u0422\u0435\u043b\u0430 \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442 \u043c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u0435 HP",
     "credits": 25,
-    "attrs": { "body": 2, "reflex": 2, "tech": 2, "mind": 2 },
-    "spawn": { "x": 0, "z": 0.8, "location": "loc_main", "facing": 3.14 },
+    "attrs": {
+      "body": 2,
+      "reflex": 2,
+      "tech": 2,
+      "perception": 2,
+      "charisma": 2,
+      "will": 2
+    },
+    "spawn": {
+      "x": 0,
+      "z": -2,
+      "location": "loc_main",
+      "facing": 3.14
+    },
     "xpPerLevel": 100,
-    "hpPerLevel": 10,
-    "startInvComment": "тестовый набор, перед релизом урезать",
+    "startAttributePoints": 2,
+    "startAttributeMax": 4,
+    "startInvComment": "\u0442\u0435\u0441\u0442\u043e\u0432\u044b\u0439 \u043d\u0430\u0431\u043e\u0440, \u043f\u0435\u0440\u0435\u0434 \u0440\u0435\u043b\u0438\u0437\u043e\u043c \u0443\u0440\u0435\u0437\u0430\u0442\u044c",
     "startInv": {
-      "cf_sting": 1, "shock_needler": 1, "pressure_line": 1, "glasshot": 1,
-      "arc_emitter": 1, "ir_lash": 1, "pulse_rifle": 1, "scattergun": 1,
-      "cf_vest": 1, "bio_suit": 1, "riot_vest": 1,
-      "medkit": 10
+      "cf_sting": 1,
+      "shock_needler": 1,
+      "pressure_line": 1,
+      "glasshot": 1,
+      "arc_emitter": 1,
+      "ir_lash": 1,
+      "pulse_rifle": 1,
+      "scattergun": 1,
+      "cf_vest": 1,
+      "bio_suit": 1,
+      "riot_vest": 1,
+      "medkit": 10,
+      "grenade_thermal": 3,
+      "grenade_frag": 3,
+      "grenade_flash": 3,
+      "grenade_paralytic": 3,
+      "thermal_projector": 1,
+      "toxin_projector": 1,
+      "paralyzer": 1,
+      "ak90sp": 1,
+      "suppression_module": 1,
+      "suit_transit": 1,
+      "suit_evam4": 1,
+      "suit_goliath": 1,
+      "layer_foundation": 1,
+      "layer_flex": 1,
+      "layer_stp3": 1,
+      "layer_ap6": 1,
+      "layer_seal": 1,
+      "layer_th9": 1,
+      "layer_lavoisier": 1,
+      "layer_monolith": 1,
+      "layer_bulwark": 1,
+      "layer_faraday": 1,
+      "layer_kepler": 1,
+      "layer_maul": 1,
+      "head_flex": 1,
+      "head_ap": 1,
+      "head_monolith": 1,
+      "head_lavoisier": 1,
+      "head_cf9000": 1,
+      "head_optic7": 1,
+      "head_vmh08": 1,
+      "head_stv3": 1,
+      "head_gtbr04": 1,
+      "head_kepler": 1,
+      "head_maul": 1,
+      "implant_flex": 1,
+      "implant_ap": 1,
+      "implant_monolith": 1,
+      "implant_lavoisier": 1,
+      "implant_n42": 1,
+      "implant_mr3": 1,
+      "implant_k9": 1,
+      "implant_vita6": 1,
+      "implant_nexus": 1,
+      "implant_homeostat": 1,
+      "implant_switch": 1,
+      "implant_kepler": 1,
+      "implant_maul": 1,
+      "belt_flex": 1,
+      "belt_ap": 1,
+      "belt_monolith": 1,
+      "belt_lavoisier": 1,
+      "belt_medb4": 1,
+      "belt_stb8": 1,
+      "belt_utility": 1,
+      "belt_dose2": 1,
+      "belt_gemini": 1,
+      "belt_salvager": 1,
+      "belt_kepler": 1,
+      "belt_maul": 1,
+      "acc_flex_a2": 1,
+      "acc_flex_r2": 1,
+      "acc_ap_a6": 1,
+      "acc_ap_a7": 1,
+      "acc_monolith_a12": 1,
+      "acc_monolith_r12": 1,
+      "acc_lavoisier_a18": 1,
+      "acc_lavoisier_r18": 1,
+      "acc_kepler_a21": 1,
+      "acc_kepler_r21": 1,
+      "acc_maul_a16": 1,
+      "acc_maul_r16": 1,
+      "acc_hemo3": 1,
+      "acc_a117": 1,
+      "acc_lv426": 1,
+      "acc_relay4": 1,
+      "acc_cq47": 1,
+      "acc_pen4": 1,
+      "acc_e84": 1,
+      "acc_phoenix": 1,
+      "acc_gtb_s3": 1,
+      "acc_cf_t04": 1,
+      "acc_los3": 1,
+      "acc_service2": 1,
+      "acc_social4": 1,
+      "acc_fp_k2": 1,
+      "acc_st_e6": 1,
+      "acc_hd_charge3": 1,
+      "grenade_acid": 3,
+      "grenade_smoke": 3,
+      "grenade_emp": 2,
+      "stimulator": 2,
+      "drone_base": 1,
+      "drone_advanced": 1,
+      "drone_ai_mika": 1,
+      "drone_ai_relay": 1,
+      "drone_ai_surveyor": 1,
+      "drone_ai_vanguard": 1,
+      "drone_ai_bastion": 1,
+      "drone_therapy": 1,
+      "drone_stabilize": 1,
+      "drone_overload": 1,
+      "drone_diagnosis": 1,
+      "drone_scout": 1,
+      "drone_track": 1,
+      "drone_reserve": 1,
+      "drone_thermal": 1,
+      "drone_pin": 1,
+      "drone_compensator": 1,
+      "drone_adrenaline": 1,
+      "drone_parallel": 1,
+      "drone_intimidate": 1,
+      "drone_upgrade_kit": 3
     }
   },
-
   "party": {
-    "members": ["noa", "test_mate"],
-    "switchKeys": ["F1", "F2", "F3", "F4"],
-    "followDistance": 2.0,
+    "members": [
+      "noa",
+      "test_mate"
+    ],
+    "baseGear": {
+      "handR": "cf_sting",
+      "body": "cf_vest"
+    },
+    "formation": "fan",
+    "formations": [
+      "fan",
+      "column",
+      "wedge",
+      "circle",
+      "spread"
+    ],
+    "switchKeys": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "followDistance": 2,
     "followSpeed": 4.6,
     "followGap": 0.35,
     "followSpread": 0.55
   },
-
+  "characterMotion": {
+    "axisToleranceRad": 0.002,
+    "walkRate": 0.58,
+    "minRunRate": 0.6,
+    "maxRunRate": 1.9,
+    "transitionSeconds": 0.18,
+    "reviveSeconds": 1.2,
+    "gestureSeconds": 1.1,
+    "useSeconds": 1.15,
+    "turnSeconds": 0.38,
+    "reactionSeconds": 0.42,
+    "meleeSeconds": 0.42,
+    "fallSeconds": 0.95,
+    "workFrequency": 5,
+    "workReach": 0.68,
+    "lift": 1.05,
+    "bend": 0.35,
+    "turn": 0.32,
+    "fall": 1.48,
+    "fallDrop": 0.72,
+    "crouchDrop": 0.24,
+    "sitDrop": 0.4,
+    "clips": {
+      "idle": "idle_anim2",
+      "run": "run_anim2",
+      "rifleRun": "rifle_run",
+      "rifleWalk": "rifle_walk",
+      "stop": "stop_anim2",
+      "walk": "walk",
+      "turnLeft": "turn_left_90",
+      "turnRight": "turn_right_90",
+      "nod": "peace_nod",
+      "sitIn": "peace_sit_in",
+      "sit": "peace_sit_idle",
+      "sitOut": "peace_sit_out",
+      "carry": "peace_briefcase_idle",
+      "melee": "melee_overhead",
+      "meleeCrouch": "melee_overhead",
+      "pistol_idle": "pistol_idle",
+      "melee_idle": "idle",
+      "aim": "aim",
+      "fire": "fire",
+      "fireCrouch": "fire_crouch_good",
+      "hitCrouch": "hit",
+      "deathCrouch": "death_crouch",
+      "deathFall": "death_fall",
+      "deathHeadshot": "death_headshot",
+      "hit": "hit_anim2",
+      "death": "death_anim2",
+      "cover": "cover_idle",
+      "crouch": "crouch_idle",
+      "crouchIn": "crouch_in",
+      "crouchOut": "crouch_out",
+      "grenade": "rifle_grenade",
+      "push": "push_rifle"
+    }
+  },
+  "vonomTransit": {
+    "hallApproach": 1.95,
+    "corridorApproach": 1.1,
+    "spawnLead": 1,
+    "thresholdStride": 0.65,
+    "doorSeconds": 0.65,
+    "shutterTravel": 2.56,
+    "panelTop": 2.51,
+    "panelHalfWidth": 0.87,
+    "panelCenterLimit": 0.625,
+    "followCorridorSeconds": 5,
+    "followMedbaySeconds": 10,
+    "yieldSeconds": 0.45
+  },
   "movement": {
     "run": 4.2,
     "sprintMul": 1.45,
@@ -41,9 +266,6 @@
     "turnRate": 10,
     "arriveDist": 0.3,
     "waypointDist": 0.5,
-    "energyDrain": 0.16,
-    "sprintDrain": 0.45,
-    "energyRegen": 0.3,
     "stepDistance": 1.35,
     "interactRadius": 2.8,
     "isoHeight": 15,
@@ -54,23 +276,29 @@
     "doorArrivalGapMin": 0.4,
     "doorCentreRadius": 0.5
   },
-
   "nav": {
     "cellSize": 0.5
   },
-
   "camera": {
     "minZoom": 1,
     "maxZoom": 4,
-    "minDistance": 4.0,
-    "maxDistance": 30.0,
-    "minPolarDeg": 18.0,
+    "minDistance": 4,
+    "maxDistance": 30,
+    "minPolarDeg": 18,
     "gameFov": 30,
-    "maxPolarDeg": 90.0,
+    "maxPolarDeg": 90,
     "rotateSpeed": 0.5,
     "zoomSpeed": 0.9,
-    "panSpeed": 1.0,
-    "keyPanSpeed": 6.0,
+    "panSpeed": 1,
+    "keyPanSpeed": 6,
+    "panResponse": 15,
+    "panBrake": 21,
+    "panEdgeMeters": 1.15,
+    "wideTiltDeg": 42,
+    "detailTiltDeg": 25,
+    "cursorWeight": 0.35,
+    "cursorMaxMeters": 0.72,
+    "predictionResponse": 12,
     "wheelStep": 0.15,
     "wheelPixels": 110,
     "wheelLines": 3,
@@ -80,17 +308,45 @@
     "returnSeconds": 0.36,
     "followHeight": 1.35,
     "interactionBottomPx": 180,
-    "battleFrame": { "width": 0.79, "height": 0.61, "actorHeight": 2.1, "margin": 0.75 },
-    "cutaway": { "edgeTolerance": 0.32, "keepHeight": 0.21, "revealMargin": 0.035 },
-    "dampingFactor": 0.0,
-    "keyRotateDeg": 30.0,
+    "battleFrame": {
+      "width": 0.79,
+      "height": 0.61,
+      "actorHeight": 2.1,
+      "margin": 0.75
+    },
+    "cutaway": {
+      "edgeTolerance": 0.32,
+      "keepHeight": 0.21,
+      "revealMargin": 0.035,
+      "equipmentHeight": 1.15,
+      "equipmentSightHeight": 0.52
+    },
+    "dampingFactor": 0,
+    "keyRotateDeg": 30,
     "keyRotateSeconds": 0.26,
     "touchRotateDegPerPx": 0.25,
-    "touchPanSlopPx": 4.0,
-    "aimOffset": { "x": -8, "y": 11, "z": 15 },
-    "aimZoom": 1.82
+    "touchPanSlopPx": 4,
+    "aimOffset": {
+      "x": -8,
+      "y": 11,
+      "z": 15
+    },
+    "aimZoom": 1.82,
+    "critShot": {
+      "_comment": "\u043a\u0438\u043d\u043e\u043a\u0430\u0434\u0440 \u043a\u0440\u0438\u0442\u0430 \u0432 \u043e\u0431\u044b\u0447\u043d\u043e\u043c \u0445\u043e\u0434\u0443 (src/engine/camera.js, src/engine.js): \u0432\u0445\u043e\u0434/\u043f\u043e\u043b\u0451\u0442/\u0443\u0434\u0430\u0440/\u0432\u043e\u0437\u0432\u0440\u0430\u0442 \u2014 \u043c\u0441; fov \u2014 \u0443\u0433\u043e\u043b \u043f\u0435\u0440\u0441\u043f\u0435\u043a\u0442\u0438\u0432\u044b \u043a\u0430\u0434\u0440\u0430, \u0433\u0440\u0430\u0434\u0443\u0441\u044b; distance/height/side \u2014 \u043e\u0442\u0441\u0442\u0443\u043f\u044b \u043e\u0442 \u0441\u0435\u0440\u0435\u0434\u0438\u043d\u044b \u043e\u0441\u0438 \u0441\u0442\u0440\u0435\u043b\u043e\u043a, \u043c; slowMo \u2014 \u0434\u043e\u043b\u044f \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u043c\u0438\u0440\u0430 \u043d\u0430 \u043f\u043e\u043b\u0451\u0442\u0435; shakeM \u2014 \u0442\u0440\u044f\u0441\u043a\u0430 \u043f\u0440\u0438 \u0443\u0434\u0430\u0440\u0435, \u043c; barH \u2014 \u0432\u044b\u0441\u043e\u0442\u0430 \u043a\u0438\u043d\u043e-\u043f\u043e\u043b\u043e\u0441, px",
+      "enterMs": 600,
+      "flightMs": 1100,
+      "impactMs": 750,
+      "returnMs": 550,
+      "fov": 34,
+      "distance": 6.2,
+      "height": 1.9,
+      "side": 2.4,
+      "slowMo": 0.35,
+      "shakeM": 0.05,
+      "barH": 64
+    }
   },
-
   "marker": {
     "radius": 0.35,
     "color": "#37e6ff",
@@ -99,10 +355,9 @@
     "segments": 48,
     "opacity": 0.85,
     "lift": 0.03,
-    "pulseSpeed": 3.0,
+    "pulseSpeed": 3,
     "pulseScale": 0.12
   },
-
   "coop": {
     "sendMs": 100,
     "reconnectMs": 2000,
@@ -110,25 +365,77 @@
     "lerp": 10,
     "moveEps": 0.35
   },
-
   "dev": {
-    "_comment": "debounceMs — пауза перед разбором пачки правок (?dev). perfWindowMs — окно отладочного замера window.__PERF__ (src/engine.js).",
+    "_comment": "debounceMs \u2014 \u043f\u0430\u0443\u0437\u0430 \u043f\u0435\u0440\u0435\u0434 \u0440\u0430\u0437\u0431\u043e\u0440\u043e\u043c \u043f\u0430\u0447\u043a\u0438 \u043f\u0440\u0430\u0432\u043e\u043a (?dev). perfWindowMs \u2014 \u043e\u043a\u043d\u043e \u043e\u0442\u043b\u0430\u0434\u043e\u0447\u043d\u043e\u0433\u043e \u0437\u0430\u043c\u0435\u0440\u0430 window.__PERF__ (src/engine.js).",
     "debounceMs": 250,
     "perfWindowMs": 1000
   },
-
   "graphics": {
-    "_comment": "extraLights убран из всех трёх профилей как неработающий ключ: дополнительных источников света по профилю в коде нет — свет комнаты целиком ставит src/world/lighting3.js. shadow — размер карты теней (0 / 1024 / 2048): верхний предел, реальный размер источника = min(профиль, lighting.json); 0 — тени выключены полностью.",
+    "startupWaitMs": 1500,
+    "_comment": "extraLights \u0443\u0431\u0440\u0430\u043d \u0438\u0437 \u0432\u0441\u0435\u0445 \u0442\u0440\u0451\u0445 \u043f\u0440\u043e\u0444\u0438\u043b\u0435\u0439 \u043a\u0430\u043a \u043d\u0435\u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0449\u0438\u0439 \u043a\u043b\u044e\u0447: \u0434\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0445 \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u043e\u0432 \u0441\u0432\u0435\u0442\u0430 \u043f\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044e \u0432 \u043a\u043e\u0434\u0435 \u043d\u0435\u0442 \u2014 \u0441\u0432\u0435\u0442 \u043a\u043e\u043c\u043d\u0430\u0442\u044b \u0446\u0435\u043b\u0438\u043a\u043e\u043c \u0441\u0442\u0430\u0432\u0438\u0442 src/world/lighting3.js. shadow \u2014 \u0440\u0430\u0437\u043c\u0435\u0440 \u043a\u0430\u0440\u0442\u044b \u0442\u0435\u043d\u0435\u0439 (0 / 1024 / 2048): \u0432\u0435\u0440\u0445\u043d\u0438\u0439 \u043f\u0440\u0435\u0434\u0435\u043b, \u0440\u0435\u0430\u043b\u044c\u043d\u044b\u0439 \u0440\u0430\u0437\u043c\u0435\u0440 \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0430 = min(\u043f\u0440\u043e\u0444\u0438\u043b\u044c, lighting.json); 0 \u2014 \u0442\u0435\u043d\u0438 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e.",
     "exposure": {
-      "_comment": "Рабочая экспозиция (renderer.toneMappingExposure), когда у комнаты своего exposure нет: главное значение — комнаты, assets/data/lighting.json → rooms.<id>.exposure. Им же закрывается фоторежим — на выходе возвращается значение комнаты, а не константа.",
+      "_comment": "\u0420\u0430\u0431\u043e\u0447\u0430\u044f \u044d\u043a\u0441\u043f\u043e\u0437\u0438\u0446\u0438\u044f (renderer.toneMappingExposure), \u043a\u043e\u0433\u0434\u0430 \u0443 \u043a\u043e\u043c\u043d\u0430\u0442\u044b \u0441\u0432\u043e\u0435\u0433\u043e exposure \u043d\u0435\u0442: \u0433\u043b\u0430\u0432\u043d\u043e\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u2014 \u043a\u043e\u043c\u043d\u0430\u0442\u044b, assets/data/lighting.json \u2192 rooms.<id>.exposure. \u0418\u043c \u0436\u0435 \u0437\u0430\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0444\u043e\u0442\u043e\u0440\u0435\u0436\u0438\u043c \u2014 \u043d\u0430 \u0432\u044b\u0445\u043e\u0434\u0435 \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044f \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u043a\u043e\u043c\u043d\u0430\u0442\u044b, \u0430 \u043d\u0435 \u043a\u043e\u043d\u0441\u0442\u0430\u043d\u0442\u0430.",
       "default": 1.2
     },
     "postfx": {
-      "_comment": "Постобработка кадра: ShaderPass между bloom и OutputPass (src/engine.js) — виньетка, зерно, цветовой баланс. Считается в линейном HDR до ACES. CSS-слои .fx-vignette/.fx-grain сняты: эффект один. bloom.threshold/radius — тем же проходом; сила bloom — ползунок config.defaults.bloom, дешевизна на слабом профиле — graphics.<профиль>.bloom (доля разрешения, 0 — bloom выключен).",
+      "crossStudy": {
+        "room": "loc_main",
+        "fixtureScale": {"north": 0.47, "workbench": 0.62, "aisle": 0.78},
+        "pools": [
+          {"id":"reader","from":[-0.54,2.515,-5.57],"to":[0.66,0,-3.24],"color":"#ffb45f","power":54,"reach":5.7,"angle":0.64,"soft":0.72,"shadow":0},
+          {"id":"staff","from":[0.58,2.51,-5.64],"to":[-0.12,1.22,-6.36],"color":"#ffddaa","power":10.5,"reach":3.2,"angle":0.73,"soft":0.81,"shadow":0},
+          {"id":"rim","from":[2.14,2.78,-4.62],"to":[-0.65,0,-1.84],"color":"#afe0ff","power":32,"reach":6.2,"angle":0.61,"soft":0.76,"shadow":2048},
+          {"id":"fascia","from":[-1.15,2.21,-5.14],"to":[0.47,0.64,-5.03],"color":"#ffc484","power":9.6,"reach":3.2,"angle":0.72,"soft":0.91,"shadow":0}
+        ],
+        "shadowBias": -0.00014,
+        "normalBias": 0.008,
+        "ambient": [0.58,0.65,0.76],
+        "gi": { "origin":[-3,0,-8], "size":[6,3.5,7.5], "grid":[25,15,31], "gain":1.0, "stepM":0.32 },
+        "supersample": 2
+      },
+      "effects": {
+        "default": "baseline",
+        "presets": {
+          "baseline": {},
+          "high": { "ssr": 1, "volumetrics": 1, "taa": 1, "anisotropy": 1, "pom": 1 },
+          "ultra": { "ssr": 2, "volumetrics": 2, "taa": 2, "anisotropy": 2, "pom": 2 },
+          "ultra2": { "ssr": 2, "volumetrics": 2, "taa": 2, "anisotropy": 2, "pom": 2,
+            "ssgi": 2, "gtao": 2, "pcss": 2, "roughSSR": 2, "surfaceDetail": 2 }
+        },
+        "levels": {
+          "ssgi": [{"slices": 4, "steps": 8, "radiusM": 1.25, "gain": 0.62}, {"slices": 8, "steps": 14, "radiusM": 2.25, "gain": 0.88}],
+          "gtao": [{"slices": 4, "steps": 6, "radiusM": 0.48, "strength": 0.78}, {"slices": 8, "steps": 12, "radiusM": 0.78, "strength": 0.87}],
+          "pcss": [{"search": 12, "filter": 20, "angularRadius": 0.038}, {"search": 24, "filter": 48, "angularRadius": 0.052}],
+          "roughSSR": [{"taps": 16, "spread": 0.37}, {"taps": 40, "spread": 0.54}],
+          "surfaceDetail": [{"coating": 0.44, "grain": 0.38}, {"coating": 0.78, "grain": 0.72}],
+          "ssr": [{"steps": 40, "refine": 4}, {"steps": 88, "refine": 6}],
+          "volumetrics": [{"steps": 16}, {"steps": 36}],
+          "taa": [{"samples": 4, "history": 0.72}, {"samples": 8, "history": 0.86}],
+          "anisotropy": [8, 16],
+          "pom": [12, 28],
+          "dof": [{"radius": 3, "taps": 12}, {"radius": 6, "taps": 28}],
+          "motionBlur": [{"shutter": 0.18, "taps": 5}, {"shutter": 0.35, "taps": 11}],
+          "aberration": [0.35, 0.70],
+          "grain": [0.55, 1],
+          "vignette": [0.65, 1]
+        },
+        "reflection": { "rangeM": 5.5, "thicknessM": 0.095, "blend": 0.72 },
+        "volume": { "rangeM": 8, "scatter": 1.25 },
+        "lens": { "focusBandM": 1.35, "falloffM": 4.5, "motionLimitPx": 10 }
+      },
+      "_comment": "\u041f\u043e\u0441\u0442\u043e\u0431\u0440\u0430\u0431\u043e\u0442\u043a\u0430 \u043a\u0430\u0434\u0440\u0430: ShaderPass \u043c\u0435\u0436\u0434\u0443 bloom \u0438 OutputPass (src/engine.js) \u2014 \u0432\u0438\u043d\u044c\u0435\u0442\u043a\u0430, \u0437\u0435\u0440\u043d\u043e, \u0446\u0432\u0435\u0442\u043e\u0432\u043e\u0439 \u0431\u0430\u043b\u0430\u043d\u0441. \u0421\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0432 \u043b\u0438\u043d\u0435\u0439\u043d\u043e\u043c HDR \u0434\u043e ACES. CSS-\u0441\u043b\u043e\u0438 .fx-vignette/.fx-grain \u0441\u043d\u044f\u0442\u044b: \u044d\u0444\u0444\u0435\u043a\u0442 \u043e\u0434\u0438\u043d. bloom.threshold/radius \u2014 \u0442\u0435\u043c \u0436\u0435 \u043f\u0440\u043e\u0445\u043e\u0434\u043e\u043c; \u0441\u0438\u043b\u0430 bloom \u2014 \u043f\u043e\u043b\u0437\u0443\u043d\u043e\u043a config.defaults.bloom, \u0434\u0435\u0448\u0435\u0432\u0438\u0437\u043d\u0430 \u043d\u0430 \u0441\u043b\u0430\u0431\u043e\u043c \u043f\u0440\u043e\u0444\u0438\u043b\u0435 \u2014 graphics.<\u043f\u0440\u043e\u0444\u0438\u043b\u044c>.bloom (\u0434\u043e\u043b\u044f \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u044f, 0 \u2014 bloom \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d).",
       "vignette": 0.16,
       "grain": 0.024,
-      "lift": { "r": 0.0005, "g": 0.0015, "b": 0.003 },
-      "gain": { "r": 1.01, "g": 1.0, "b": 0.99 },
+      "lift": {
+        "r": 0.0005,
+        "g": 0.0015,
+        "b": 0.003
+      },
+      "gain": {
+        "r": 1.01,
+        "g": 1,
+        "b": 0.99
+      },
       "saturation": 1.045,
       "contact": 0.51,
       "aoRadius": 0.38,
@@ -136,18 +443,79 @@
       "scatter": 0.014,
       "fxaaContrast": 0.135,
       "fogColor": "#0a1018",
-      "bloom": { "radius": 0.33, "threshold": 1.08 }
+      "bloom": {
+        "radius": 0.33,
+        "threshold": 1.08
+      }
     },
-    "potato": { "pr": 0.75, "shadow": 0, "every": 999, "bloom": 0, "dust": 60, "stars": 500, "ships": 2, "fxaa": false },
-    "opt": { "pr": 1.25, "shadow": 1024, "every": 3, "bloom": 0.5, "dust": 140, "stars": 900, "ships": 3, "fxaa": true, "ao": 0.5, "air": 1 },
-    "max": { "pr": 2, "shadow": 2048, "every": 2, "bloom": 0.75, "dust": 260, "stars": 1500, "ships": 5, "fxaa": true, "ao": 1, "air": 2 },
+    "potato": {
+      "pr": 0.75,
+      "shadow": 0,
+      "every": 999,
+      "bloom": 0,
+      "dust": 60,
+      "stars": 500,
+      "ships": 2,
+      "fxaa": false
+    },
+    "opt": {
+      "pr": 1.25,
+      "shadow": 1024,
+      "every": 3,
+      "bloom": 0.5,
+      "dust": 140,
+      "stars": 900,
+      "ships": 3,
+      "fxaa": true,
+      "ao": 0.5,
+      "air": 1
+    },
+    "max": {
+      "pr": 2,
+      "shadow": 2048,
+      "every": 2,
+      "bloom": 0.75,
+      "dust": 260,
+      "stars": 1500,
+      "ships": 5,
+      "fxaa": true,
+      "ao": 1,
+      "air": 2
+    },
+    "ultra": {
+      "pr": 2,
+      "shadow": 2048,
+      "every": 2,
+      "bloom": 0.75,
+      "dust": 260,
+      "stars": 1500,
+      "ships": 5,
+      "fxaa": true,
+      "ao": 1,
+      "air": 2,
+      "effects": "ultra"
+    },
+    "ultra2": {
+      "pr": 2,
+      "shadow": 2048,
+      "every": 2,
+      "bloom": 0.75,
+      "dust": 260,
+      "stars": 1500,
+      "ships": 5,
+      "fxaa": true,
+      "ao": 1,
+      "air": 2,
+      "effects": "ultra2"
+    },
     "merge": {
-      "_comment": "Слияние статической геометрии комнаты (src/world/fabrics/merge.js): неподвижные меши склеиваются в один на материал, вызовов отрисовки становится меньше. enabled: false — слияние выключено целиком. minMeshes — сколько мешей в группе уже повод сливать (1 сливать нечего); числа нет — слияния нет.",
+      "_comment": "\u0421\u043b\u0438\u044f\u043d\u0438\u0435 \u0441\u0442\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u043e\u0439 \u0433\u0435\u043e\u043c\u0435\u0442\u0440\u0438\u0438 \u043a\u043e\u043c\u043d\u0430\u0442\u044b (src/world/fabrics/merge.js): \u043d\u0435\u043f\u043e\u0434\u0432\u0438\u0436\u043d\u044b\u0435 \u043c\u0435\u0448\u0438 \u0441\u043a\u043b\u0435\u0438\u0432\u0430\u044e\u0442\u0441\u044f \u0432 \u043e\u0434\u0438\u043d \u043d\u0430 \u043c\u0430\u0442\u0435\u0440\u0438\u0430\u043b, \u0432\u044b\u0437\u043e\u0432\u043e\u0432 \u043e\u0442\u0440\u0438\u0441\u043e\u0432\u043a\u0438 \u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0441\u044f \u043c\u0435\u043d\u044c\u0448\u0435. enabled: false \u2014 \u0441\u043b\u0438\u044f\u043d\u0438\u0435 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u043e \u0446\u0435\u043b\u0438\u043a\u043e\u043c. minMeshes \u2014 \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u043c\u0435\u0448\u0435\u0439 \u0432 \u0433\u0440\u0443\u043f\u043f\u0435 \u0443\u0436\u0435 \u043f\u043e\u0432\u043e\u0434 \u0441\u043b\u0438\u0432\u0430\u0442\u044c (1 \u0441\u043b\u0438\u0432\u0430\u0442\u044c \u043d\u0435\u0447\u0435\u0433\u043e); \u0447\u0438\u0441\u043b\u0430 \u043d\u0435\u0442 \u2014 \u0441\u043b\u0438\u044f\u043d\u0438\u044f \u043d\u0435\u0442.",
       "enabled": true,
-      "minMeshes": 2
+      "minMeshes": 2,
+      "templateCacheBytes": 16777216,
+      "templateCacheEntries": 128
     }
   },
-
   "defaults": {
     "profile": "opt",
     "fps": 60,
@@ -164,29 +532,43 @@
     "fov": 52,
     "map": true,
     "vol": 0.8,
-    "iso": true
+    "iso": true,
+    "critCam": true,
+    "perfHud": false,
+    "fastEnemyMode": 1
   },
-
-  "codex": { "flagFound": "found:", "flagRead": "read:", "flagVisited": "loc:" },
-
+  "codex": {
+    "flagFound": "found:",
+    "flagRead": "read:",
+    "flagVisited": "loc:"
+  },
   "economy": {
-    "focusCost": 8,
     "alarmMs": 3000,
-    "medkit": { "hp": 20 }
+    "medkit": {
+      "hp": 20
+    }
   },
-
   "act1": {
-    "quest": "q_order",
+    "quest": "q_arrival_registration",
     "sideQuest": "q_med",
     "entry": "act1.intro"
   },
-
   "combat": {
-    "_comment": "экран боя поверх ядра src/combat/core.js: порог входа, шаг ходов врагов, подсветка пола. Числа боя (AP, урон, укрытия) — в combat.json, здесь только поведение экрана. aimHeightM — высота линии прицела, линии врага и точки вылета трассера над палубой боя, м (src/engine.js: battleShotFx, showBattleAimLine, battleEnemyLine); высота попадания в цель — fx.chestM. enemyMoveLerp — скорость подтягивания модели врага к клетке юнита, 1/с; enemyMoveSnapM — расстояние, с которого враг считается доехавшим, м (src/engine.js: updateBattleNodes). enemyTurnMinM — порог движения до цели, м: выше него враг разворачивается лицом по ходу, ниже — к ближайшему живому герою; enemyTurnLerp — скорость плавного разворота, 1/с (src/engine.js: updateBattleNodes). Стоящий герой разворачивается к своей цели (наведение, атака, способность по юниту), иначе — к ближайшему живому врагу. fullCoverH — высота полного укрытия, м: твёрдый объект ниже неё даёт полуукрытие (src/world/index.js: coverOfCollider); поле cover объекта в данных комнаты главнее высоты. Высоту корня охранника в приседе и укрытии задаёт сам клип: вертикальная дельта hips.position от стойки уходит в трек (src/world/player.js: retargetClip), узел стоит на полу.",
+    "_comment": "\u044d\u043a\u0440\u0430\u043d \u0431\u043e\u044f \u043f\u043e\u0432\u0435\u0440\u0445 \u044f\u0434\u0440\u0430 src/combat/core.js: \u043f\u043e\u0440\u043e\u0433 \u0432\u0445\u043e\u0434\u0430, \u0448\u0430\u0433 \u0445\u043e\u0434\u043e\u0432 \u0432\u0440\u0430\u0433\u043e\u0432, \u043f\u043e\u0434\u0441\u0432\u0435\u0442\u043a\u0430 \u043f\u043e\u043b\u0430. \u0427\u0438\u0441\u043b\u0430 \u0431\u043e\u044f (AP, \u0443\u0440\u043e\u043d, \u0443\u043a\u0440\u044b\u0442\u0438\u044f) \u2014 \u0432 combat.json, \u0437\u0434\u0435\u0441\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u043e\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u044d\u043a\u0440\u0430\u043d\u0430. aimHeightM \u2014 \u0432\u044b\u0441\u043e\u0442\u0430 \u043b\u0438\u043d\u0438\u0438 \u043f\u0440\u0438\u0446\u0435\u043b\u0430, \u043b\u0438\u043d\u0438\u0438 \u0432\u0440\u0430\u0433\u0430 \u0438 \u0442\u043e\u0447\u043a\u0438 \u0432\u044b\u043b\u0435\u0442\u0430 \u0442\u0440\u0430\u0441\u0441\u0435\u0440\u0430 \u043d\u0430\u0434 \u043f\u0430\u043b\u0443\u0431\u043e\u0439 \u0431\u043e\u044f, \u043c (src/engine.js: battleShotFx, showBattleAimLine, battleEnemyLine); \u0432\u044b\u0441\u043e\u0442\u0430 \u043f\u043e\u043f\u0430\u0434\u0430\u043d\u0438\u044f \u0432 \u0446\u0435\u043b\u044c \u2014 fx.chestM. enemyMoveLerp \u2014 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u043f\u043e\u0434\u0442\u044f\u0433\u0438\u0432\u0430\u043d\u0438\u044f \u043c\u043e\u0434\u0435\u043b\u0438 \u0432\u0440\u0430\u0433\u0430 \u043a \u043a\u043b\u0435\u0442\u043a\u0435 \u044e\u043d\u0438\u0442\u0430, 1/\u0441; enemyMoveSnapM \u2014 \u0440\u0430\u0441\u0441\u0442\u043e\u044f\u043d\u0438\u0435, \u0441 \u043a\u043e\u0442\u043e\u0440\u043e\u0433\u043e \u0432\u0440\u0430\u0433 \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0434\u043e\u0435\u0445\u0430\u0432\u0448\u0438\u043c, \u043c (src/engine.js: updateBattleNodes). enemyTurnMinM \u2014 \u043f\u043e\u0440\u043e\u0433 \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u044f \u0434\u043e \u0446\u0435\u043b\u0438, \u043c: \u0432\u044b\u0448\u0435 \u043d\u0435\u0433\u043e \u0432\u0440\u0430\u0433 \u0440\u0430\u0437\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043b\u0438\u0446\u043e\u043c \u043f\u043e \u0445\u043e\u0434\u0443, \u043d\u0438\u0436\u0435 \u2014 \u043a \u0431\u043b\u0438\u0436\u0430\u0439\u0448\u0435\u043c\u0443 \u0436\u0438\u0432\u043e\u043c\u0443 \u0433\u0435\u0440\u043e\u044e; enemyTurnLerp \u2014 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u043f\u043b\u0430\u0432\u043d\u043e\u0433\u043e \u0440\u0430\u0437\u0432\u043e\u0440\u043e\u0442\u0430, 1/\u0441 (src/engine.js: updateBattleNodes). \u0421\u0442\u043e\u044f\u0449\u0438\u0439 \u0433\u0435\u0440\u043e\u0439 \u0440\u0430\u0437\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043a \u0441\u0432\u043e\u0435\u0439 \u0446\u0435\u043b\u0438 (\u043d\u0430\u0432\u0435\u0434\u0435\u043d\u0438\u0435, \u0430\u0442\u0430\u043a\u0430, \u0441\u043f\u043e\u0441\u043e\u0431\u043d\u043e\u0441\u0442\u044c \u043f\u043e \u044e\u043d\u0438\u0442\u0443), \u0438\u043d\u0430\u0447\u0435 \u2014 \u043a \u0431\u043b\u0438\u0436\u0430\u0439\u0448\u0435\u043c\u0443 \u0436\u0438\u0432\u043e\u043c\u0443 \u0432\u0440\u0430\u0433\u0443. fullCoverH \u2014 \u0432\u044b\u0441\u043e\u0442\u0430 \u043f\u043e\u043b\u043d\u043e\u0433\u043e \u0443\u043a\u0440\u044b\u0442\u0438\u044f, \u043c: \u0442\u0432\u0451\u0440\u0434\u044b\u0439 \u043e\u0431\u044a\u0435\u043a\u0442 \u043d\u0438\u0436\u0435 \u043d\u0435\u0451 \u0434\u0430\u0451\u0442 \u043f\u043e\u043b\u0443\u0443\u043a\u0440\u044b\u0442\u0438\u0435 (src/world/index.js: coverOfCollider); \u043f\u043e\u043b\u0435 cover \u043e\u0431\u044a\u0435\u043a\u0442\u0430 \u0432 \u0434\u0430\u043d\u043d\u044b\u0445 \u043a\u043e\u043c\u043d\u0430\u0442\u044b \u0433\u043b\u0430\u0432\u043d\u0435\u0435 \u0432\u044b\u0441\u043e\u0442\u044b. \u0412\u044b\u0441\u043e\u0442\u0443 \u043a\u043e\u0440\u043d\u044f \u043e\u0445\u0440\u0430\u043d\u043d\u0438\u043a\u0430 \u0432 \u043f\u0440\u0438\u0441\u0435\u0434\u0435 \u0438 \u0443\u043a\u0440\u044b\u0442\u0438\u0438 \u0437\u0430\u0434\u0430\u0451\u0442 \u0441\u0430\u043c \u043a\u043b\u0438\u043f: \u0432\u0435\u0440\u0442\u0438\u043a\u0430\u043b\u044c\u043d\u0430\u044f \u0434\u0435\u043b\u044c\u0442\u0430 hips.position \u043e\u0442 \u0441\u0442\u043e\u0439\u043a\u0438 \u0443\u0445\u043e\u0434\u0438\u0442 \u0432 \u0442\u0440\u0435\u043a (src/world/player.js: retargetClip), \u0443\u0437\u0435\u043b \u0441\u0442\u043e\u0438\u0442 \u043d\u0430 \u043f\u043e\u043b\u0443.",
     "fullCoverH": 1.5,
-    "startRadius": 8.0,
-    "joinRadius": 30.0,
+    "perception": {
+      "_comment": "\u0432\u043e\u0441\u043f\u0440\u0438\u044f\u0442\u0438\u0435 \u0434\u043e \u0431\u043e\u044f (src/combat/perception.js, src/engine.js): sightRange \u2014 \u0440\u0430\u0434\u0438\u0443\u0441 \u0437\u0440\u0435\u043d\u0438\u044f, \u043c; sightArcDegrees \u2014 \u043a\u043e\u043d\u0443\u0441 \u043e\u0431\u0437\u043e\u0440\u0430, \u0433\u0440\u0430\u0434\u0443\u0441\u044b (360 \u2014 \u043a\u0440\u0443\u0433\u043e\u0432\u043e\u0439); hearingRange \u2014 \u0441\u043b\u044b\u0448\u0438\u043c\u043e\u0441\u0442\u044c \u0448\u0430\u0433\u0430, \u043c; alertSeconds \u2014 \u0437\u0430 \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0441\u0435\u043a\u0443\u043d\u0434 \u043d\u0435\u043f\u0440\u0435\u0440\u044b\u0432\u043d\u043e\u0433\u043e \u0432\u0437\u0433\u043b\u044f\u0434\u0430 \u0432\u0440\u0430\u0433 \u0437\u0430\u043c\u0435\u0447\u0430\u0435\u0442 \u0433\u0435\u0440\u043e\u044f; alertDecayPerSec \u2014 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0437\u0430\u0442\u0443\u0445\u0430\u043d\u0438\u044f \u0442\u0440\u0435\u0432\u043e\u0433\u0438; sneakRangeMul \u2014 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u044c \u0440\u0430\u0434\u0438\u0443\u0441\u0430 \u0437\u0440\u0435\u043d\u0438\u044f \u043f\u0440\u043e\u0442\u0438\u0432 \u0441\u043a\u0440\u044b\u0442\u043d\u043e\u0441\u0442\u0438; sneakSpeedMul \u2014 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u044c \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u0441\u043a\u0440\u044b\u0442\u043d\u043e\u0433\u043e \u0448\u0430\u0433\u0430.",
+      "sightRange": 10,
+      "sightArcDegrees": 110,
+      "hearingRange": 4,
+      "alertSeconds": 0.8,
+      "alertDecayPerSec": 0.8,
+      "sneakRangeMul": 0.45,
+      "sneakSpeedMul": 0.55
+    },
+    "joinRadius": 30,
     "enemyStepMs": 420,
+    "enemyFastRate": 2,
     "aimHeightM": 1.45,
     "enemyMoveLerp": 12,
     "enemyMoveSnapM": 0.02,
@@ -196,7 +578,7 @@
     "flashMs": 450,
     "autoEndTurn": true,
     "peace": {
-      "_comment": "боевая панель вне боя (PLAN §3.1 п.10, src/engine.js: usePeaceSlot / peaceAttack / peaceApplyAbility / updatePeace): слоты героя видны всегда. apMax — полный запас ОД вне боя; apRegenPerSec — возврат ОД в секунду после паузы apRegenDelayMs от последней траты; npcHp и objectHp — запас HP NPC и объектов (у врага он берётся из combat.json → enemies.<тип>.hp); defaultHp — запас, если hp врага в данных не задан.",
+      "_comment": "\u0431\u043e\u0435\u0432\u0430\u044f \u043f\u0430\u043d\u0435\u043b\u044c \u0432\u043d\u0435 \u0431\u043e\u044f (PLAN \u00a73.1 \u043f.10, src/engine.js: usePeaceSlot / peaceAttack / peaceApplyAbility / updatePeace): \u0441\u043b\u043e\u0442\u044b \u0433\u0435\u0440\u043e\u044f \u0432\u0438\u0434\u043d\u044b \u0432\u0441\u0435\u0433\u0434\u0430. apMax \u2014 \u043f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043f\u0430\u0441 \u041e\u0414 \u0432\u043d\u0435 \u0431\u043e\u044f; apRegenPerSec \u2014 \u0432\u043e\u0437\u0432\u0440\u0430\u0442 \u041e\u0414 \u0432 \u0441\u0435\u043a\u0443\u043d\u0434\u0443 \u043f\u043e\u0441\u043b\u0435 \u043f\u0430\u0443\u0437\u044b apRegenDelayMs \u043e\u0442 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0439 \u0442\u0440\u0430\u0442\u044b; npcHp \u0438 objectHp \u2014 \u0437\u0430\u043f\u0430\u0441 HP NPC \u0438 \u043e\u0431\u044a\u0435\u043a\u0442\u043e\u0432 (\u0443 \u0432\u0440\u0430\u0433\u0430 \u043e\u043d \u0431\u0435\u0440\u0451\u0442\u0441\u044f \u0438\u0437 combat.json \u2192 enemies.<\u0442\u0438\u043f>.hp); defaultHp \u2014 \u0437\u0430\u043f\u0430\u0441, \u0435\u0441\u043b\u0438 hp \u0432\u0440\u0430\u0433\u0430 \u0432 \u0434\u0430\u043d\u043d\u044b\u0445 \u043d\u0435 \u0437\u0430\u0434\u0430\u043d.",
       "apMax": 6,
       "apRegenPerSec": 1,
       "apRegenDelayMs": 1200,
@@ -205,15 +587,25 @@
       "defaultHp": 20
     },
     "enemyClips": {
-      "_comment": "клипы врага-персонажа (охранник, модель security.fbx со скелетом; src/world/player.js: act). hitMs — сколько держится клип попадания до возврата в idle; fadeMs — переход между боевым клипом и idle. У врагов-заглушек (дрон, турель) клипов нет — настройка их не касается.",
+      "_comment": "\u043a\u043b\u0438\u043f\u044b \u0432\u0440\u0430\u0433\u0430-\u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0430 (\u043e\u0445\u0440\u0430\u043d\u043d\u0438\u043a, \u043c\u043e\u0434\u0435\u043b\u044c security.fbx \u0441\u043e \u0441\u043a\u0435\u043b\u0435\u0442\u043e\u043c; src/world/player.js: act). hitMs \u2014 \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f \u043a\u043b\u0438\u043f \u043f\u043e\u043f\u0430\u0434\u0430\u043d\u0438\u044f \u0434\u043e \u0432\u043e\u0437\u0432\u0440\u0430\u0442\u0430 \u0432 idle; fadeMs \u2014 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u043c\u0435\u0436\u0434\u0443 \u0431\u043e\u0435\u0432\u044b\u043c \u043a\u043b\u0438\u043f\u043e\u043c \u0438 idle. \u0423 \u0432\u0440\u0430\u0433\u043e\u0432-\u0437\u0430\u0433\u043b\u0443\u0448\u0435\u043a (\u0434\u0440\u043e\u043d, \u0442\u0443\u0440\u0435\u043b\u044c) \u043a\u043b\u0438\u043f\u043e\u0432 \u043d\u0435\u0442 \u2014 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430 \u0438\u0445 \u043d\u0435 \u043a\u0430\u0441\u0430\u0435\u0442\u0441\u044f.",
       "hitMs": 600,
       "fadeMs": 120
     },
-    "classOf": { "noa": "marksman", "test_mate": "engineer" },
+    "classOf": {
+      "noa": "marksman",
+      "test_mate": "engineer",
+      "uni7": "medic"
+    },
     "grid": {
-      "color": "#9acada", "opacity": 0.095, "lift": 0.012,
-      "edgeM": 0.034, "edgeOpacity": 0.82, "fadeM": 0.15, "fadeOpacity": 0.23,
-      "insetM": 0.085, "cornerM": 0.21
+      "color": "#9acada",
+      "opacity": 0.095,
+      "lift": 0.012,
+      "edgeM": 0.034,
+      "edgeOpacity": 0.82,
+      "fadeM": 0.15,
+      "fadeOpacity": 0.23,
+      "insetM": 0.085,
+      "cornerM": 0.21
     },
     "bars": {
       "heightM": 2.05,
@@ -232,18 +624,120 @@
       "renderOrder": 6
     },
     "cells": {
-      "move": { "color": "#60d5ee", "opacity": 0.062, "lift": 0.014 },
-      "cover": { "color": "#74adff", "opacity": 0.68, "lift": 0.020, "radiusM": 0.104 },
-      "turn": { "color": "#ffbb58", "opacity": 1, "lift": 0.042, "radiusM": 0.49, "armM": 0.145 },
-      "target": { "color": "#ff6b48", "opacity": 0.99, "lift": 0.028 },
-      "blocked": { "color": "#ff4531", "opacity": 0.99, "lift": 0.034 },
-      "charge": { "color": "#ffb457", "opacity": 0.085, "lift": 0.032 }
+      "fog": {
+        "color": "#0b151c",
+        "opacity": 0.66,
+        "lift": 0.009
+      },
+      "acid": {
+        "color": "#8fa943",
+        "opacity": 0.24,
+        "lift": 0.017
+      },
+      "electric": {
+        "color": "#8ebac9",
+        "opacity": 0.26,
+        "lift": 0.018
+      },
+      "steam": {
+        "color": "#9aafbb",
+        "opacity": 0.22,
+        "lift": 0.018
+      },
+      "move": {
+        "color": "#60d5ee",
+        "opacity": 0.062,
+        "lift": 0.014
+      },
+      "cover": {
+        "color": "#74adff",
+        "opacity": 0.68,
+        "lift": 0.02,
+        "radiusM": 0.104
+      },
+      "turn": {
+        "color": "#ffbb58",
+        "opacity": 1,
+        "lift": 0.042,
+        "radiusM": 0.49,
+        "armM": 0.145
+      },
+      "target": {
+        "color": "#ff6b48",
+        "opacity": 0.99,
+        "lift": 0.028
+      },
+      "blocked": {
+        "color": "#ff4531",
+        "opacity": 0.99,
+        "lift": 0.034
+      },
+      "charge": {
+        "color": "#ffb457",
+        "opacity": 0.085,
+        "lift": 0.032
+      },
+      "fire": {
+        "color": "#ff7a2d",
+        "opacity": 0.3,
+        "lift": 0.016
+      },
+      "smoke": {
+        "color": "#c8c8d0",
+        "opacity": 0.26,
+        "lift": 0.022
+      },
+      "vent": {
+        "color": "#b07aff",
+        "opacity": 0.2,
+        "lift": 0.012
+      }
     },
     "fx": {
-      "_comment": "эффект выстрела: трассер из ствола, вспышка, искры. Сроки — мс, размеры — м, скорость искр — м/с",
+      "_comment": "\u044d\u0444\u0444\u0435\u043a\u0442 \u0432\u044b\u0441\u0442\u0440\u0435\u043b\u0430: \u0442\u0440\u0430\u0441\u0441\u0435\u0440 \u0438\u0437 \u0441\u0442\u0432\u043e\u043b\u0430, \u0432\u0441\u043f\u044b\u0448\u043a\u0430, \u0438\u0441\u043a\u0440\u044b. \u0421\u0440\u043e\u043a\u0438 \u2014 \u043c\u0441, \u0440\u0430\u0437\u043c\u0435\u0440\u044b \u2014 \u043c, \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0438\u0441\u043a\u0440 \u2014 \u043c/\u0441",
       "tracerMs": 150,
       "flashMs": 80,
       "sparkMs": 250,
+      "cueLimit": 24,
+      "missOffsetM": 0.56,
+      "cues": {
+        "absorb": {
+          "ms": 320,
+          "color": "#c4e8ff"
+        },
+        "miss": {
+          "ms": 350,
+          "color": "#d5e3e5"
+        },
+        "cover": {
+          "ms": 420,
+          "color": "#83c2db"
+        },
+        "gain": {
+          "ms": 570,
+          "color": "#edb76c"
+        },
+        "loss": {
+          "ms": 470,
+          "color": "#97dcd3"
+        },
+        "combo": {
+          "ms": 710,
+          "color": "#ffd199"
+        },
+        "down": {
+          "ms": 550,
+          "color": "#b99a86"
+        },
+        "toxin": {
+          "ms": 760,
+          "color": "#b6ba58"
+        },
+        "pinned": {
+          "ms": 630,
+          "color": "#bca0d9"
+        }
+      },
       "tracerColor": "#ffe9b0",
       "flashColor": "#fff4d0",
       "sparkCount": 6,
@@ -255,7 +749,7 @@
       "maxActive": 8
     },
     "pathLine": {
-      "_comment": "Стрелки до клетки под курсором. Если цель вне области хода, маршрут становится янтарным.",
+      "_comment": "\u0421\u0442\u0440\u0435\u043b\u043a\u0438 \u0434\u043e \u043a\u043b\u0435\u0442\u043a\u0438 \u043f\u043e\u0434 \u043a\u0443\u0440\u0441\u043e\u0440\u043e\u043c. \u0415\u0441\u043b\u0438 \u0446\u0435\u043b\u044c \u0432\u043d\u0435 \u043e\u0431\u043b\u0430\u0441\u0442\u0438 \u0445\u043e\u0434\u0430, \u043c\u0430\u0440\u0448\u0440\u0443\u0442 \u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0441\u044f \u044f\u043d\u0442\u0430\u0440\u043d\u044b\u043c.",
       "color": "#bcf5ff",
       "exhaustedColor": "#ffa055",
       "opacity": 0.96,
@@ -265,13 +759,14 @@
       "lift": 0.04
     },
     "aimLine": {
-      "_comment": "линия выстрела по врагу: зелёная при прямой видимости, красная за стеной; линия врага при его атаке живёт enemyMs",
+      "_comment": "\u043b\u0438\u043d\u0438\u044f \u0432\u044b\u0441\u0442\u0440\u0435\u043b\u0430 \u043f\u043e \u0432\u0440\u0430\u0433\u0443: \u0437\u0435\u043b\u0451\u043d\u0430\u044f \u043f\u0440\u0438 \u043f\u0440\u044f\u043c\u043e\u0439 \u0432\u0438\u0434\u0438\u043c\u043e\u0441\u0442\u0438, \u043a\u0440\u0430\u0441\u043d\u0430\u044f \u0437\u0430 \u0441\u0442\u0435\u043d\u043e\u0439; \u043b\u0438\u043d\u0438\u044f \u0432\u0440\u0430\u0433\u0430 \u043f\u0440\u0438 \u0435\u0433\u043e \u0430\u0442\u0430\u043a\u0435 \u0436\u0438\u0432\u0451\u0442 enemyMs",
       "color": "#8dffae",
       "blockedColor": "#ff5949",
       "pitchM": 0.32,
       "duty": 0.58,
       "width": 2,
       "enemyMs": 600
-    }
+    },
+    "fastEnemyMode": 2
   }
 }

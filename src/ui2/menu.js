@@ -1,13 +1,39 @@
 ﻿/* =========================================================
-   ui2 · главное меню — 1:1 по 2D-донору.
-   Разметка и поведение: 2d/js/screens-shell.js (Screens.showTitle),
-   стили: 2d/css/title.css + общая сцена/атмосфера (tokens.css).
+   ui2 · главное меню R-7. Сцена и атмосфера — tokens.css.
    Строки — только через t('ключ') из src/i18n.js.
    ========================================================= */
 import { t } from '../i18n.js';
 
 const CLOCK_TICK = 1000;
 const SIGNAL_BARS = [38, 62, 44, 78, 52, 88, 40, 66, 30, 72, 48, 58];
+const DEMO_URL_PARAMS = ['demo', 'room', 'play', 'open'];
+export const DEMO_ROOMS = new Set(['loc_main', 'loc_arena_ares', 'loc_arena_builds']);
+
+// A menu selection is a launch, not a second visit to the title page.
+// Same-room requests can start directly; other rooms require a new isolated
+// demo session because Save's mode/room are fixed when core.js imports.
+export function routeDemoMenuAction(action, { href, startDemo, navigate }) {
+  if (typeof action !== 'string' || !action.startsWith('demo:')) return false;
+  const roomId = action.slice(5);
+  if (!DEMO_ROOMS.has(roomId)) return true;
+  const url = new URL(href);
+  if (url.searchParams.has('demo') && (url.searchParams.get('room') || 'loc_main') === roomId) {
+    startDemo(roomId);
+    return true;
+  }
+  url.searchParams.set('room', roomId);
+  url.searchParams.set('demo', '1');
+  url.searchParams.set('play', '1');
+  url.searchParams.delete('open');
+  navigate(url.toString());
+  return true;
+}
+
+export function demoReturnHref(href) {
+  const url = new URL(href, 'http://local.invalid');
+  for (const key of DEMO_URL_PARAMS) url.searchParams.delete(key);
+  return url.toString();
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -41,7 +67,17 @@ function menuItems(opts) {
     { idx: '02', label: t('html.t96'), hint: saveHint || t('html.t97'), action: 'continue', test: 'continue', disabled: !saveHint },
     { idx: '03', label: t('html.t98'), hint: t('html.t99'), action: 'load', test: 'load' },
     { idx: '04', label: t('html.t100'), hint: t('html.t101'), action: 'settings', test: 'settings' },
-    { idx: '05', label: t('html.t102'), hint: t('html.2287_au_m103'), cls: 'tbtn--ghost', action: 'about', test: 'about' },
+    { idx: '05', label: t('demo.entry'), hint: t('demo.entry_hint'), action: 'demo', test: 'demo' },
+    { idx: '06', label: t('html.t102'), hint: t('html.2287_au_m103'), cls: 'tbtn--ghost', action: 'about', test: 'about' },
+  ];
+}
+
+function demoItems() {
+  return [
+    { idx: 'D1', label: t('demo.arrival'), hint: t('demo.arrival_hint'), action: 'demo:loc_main', test: 'demo-arrival' },
+    { idx: 'D2', label: t('demo.ares'), hint: t('demo.ares_hint'), action: 'demo:loc_arena_ares', test: 'demo-ares' },
+    { idx: 'D3', label: t('demo.builds'), hint: t('demo.builds_hint'), action: 'demo:loc_arena_builds', test: 'demo-builds' },
+    { idx: '←', label: t('demo.back'), hint: '', cls: 'tbtn--ghost', action: 'demo-back', test: 'demo-back' },
   ];
 }
 
@@ -65,10 +101,10 @@ function buildStage() {
 }
 
 /* ---------- пыль: тонкий слой частиц донора, шаг по delta time ---------- */
-function startDust(canvas) {
+export function startDust(canvas) {
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let w = 0, h = 0, motes = [], meteors = [], nextMeteor = 5000, raf = 0, last = 0;
+  let w = 0, h = 0, motes = [], meteors = [], nextMeteor = 5000, raf = 0, last = 0, active = false;
 
   function resize() {
     w = window.innerWidth;
@@ -88,6 +124,8 @@ function startDust(canvas) {
   }
 
   function frame(now) {
+    raf=0;
+    if(!active)return;
     const dt = Math.min(now - (last || now), 60);
     last = now;
     ctx.clearRect(0, 0, w, h);
@@ -137,15 +175,32 @@ function startDust(canvas) {
     raf = requestAnimationFrame(frame);
   }
 
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-  raf = requestAnimationFrame(frame);
-  return {
-    destroy() {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    },
-  };
+  function setActive(on) {
+    on=on===true;
+    if(active===on)return;
+    active=on;last=0;
+    if(on){
+      if(!w||!h||w!==window.innerWidth||h!==window.innerHeight)resize();
+      window.addEventListener('resize',resize,{passive:true});
+      raf=requestAnimationFrame(frame);
+    }else{
+      if(raf)cancelAnimationFrame(raf);
+      raf=0;
+      window.removeEventListener('resize',resize);
+    }
+  }
+  return {setActive,destroy(){setActive(false);}};
+}
+
+// The clock and dust canvas share the actual title visibility lifecycle.
+export function createTitleActivity(dustLoop,tick){
+  let timer=null;
+  function setActive(on){
+    dustLoop.setActive(on===true);
+    if(on&&timer===null){tick();timer=setInterval(tick,CLOCK_TICK);}
+    else if(!on&&timer!==null){clearInterval(timer);timer=null;}
+  }
+  return {setActive,destroy(){setActive(false);dustLoop.destroy();}};
 }
 
 /* ---------- пункт меню ---------- */
@@ -165,7 +220,10 @@ function tbtn(item, onAction) {
      а доступность кнопки читается в момент активации. */
   b.disabled = !!item.disabled;
   b.addEventListener('click', () => {
-    if (!b.disabled) onAction(item.action);
+    if (!b.disabled) {
+      b.focus({ preventScroll: true });
+      onAction(item.action);
+    }
   });
   return b;
 }
@@ -212,17 +270,67 @@ export function mountMenu(host, opts = {}) {
 
   const nav = el('nav', 'title-menu');
   nav.setAttribute('aria-label', t('title.menu_label'));
-  const buttons = {};
-  const items = menuItems(opts);
-  items.forEach((item) => {
-    const b = tbtn(item, (action) => {
-      root.dispatchEvent(new CustomEvent('ui2:menu-action', { detail: { action }, bubbles: true }));
-      if (opts.onAction) opts.onAction(action);
+  let buttons = {};
+  let demoMode = false;
+  const demoIsolated = !!opts.demoIsolated;
+
+  function emitAction(action) {
+    root.dispatchEvent(new CustomEvent('ui2:menu-action', { detail: { action }, bubbles: true }));
+    if (opts.onAction) opts.onAction(action);
+  }
+
+  function goNormalTitle() {
+    const href = demoReturnHref(location.href);
+    const navigate = typeof opts.navigate === 'function'
+      ? opts.navigate
+      : (url) => { location.assign(url); };
+    navigate(href);
+  }
+
+  function renderItems(items) {
+    nav.textContent = '';
+    buttons = {};
+    items.forEach((item) => {
+      const b = tbtn(item, (action) => {
+        if (action === 'demo') { showDemo(); return; }
+        if (action === 'demo-back') {
+          if (demoIsolated) { goNormalTitle(); return; }
+          showMain();
+          return;
+        }
+        emitAction(action);
+      });
+      buttons[item.action] = b;
+      nav.appendChild(b);
     });
-    buttons[item.action] = b;
-    nav.appendChild(b);
-  });
+  }
+
+  function showMain() {
+    demoMode = false;
+    renderItems(menuItems(opts));
+    setSave(opts.saveHint);
+    (buttons.continue && !buttons.continue.disabled ? buttons.continue : buttons.new || Object.values(buttons)[0])?.focus({ preventScroll: true });
+  }
+
+  function showDemo() {
+    demoMode = true;
+    renderItems(demoItems());
+    Object.values(buttons)[0]?.focus({ preventScroll: true });
+  }
+
   main.appendChild(nav);
+  function setSave(hint) {
+    if (demoMode) return;
+    opts.saveHint = hint;
+    const b = buttons.continue;
+    if (!b) return;
+    b._hint.textContent = hint || t('html.t97');
+    b.disabled = !hint;
+    b.className = hint ? 'tbtn tbtn--primary' : 'tbtn';
+    if (buttons.new) buttons.new.className = hint ? 'tbtn' : 'tbtn tbtn--primary';
+    if (!hint && document.activeElement === b) buttons.new?.focus();
+  }
+  if (opts.demoMode || demoIsolated) showDemo(); else showMain();
   layer.appendChild(main);
 
   /* правая колонка: телеметрия */
@@ -268,8 +376,7 @@ export function mountMenu(host, opts = {}) {
   [
     { kbd: ['↑', '↓'], label: t('title.key_choose') },
     { kbd: ['Enter'], label: t('title.key_enter') },
-    { kbd: ['Esc'], label: t('title.key_back') },
-    { kbd: ['M'], label: t('title.key_sound') },
+    { kbd: ['Tab'], label: t('title.key_next') },
   ].forEach((k) => {
     const sp = el('span');
     k.kbd.forEach((code) => sp.appendChild(el('kbd', null, code)));
@@ -289,12 +396,11 @@ export function mountMenu(host, opts = {}) {
     const p = (n) => (n < 10 ? '0' : '') + n;
     clock.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   };
-  tick();
-  const timer = setInterval(tick, CLOCK_TICK);
-
   host.textContent = '';
   host.appendChild(root);
   const dustLoop = startDust(dust);
+  const titleActivity=createTitleActivity(dustLoop,tick);
+  titleActivity.setActive(!host.hidden);
 
   /* В открытом меню клавиши навигации не должны попадать в игровой
      обработчик window, который блокирует Tab и пробел. Нативный button
@@ -307,29 +413,35 @@ export function mountMenu(host, opts = {}) {
       event.stopPropagation();
       return;
     }
-    if (event.code !== 'ArrowDown' && event.code !== 'ArrowUp') return;
+    if (!['ArrowDown','ArrowUp','Home','End'].includes(event.code)) return;
     event.stopPropagation();
     event.preventDefault();
     const available = Object.values(buttons).filter(button => !button.disabled);
     const index = available.indexOf(document.activeElement);
-    const next = event.code === 'ArrowDown' ? index + 1 : index <= 0 ? available.length - 1 : index - 1;
+    const next = event.code === 'Home' ? 0 : event.code === 'End' ? available.length - 1 :
+      event.code === 'ArrowDown' ? index + 1 : index <= 0 ? available.length - 1 : index - 1;
     available[next % available.length]?.focus();
   }
   document.addEventListener('keydown', onMenuKey);
 
   return {
     root,
-    /** подсказка и доступность пункта «Продолжить»; null — сеанса нет */
-    setSave(hint) {
-      const b = buttons.continue;
-      if (!b) return;
-      b._hint.textContent = hint || t('html.t97');
-      b.disabled = !hint;
+    setSave,
+    setActive:titleActivity.setActive,
+    focus() {
+      const target = (!demoMode && buttons.continue?.disabled) ? buttons.new : (!demoMode ? buttons.continue : Object.values(buttons)[0]);
+      (target || Object.values(buttons)[0])?.focus({ preventScroll: true });
     },
+    back() {
+      if (!demoMode) return false;
+      if (demoIsolated) { goNormalTitle(); return true; }
+      showMain();
+      return true;
+    },
+    isDemoList() { return demoMode; },
     destroy() {
       document.removeEventListener('keydown', onMenuKey);
-      clearInterval(timer);
-      dustLoop.destroy();
+      titleActivity.destroy();
       if (root.parentNode) root.parentNode.removeChild(root);
     },
   };

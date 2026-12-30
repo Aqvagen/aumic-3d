@@ -201,7 +201,7 @@ class UnrealBloomPass extends Pass {
 
 	}
 
-	render( renderer, writeBuffer, readBuffer, deltaTime, maskActive ) {
+	render( renderer, writeBuffer, readBuffer, deltaTime, maskActive, deferBlend = false ) {
 
 		renderer.getClearColor( this._oldClearColor );
 		this.oldClearAlpha = renderer.getClearAlpha();
@@ -270,7 +270,9 @@ class UnrealBloomPass extends Pass {
 		renderer.clear();
 		this.fsQuad.render( renderer );
 
-		// Blend it additively over the input texture
+		// Aumic: the following grade can blend this frame's HDR texture itself.
+		// Screen output and stencil masks still require the original draw.
+		const deferred = deferBlend && ! this.renderToScreen && ! maskActive;
 
 		this.fsQuad.material = this.blendMaterial;
 		this.copyUniforms[ 'tDiffuse' ].value = this.renderTargetsHorizontal[ 0 ].texture;
@@ -282,7 +284,7 @@ class UnrealBloomPass extends Pass {
 			renderer.setRenderTarget( null );
 			this.fsQuad.render( renderer );
 
-		} else {
+		} else if ( ! deferred ) {
 
 			renderer.setRenderTarget( readBuffer );
 			this.fsQuad.render( renderer );
@@ -293,6 +295,8 @@ class UnrealBloomPass extends Pass {
 
 		renderer.setClearColor( this._oldClearColor, this.oldClearAlpha );
 		renderer.autoClear = oldAutoClear;
+
+		if ( deferred ) return this.renderTargetsHorizontal[ 0 ].texture;
 
 	}
 

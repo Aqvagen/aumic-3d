@@ -6,7 +6,84 @@
     "envMapIntensity": 1.0,
     "fallbackColor": "#808080"
   },
+  "arrivalSuit": {
+    "_note": "Только loc_main. GG и Astronaut без карты шероховатости: тёмная ткань и светлая облицовка различаются по линейному альбедо. Для Aegis и SolTrans сохраняются встроенные PBR-карты.",
+    "albedoRange": [0.025, 0.165],
+    "fabricRoughness": 0.76,
+    "shellRoughness": 0.41,
+    "minRoughness": 0.32,
+    "environment": 0.78,
+    "floorTint": 0.78,
+    "sole": {
+      "areaM": [1.6, 2.1],
+      "widthM": 0.39, "depthM": 0.63, "opacity": 0.87,
+      "ankleM": 0.13, "toeM": 0.055, "fadeM": 0.16, "center": 0.4
+    }
+  },
   "architecture": {
+    "_moduleFinishes": "Только процедурная оболочка. floor и wall задают множитель цвета карты, PBR, полировку и износ швов. trim отвечает за кант, marking за линию настила. lining — тканевая вставка между указанными высотами панели в метрах.",
+    "moduleFinishes": {
+      "arrival": {
+        "floor":{"color":"#cdd4da","roughness":0.84,"metalness":0.74,"wetPolish":0.24,"wear":0.23},
+        "wall":{"color":"#e6e9e9","roughness":0.71,"metalness":0.48,"wetPolish":0.12,"wear":0.19},
+        "trim":{"color":"#425567","roughness":0.61,"metalness":0.69},
+        "marking":{"color":"#669aca","roughness":0.69,"metalness":0.08}
+      },
+      "cocoon": {
+        "floor":{"color":"#decfbb","roughness":0.96,"metalness":0.38,"wetPolish":0.12,"wear":0.26},
+        "wall":{"color":"#d5c8b5","roughness":0.94,"metalness":0.23,"wetPolish":0.04,"wear":0.12,
+          "lining":{"bottomM":0.52,"topM":1.93,"pitchM":0.036,"color":"#baa78d","strength":0.66}},
+        "trim":{"color":"#796f67","roughness":0.79,"metalness":0.47},
+        "marking":{"color":"#cdb47d","roughness":0.83,"metalness":0.06}
+      },
+      "heart": {
+        "floor":{"color":"#d7e0e5","roughness":0.78,"metalness":0.7,"wetPolish":0.2,"wear":0.08},
+        "wall":{"color":"#c6d5df","roughness":0.65,"metalness":0.55,"wetPolish":0.1,"wear":0.06},
+        "trim":{"color":"#71879a","roughness":0.56,"metalness":0.79},
+        "marking":{"color":"#b3d2df","roughness":0.66,"metalness":0.12}
+      },
+      "iron": {
+        "floor":{"color":"#c4b5a5","roughness":0.98,"metalness":0.94,"wetPolish":0.33,"wear":0.65},
+        "wall":{"color":"#a59a90","roughness":0.92,"metalness":0.85,"wetPolish":0.22,"wear":0.56},
+        "trim":{"color":"#63564b","roughness":0.84,"metalness":0.91},
+        "marking":{"color":"#d89e57","roughness":0.9,"metalness":0.13}
+      },
+      "root": {
+        "floor":{"color":"#c6bcb0","roughness":0.77,"metalness":0.47,"wetPolish":0.37,"wear":0.32},
+        "wall":{"color":"#dad4c6","roughness":0.89,"metalness":0.19,"wetPolish":0.07,"wear":0.16},
+        "trim":{"color":"#746d60","roughness":0.71,"metalness":0.51},
+        "marking":{"color":"#c9b993","roughness":0.78,"metalness":0.06}
+      },
+      "ten": {
+        "floor":{"color":"#afb8c4","roughness":0.69,"metalness":0.61,"wetPolish":0.16,"wear":0.04},
+        "wall":{"color":"#d3dae3","roughness":0.6,"metalness":0.31,"wetPolish":0.05,"wear":0.03},
+        "trim":{"color":"#394358","roughness":0.5,"metalness":0.68},
+        "marking":{"color":"#96aec6","roughness":0.58,"metalness":0.09}
+      }
+    },
+    "eastThreshold": { "size": [0.63,0.06,1.34], "position": [11.03,0.03,-2.5] },
+    "serviceTier": {
+      "coolant": "#47686e", "insulator": "#a96933", "signal": "#8cdce4",
+      "trunkRadiusM": 0.193, "flangeRadiusM": 0.236, "busM": 0.86,
+      "vaultM": -1.06, "haze": "#577680", "density": 0.065,
+      "pump": { "radiusM": 0.49, "offsetM": 1.28, "heightM": 4.58,
+        "topM": -0.77, "hubM": 0.22, "centersM": [-2.55,-1.08], "bandM": 0.14 },
+      "steel": "#3d4b51", "web": "#19232a", "edge": "#667174", "base": "#0e141a",
+      "guard": "#727474", "pipe": "#495861", "flange": "#80644b", "shell": "#475157",
+      "bulb": "#ffa345", "emission": 2.38, "metal": { "metalness": 0.56, "roughness": 0.54, "envMapIntensity": 0.32 },
+      "spacingM": 1.24, "gratingPitchM": 0.114, "widthM": 1.70, "railM": 0.94,
+      "washM": 1.93, "washStrength": 0.29, "strutM": 0.102, "collarM": 0.154,
+      "pipeSides": 12, "brushedRoughness": 1.75, "brushedNormal": 0.41,
+      "deckShade": 0.48, "highlight": 0.22,
+      "tankRadiusM": 0.285, "saddle": "#4d5454", "sleeve": "#6a7575",
+      "_note": "Юг, восток, север, запад. Отрезки в долях полупролёта, отступ от края и уровень в метрах, номер секции со светом от левого конца.",
+      "runs": [
+        [[0.04,0.92,0.84,-2.56,3],[-0.91,-0.32,1.57,-2.84,3]],
+        [[-0.94,-0.12,1.32,-2.82,2],[0.31,0.93,2.59,-3.85,0]],
+        [[-0.88,-0.22,0.96,-2.71,3],[0.08,0.97,1.80,-3.12,5]],
+        [[-0.97,0.28,1.27,-2.72,4],[0.45,0.91,2.62,-3.81,0]]
+      ]
+    },
     "metal": { "roughness": 0.46, "metalness": 0.64 },
     "finish": { "px": 256, "tileM": 0.78, "grain": 0.14, "brush": 0.16, "wear": 0.46, "seed": 287 },
     "steel": "#71787b", "lip": "#b7b6ae", "seal": "#111619",
@@ -16,12 +93,53 @@
     "panelPitchM": 1.35, "boltM": 0.029,
     "jointM": 0.008, "cornerM": 0.075,
     "shell": {
+      "intakeFinish": {
+        "_note": "Прибытие. Шероховатость и доля открытого металла для обшивки, профиля, протёртого ребра, уплотнения и латунного замка.",
+        "enamel": [0.57,0.09], "alloy": [0.43,0.78], "lip": [0.36,0.86],
+        "seal": [0.79,0.025], "bronze": [0.40,0.72],
+        "normal": 0.31, "batch": 0.073, "rollM": 0.91,
+        "exam": "#67827f", "counter": "#37565a",
+        "contactM": 1.09, "contactFalloffM": 0.28
+      },
       "service": {
-        "duct": "#233136", "clad": "#b4ad97", "copper": "#b97541",
-        "feed": "#668486", "guard": "#e3a250", "latch": "#cfd0bf",
+        "loom": { "wireM": 0.026, "gapM": 0.081, "sheath": "#262933", "hose": "#b86a30",
+          "sections": 24, "sides": 8, "footM": 0.145, "lugM": 0.096, "bendM": 0.17 },
+        "medical": "#c3d2c6", "enamel": "#34787b", "safety": "#d59341",
+        "bench": { "widthM": 2.31, "heightM": 0.295, "spanM": 0.35, "offsetM": 0.86 },
+        "duct": "#303538", "clad": "#868884", "copper": "#896b55",
+        "feed": "#606a6a", "guard": "#927551", "latch": "#969894",
+        "paint": "#997851", "lip": "#939595", "wear": 0.13,
+        "pressing": { "edgeM": 0.062, "drawM": 0.022, "socketM": 0.036,
+          "ventPitchM": 0.076, "sill": "#485257", "skin": "#727878", "reveal": "#222a2d" },
         "runM": 0.24, "pipeM": 0.058, "flangeM": 0.093, "apronM": 0.41,
+        "coupling": "#64696a", "cabinet": "#4d5759", "recess": "#21292b",
+        "coolingRibs": 6, "clampM": 0.054,
         "cornerM": 0.135, "grilleM": 0.074, "clipM": 0.086,
-        "locker": { "x": 0.56, "z": -0.18, "top": 1.9, "width": 0.96, "depth": 0.68 }
+        "locker": {
+          "x": 0.56, "z": -0.18, "top": 1.9, "width": 0.96, "depth": 0.68,
+          "benchWidthM": 1.32, "clearanceM": 0.118,
+          "shelvesM": [0.72, 0.98, 1.32], "shelfSizeM": [0.82, 0.52],
+          "shelfCenterM": -0.02, "shelfFrontM": 0.24, "shelfRailM": 0.038,
+          "shelfSocketM": 0.047, "shelfLipM": 0.018,
+          "hingeY": [-0.64, 0, 0.64], "pinRadiusM": 0.027, "pinHeightM": 0.15,
+          "leafM": [0.114, 0.096, 0.018], "hingeOffsetM": 0.033,
+          "door": {
+            "centerM": 0.41, "skinM": 0.0225, "sealM": 0.021,
+            "sealSpanM": [0.755, 1.594], "sealDepthM": 0.011,
+            "ventY": [0.36, -0.44], "ventM": [0.504, 0.276, 0.018],
+            "innerVentM": [0.48, 0.252, 0.035],
+            "badge": [0.41, 0.58, 0.607, 0.196, 0.015],
+            "stamp": [0.369, -0.04, 0.49, 0.419, 0.025],
+            "innerStamp": [0.36, -0.04, 0.45, 0.365, 0.026],
+            "skirt": [0.41, -0.679, 0.608, 0.136, 0.026],
+            "socket": [0.71, 0.02, 0.131, 0.376, 0.024],
+            "strike": [0.704, 0.02, 0.112, 0.242, 0.044],
+            "rodY": 0.413, "rodLengthM": 0.53, "rodWidthM": 0.026,
+            "keeperY": 0.666, "keeperM": [0.074, 0.069, 0.033],
+            "gripWidthM": 0.054, "gripHeightM": 0.032, "gripY": 0.072,
+            "gripDepthM": 0.035, "gripBaseM": 0.058, "rimM": 0.013
+          }
+        }
       },
       "alloy": "#a4a79c", "ceramic": "#c9c9ba", "anodized": "#39484a", "ochre": "#d38032",
       "postM": 0.154, "skirtM": 0.31, "lintelM": 0.19, "finM": 0.037,
@@ -40,18 +158,101 @@
   "weaponAttach": {
     "_comment": "винтовка в руке персонажа с полем weapon (src/data.js: CHARACTERS.noa, test_mate, guard): bone — нормализованное имя кости-кисти (src/world/player.js: normBone), position — смещение в метрах по осям кости, rotation — поворот Эйлера XYZ в радианах, scale — множитель мирового размера (1 — винтовка в своих метрах, 0.85 м). Эта общая посадка — для кодовой винтовки (assets/props-code) и для GLB без своей записи в byFile. Подгонка по кадру: правится здесь, код не трогается.",
     "bone": "righthand",
+    "_support": "supportGrip — предварительная цель запястья левой руки в локальных осях предмета, не центр основной рукояти. До визуальной приёмки коррекция только при def.supportIK === true. Угловые лимиты в радианах, минимальный зазор до распрямления в метрах.",
+    "supportIK": { "extensionMargin": 0.003, "maxArm": 0.9, "maxForearm": 1.15, "maxWrist": 0.7 },
+    "families": {
+      "cfsting": "blade", "pressureline": "hammer", "irlash": "blade",
+      "shockneedler": "pistol", "glasshot": "pistol",
+      "pulserifle": "rifle", "arcemitter": "rifle", "paralyzer": "rifle",
+      "scattergun": "heavy", "ak90sp": "heavy", "thermal_projector": "heavy", "toxin_projector": "heavy"
+    },
+    "itemFiles": { "paralyzer": "./assets/models/weapons/gt_l15_holdfast_visual.glb" },
+    "files": {
+      "rifle": "./assets/models/weapons/ares_arx7_sty003.glb",
+      "heavy": "./assets/models/weapons/hardsci_fi_rifle_mk7.glb"
+    },
+    "_grip": "Габариты и центр каждой детали в метрах от хвата, затем ключ материала. Локальная ось ствола +X. Для общих моделей задаётся своя посадка в byFile.",
+    "grip": {
+      "position": [0, 0.055, 0], "rotation": [3.11568, 0.223871, -1.668835],
+      "colors": { "dark": "#23292a", "steel": "#84928d", "light": "#dcd4bd", "amber": "#da7623", "red": "#b9372a" },
+      "metalness": 0.54, "roughness": 0.42,
+      "pistol": {
+        "muzzle": [0.215, 0.072, 0],
+        "parts": [
+          [[0.052,0.146,0.04],[0,-0.007,0],"dark"],
+          [[0.224,0.052,0.049],[0.075,0.072,0],"steel"],
+          [[0.04,0.039,0.039],[0.195,0.072,0],"dark"],
+          [[0.08,0.011,0.051],[0.025,0.075,0],"amber"]
+        ]
+      },
+      "rifle": {
+        "muzzle": [0.56,0.094,0],
+        "supportGrip": [0.245,0.005,0.04],
+        "parts": [
+          [[0.05,0.15,0.041],[0,0,0],"dark"],
+          [[0.49,0.118,0.067],[0.1,0.094,0],"steel"],
+          [[0.17,0.1,0.055],[-0.205,0.086,0],"dark"],
+          [[0.24,0.045,0.045],[0.44,0.094,0],"dark"],
+          [[0.084,0.019,0.069],[0.19,0.094,0],"amber"]
+        ]
+      },
+      "blade": { "parts": [
+        [[0.034,0.168,0.033],[0,0,0],"dark"],
+        [[0.081,0.018,0.041],[0,0.081,0],"amber"],
+        [[0.048,0.214,0.011],[0,0.195,0],"steel"],
+        [[0.025,0.048,0.008],[0.011,0.32,0],"light"]
+      ] },
+      "hammer": { "parts": [
+        [[0.039,0.48,0.034],[0,0.14,0],"dark"],
+        [[0.213,0.108,0.094],[0,0.375,0],"steel"],
+        [[0.085,0.116,0.101],[0,0.375,0],"amber"]
+      ] },
+      "medkit": { "parts": [
+        [[0.145,0.103,0.061],[0,0,0],"light"],
+        [[0.02,0.101,0.066],[0,0,0],"red"],
+        [[0.103,0.02,0.066],[0,0,0],"red"]
+      ] },
+      "stimulator": { "parts": [
+        [[0.033,0.135,0.033],[0,0,0],"light"],
+        [[0.037,0.032,0.037],[0,0.042,0],"amber"],
+        [[0.016,0.039,0.016],[0,0.079,0],"steel"]
+      ] },
+      "grenade": { "parts": [
+        [[0.073,0.114,0.068],[0,0,0],"dark"],
+        [[0.076,0.019,0.071],[0,0.025,0],"amber"],
+        [[0.036,0.029,0.036],[0,0.061,0],"steel"]
+      ] },
+      "tool": { "parts": [
+        [[0.045,0.151,0.036],[0,0,0],"dark"],
+        [[0.138,0.057,0.052],[0.031,0.084,0],"steel"],
+        [[0.035,0.036,0.036],[0.112,0.084,0],"amber"]
+      ] },
+      "parcel": { "parts": [
+        [[0.172,0.118,0.089],[0,0,0],"steel"],
+        [[0.028,0.122,0.092],[0.042,0,0],"amber"]
+      ] }
+    },
+    "anchors": {
+      "terminal": { "types": ["terminal"], "kinds": ["WallMounted_Medical_Terminal_m","supply_dispenser","arrival_checkpoint_kiosk"], "reach": 1.85, "height": 1.22 },
+      "workbench": { "types": ["workbench"], "kinds": ["grailtool_bench","bench_metal","cocoon_table"], "reach": 2, "height": 0.97 },
+      "seat": { "types": ["seat","chair"], "kinds": ["cocoon_bench","tubular-transport-benches"], "reach": 0.61, "height": 0.46 }
+    },
     "position": [0, 0.05, 0.05],
     "rotation": [-1.5707963267948966, 0, 0],
     "scale": 1,
     "_byFileComment": "byFile — своя посадка на файл оружия; ключ — имя файла с расширением, как в CHARACTERS.*.weapon, без папки. Поля, которого нет в записи, берётся из общей посадки выше. Посадка считается численно, не на глаз: в позе aim (стойка боя, клип aim) мировую матрицу кости кисти H относительно корня персонажа снимает Node-скрипт с vendor/three (GLTFLoader/FBXLoader); целевая мировая поза оружия D — ствол горизонтально вперёд (+Z в осях персонажа), верх +Y, рукоять (центр детали Grip/PistolGrip модели) в точке кости кисти; локальная посадка = inverse(H) × D. Отсюда rotation — Эйлер XYZ локального поворота, position = −R_local · scale · grip в метрах по мировым осям персонажа (в коде g.position = pos / масштаб кости, g.rotation = Эйлер, g.scale = scale / масштаб кости: кость героя в сантиметрах — 0.009, охранника в метрах — 0.974). Оси моделей GLB: ствол +X, верх +Y, рукоять снизу (−Y), толщина по Z; у кодовой винтовки ствол +Z, верх +Y. Числа сняты по средней за цикл aim позе кисти (дыхание стойки, 60 равных шагов цикла): ствол держится в пределах ±0.3° от горизонта у героя и охранника, рукоять всё время в точке кисти. Пересчёт — той же формулой по новому кадру/клипу, код не трогается.",
     "byFile": {
       "ares_arx7_sty003.glb": {
+        "muzzle": [0.648, 0.03, 0],
+        "supportGrip": [0.224, -0.072, 0.04],
         "_note": "импульсная винтовка ARX7: длина модели 1.131 м по X (приклад −0.483, дуло +0.648), по Y 0.340, по Z 0.095; рукоять Grip центр (−0.1025, −0.1076, 0). Модель героя GG_FULL_ANIM2.glb (noa, test_mate), клип aim = security/aim.fbx (стойка охранника, перенесена на скелет героя: src/world/player.js → retargetClip); в этой стойке кисть на уровне груди (кость кисти 1.43 м), ствол в итоге горизонтален и смотрит вперёд (рысканье ±0.24°, тангаж ±0.33° по циклу). scale 0.75 → 0.85 м в кадре.",
         "position": [0.070971, 0.084795, 0.013967],
         "rotation": [3.11568, 0.223871, -1.668835],
         "scale": 0.75
       },
       "hardsci_fi_rifle_mk7.glb": {
+        "muzzle": [0.63, 0.02, 0],
+        "supportGrip": [0.206, -0.082, 0.043],
         "_note": "баллистическая винтовка MK7: длина модели 1.050 м по X (приклад −0.420, дуло +0.630), по Y 0.468, по Z 0.114; рукоять PistolGrip центр (−0.1276, −0.1221, 0.0015). Модель охранника security.fbx (guard), клип aim = aim.fbx; кисть в стойке 1.43 м, ствол горизонтален и смотрит вперёд (рысканье ±0.2°, тангаж ±0.3° по циклу). scale 0.8 → 0.84 м в кадре.",
         "position": [0.084792, 0.111634, 0.017643],
         "rotation": [3.115602, 0.223883, -1.668687],

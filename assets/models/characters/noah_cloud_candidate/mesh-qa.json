@@ -1,0 +1,89 @@
+{
+  "accepted": true,
+  "before": {
+    "triangles": 1165960,
+    "vertices": 582946,
+    "bounds": [
+      [
+        -0.7159299850463867,
+        -0.2043969690408104,
+        -0.9512349927309864
+      ],
+      [
+        0.7157559990882874,
+        0.21456802914571788,
+        0.9511370035355021
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 1.7153247109677861e-06,
+    "uvSeamVertices": 83748,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "regionTriangles": {
+      "left_hand": 28260,
+      "right_hand": 27810,
+      "left_elbow": 36991,
+      "right_elbow": 36686,
+      "knees": 129846,
+      "ankles": 112523,
+      "shoulders": 165278,
+      "head": 151996
+    }
+  },
+  "after": {
+    "triangles": 80000,
+    "vertices": 39966,
+    "bounds": [
+      [
+        -0.715847373008728,
+        -0.20444292425443458,
+        -0.9508163886627123
+      ],
+      [
+        0.7156485319137573,
+        0.21391757936884503,
+        0.9522523256153969
+      ]
+    ],
+    "uvLayers": 1,
+    "materials": 1,
+    "degenerateGeometryFraction": 0.0,
+    "degenerateUVFraction": 0.0,
+    "uvSeamVertices": 12585,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "regionTriangles": {
+      "left_hand": 6767,
+      "right_hand": 6811,
+      "left_elbow": 3723,
+      "right_elbow": 3712,
+      "knees": 15163,
+      "ankles": 11561,
+      "shoulders": 16455,
+      "head": 11050
+    }
+  },
+  "ratio": 0.06861298843871144,
+  "sampledSurfacePoints": 384,
+  "maxSurfaceDrift": 0.0021099982052781414,
+  "p95SurfaceDrift": 0.0007103528866621399,
+  "reversedSampleNormals": 0,
+  "collapseProtection": {
+    "invert": true,
+    "factor": 1.0,
+    "seam": 0.15,
+    "head": 0.25,
+    "joint": 0.35,
+    "hand": 0.65
+  },
+  "stagedMaps": {
+    "base": "Meshy_AI_Astral_Sentinel_20261227_texture.png",
+    "normal": "Meshy_AI_Astral_Sentinel_20261227_texture_normal.png",
+    "roughness": "Meshy_AI_Astral_Sentinel_20261227_texture_roughness.png",
+    "metallic": "Meshy_AI_Astral_Sentinel_20261227_texture_metallic.png"
+  },
+  "limitations": "Checks only summary distribution, UV degeneracy, boundary and sampled source surface; visual seam/fingers/joints still require review."
+}

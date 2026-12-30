@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {battleForecastOptions} from '../src/combat/scene.js';
+const source=readFileSync(new URL('../src/engine.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+const fn=name=>{const i=source.indexOf('function '+name+'(');return source.slice(i,source.indexOf('\n}',i)+2);};
+test('production hover inspects target without phantom forecast/aim, selected uses exact options, cancel clears stale data',()=>{
+ const cur={id:'noa',kind:'hero',ap:5,x:0,z:0},first={id:'mira',name:'Mira',hp:20,maxHp:25,x:3,z:0,statuses:[]},second={id:'other',name:'Other',hp:8,maxHp:15,x:4,z:0,statuses:[]};
+ let target=first,screenData=null,aim=0,forecasts=[],cleared=0,now=100;
+ const screen={setForecast:d=>screenData=d,setCellTip(){}};
+ const battle={grid:{},current:()=>cur,hasLineOfSight:()=>true,forecast:(a,b,opt)=>{forecasts.push([a,b,opt]);return {ok:true,hitChance:60,damageMin:2,damageMax:4,apCost:2};}};
+ const ctx={battle,Battle:{screen},battleBusy:false,battleResult:null,battleCineActive:()=>false,performance:{now:()=>now+=100},battleHoverAt:0,BC:{forecastMs:50},bcNum:(v,d)=>v??d,battleSelected:null,battleHoverCell:null,battleChargeCells:()=>null,battleUnitAtPointer:()=>target,isFoe:(a,b)=>!!a&&a!==b,cellAtPoint:()=>({i:1,j:1}),selectedAbilityTarget:()=>null,battleForecastOptions,battleCellGap:()=>3,battleReachOf:()=>5,battleActionCost:()=>2,COMBAT_DATA:{},battleCellAt:()=>null,battleUnitAtCell:()=>null,refreshBattleHighlights:()=>({summary:'half',cell:{i:1,j:1}}),battleView:{hideTargeting(){cleared++;},aimLine(){aim++;},pathLine(){}},battleHeroFace:new Map(),battleLineOfSight:()=>true,refreshBattle:()=>{screen.setForecast(null);ctx.battleView.hideTargeting();}};
+ runInNewContext(fn('battleHover')+'\n'+fn('cancelBattleSelection'),ctx);
+ ctx.battleHover(100,100);
+ assert.equal(screenData.needsSelection,true);assert.equal(screenData.cover,'half');assert.equal(screenData.hp,20);assert.equal(screenData.hitChance,undefined);assert.equal(screenData.apCost,undefined);assert.equal(forecasts.length,0);assert.equal(aim,0);assert.equal(ctx.battleHeroFace.size,0);
+ ctx.battleSelected={kind:'ability',id:'abstractTest'};ctx.battleHover(100,100);
+ assert.equal(screenData.needsSelection,false);assert.equal(screenData.hitChance,60);assert.deepEqual(forecasts,[['noa','mira',{ability:'abstractTest'}]]);assert.equal(aim,1);assert.equal(ctx.battleHeroFace.get(cur.id),'mira');
+ target=second;ctx.battleHover(200,100);assert.equal(screenData.targetId,'other');assert.equal(screenData.hp,8);assert.equal(forecasts.at(-1)[1],'other');
+ assert.equal(ctx.cancelBattleSelection(),true);assert.equal(screenData,null);assert.equal(ctx.battleHeroFace.size,0);assert.equal(ctx.battleSelected,null);
+ ctx.battleHover(200,100);assert.equal(screenData.needsSelection,true);assert.equal(screenData.damageMin,undefined);assert.equal(forecasts.length,2);assert.equal(aim,2);assert.ok(cleared>=3);
+});
